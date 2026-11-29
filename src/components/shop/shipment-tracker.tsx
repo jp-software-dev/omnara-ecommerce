@@ -1,8 +1,18 @@
-import { Check, Circle, CircleDot } from "lucide-react";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { carrierName, formatShipmentTime, shipmentNoticeText, shipmentStepLabel } from "@/lib/shipping";
 import type { TrackedShipment } from "@/lib/supabase/queries";
 import { CancelShipmentButton } from "./cancel-shipment-button";
 import { ConfirmDeliveryButton } from "./confirm-delivery-button";
+
+const initialsOf = (name: string) =>
+  name
+    .split(/[\s·]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
 
 /**
  * Tracking of every shipment of an order. Past steps show the real time; steps still to
@@ -25,28 +35,40 @@ export function ShipmentTracker({
   const en = locale === "en";
 
   return (
-    <div className="mt-4 grid gap-4 print:hidden">
+    <div className="grid gap-4 print:hidden">
       {shipments.map((shipment, index) => {
         const current = shipment.steps.filter((step) => step.done).at(-1)?.status ?? shipment.status;
         const delivery = shipment.steps.find((step) => step.status === "delivered");
+        const sellerName = shipment.sellerName ?? "Omnara";
+        const total = shipment.steps.length;
+
         return (
-          <section key={shipment.id} className="rounded-lg border p-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-semibold">
-                {shipments.length > 1
-                  ? en
-                    ? `Shipment ${index + 1} of ${shipments.length}`
-                    : `Envío ${index + 1} de ${shipments.length}`
-                  : en
-                    ? "Shipment tracking"
-                    : "Seguimiento del envío"}
-                <span className="font-normal text-muted-foreground"> · {shipment.sellerName ?? "Omnara"}</span>
-              </h2>
-              <span className="text-sm font-medium">{shipmentStepLabel(current, locale)}</span>
+          <section key={shipment.id} className="rounded-2xl border bg-card p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft font-heading text-sm font-semibold text-brand-strong">
+                  {initialsOf(sellerName)}
+                </div>
+                <div>
+                  <p className="font-semibold text-brand-strong">{sellerName}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {shipments.length > 1
+                      ? en
+                        ? `Shipment ${index + 1} of ${shipments.length}`
+                        : `Envío ${index + 1} de ${shipments.length}`
+                      : en
+                        ? "Shipment tracking"
+                        : "Seguimiento del envío"}
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand-strong">
+                {shipmentStepLabel(current, locale)}
+              </span>
             </div>
 
             {shipment.tracking_number ? (
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-3 text-sm text-muted-foreground">
                 {carrierName(shipment.tracking_number) ?? (en ? "Carrier" : "Paquetería")} ·{" "}
                 <span className="font-mono">{shipment.tracking_number}</span> ·{" "}
                 {en ? "simulated carrier (educational demo)" : "paquetería simulada (demostración educativa)"}
@@ -56,33 +78,54 @@ export function ShipmentTracker({
             {shipment.notice ? (
               <p
                 role="status"
-                className="mt-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-200"
+                className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200"
               >
                 {shipmentNoticeText(shipment.notice, locale, shipment.notice.until ? formatShipmentTime(shipment.notice.until, locale) : null)}
               </p>
             ) : null}
 
             {delivery && !delivery.done && shipment.status !== "cancelled" ? (
-              <p className="mt-2 text-sm">
+              <p className="mt-3 rounded-xl bg-background px-4 py-3 text-sm">
                 {en ? "Estimated delivery: " : "Entrega estimada: "}
                 <strong>{delivery.at ? formatShipmentTime(delivery.at, locale) : "—"}</strong>
               </p>
             ) : null}
 
-            <ol className="mt-3 grid gap-2 text-sm">
+            <div
+              aria-hidden
+              className="mt-4 grid gap-1.5"
+              style={{ gridTemplateColumns: `repeat(${Math.max(total, 1)}, minmax(0, 1fr))` }}
+            >
+              {shipment.steps.map((step) => (
+                <span
+                  key={step.status}
+                  className={cn("h-1.5 rounded-full", step.done ? "bg-primary" : "bg-muted")}
+                />
+              ))}
+            </div>
+
+            <ol className="mt-4 space-y-3 text-sm">
               {shipment.steps.map((step) => {
                 const isCurrent = step.status === current && step.done;
                 return (
                   <li
                     key={step.status}
-                    className={`flex items-center gap-2 ${step.done ? "" : "text-muted-foreground"}`}
+                    className={cn("flex items-center gap-3", !step.done && "text-muted-foreground")}
                   >
-                    {step.done ? (
-                      isCurrent ? <CircleDot className="size-4 text-primary" /> : <Check className="size-4 text-primary" />
-                    ) : (
-                      <Circle className="size-4" />
-                    )}
-                    <span className={step.done ? "font-medium" : ""}>{shipmentStepLabel(step.status, locale)}</span>
+                    <span
+                      className={cn(
+                        "flex size-5 shrink-0 items-center justify-center rounded-full border-2",
+                        step.done
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border",
+                        isCurrent && "ring-4 ring-primary/20"
+                      )}
+                    >
+                      {step.done ? <Check className="size-3" /> : null}
+                    </span>
+                    <span className={step.done ? "font-medium text-foreground" : ""}>
+                      {shipmentStepLabel(step.status, locale)}
+                    </span>
                     {step.at ? (
                       <span className="text-muted-foreground">
                         {step.done ? "" : "est. "}
@@ -99,7 +142,7 @@ export function ShipmentTracker({
             </ol>
 
             {canConfirm && (shipment.status === "confirmed" || shipment.status === "preparing") ? (
-              <div className="mt-4 border-t pt-4">
+              <div className="mt-5 border-t pt-4">
                 <p className="mb-2 text-sm text-muted-foreground">
                   {en
                     ? "Changed your mind? You can cancel while it has not shipped."
@@ -110,7 +153,7 @@ export function ShipmentTracker({
             ) : null}
 
             {canConfirm && shipment.status === "delivered" ? (
-              <div className="mt-4 border-t pt-4">
+              <div className="mt-5 border-t pt-4">
                 <p className="text-sm text-muted-foreground">
                   {en
                     ? "Did your order arrive? Confirming closes the order and lets you review the product."

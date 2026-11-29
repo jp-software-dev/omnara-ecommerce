@@ -1,11 +1,18 @@
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { formatPrice, pickLocale } from "@/lib/format";
 import { isSettled, reasonLabel, roleLabel, statusLabel } from "@/lib/returns";
 import type { getReturnDetail } from "@/lib/supabase/queries";
 import { ReturnMessageForm } from "./return-message-form";
 
 type ReturnDetailData = NonNullable<Awaited<ReturnType<typeof getReturnDetail>>>;
+
+const statusStyle = (status: string) =>
+  status === "refunded"
+    ? "bg-brand-soft text-brand-strong"
+    : status === "rejected"
+      ? "bg-destructive/10 text-destructive"
+      : "bg-muted text-foreground";
 
 // Same view for the buyer, the seller and the admin: only the `actions` slot
 // (what each role may do next) differs between the pages that render it.
@@ -38,21 +45,23 @@ export function ReturnDetail({
 
   return (
     <div className="grid gap-6">
-      <section className="rounded-lg border p-5 text-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold">
+      <section className="rounded-2xl border bg-card p-6 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold">
             {item ? pickLocale(item.product_name_snapshot, locale) : t.product}
             {item ? ` × ${item.quantity}` : ""}
           </h2>
-          <Badge variant={data.status === "refunded" ? "default" : "secondary"}>
+          <span
+            className={cn("rounded-full px-3 py-1 text-xs font-medium", statusStyle(data.status))}
+          >
             {statusLabel(data.status, locale)}
-          </Badge>
+          </span>
         </div>
-        <dl className="mt-3 grid gap-2">
+        <dl className="mt-4 grid gap-3">
           {data.orders ? (
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">{t.order}</dt>
-              <dd className="font-mono">{data.orders.order_number}</dd>
+              <dd className="font-mono text-brand-strong">{data.orders.order_number}</dd>
             </div>
           ) : null}
           <div className="flex justify-between gap-4">
@@ -65,14 +74,16 @@ export function ReturnDetail({
               <dd className="mt-1 whitespace-pre-wrap">{data.details}</dd>
             </div>
           ) : null}
-          <div className="flex justify-between gap-4">
+          <div className="flex items-end justify-between gap-4 border-t pt-3">
             <dt className="text-muted-foreground">{t.refund}</dt>
-            <dd className="font-medium">{formatPrice(data.refund_amount_cents, currency, locale)}</dd>
+            <dd className="text-2xl font-semibold">
+              {formatPrice(data.refund_amount_cents, currency, locale)}
+            </dd>
           </div>
           <p className="text-xs text-muted-foreground">{t.refundNote}</p>
           {data.decision_note ? (
-            <div>
-              <dt className="text-muted-foreground">{t.decision}</dt>
+            <div className="rounded-xl bg-background p-4">
+              <dt className="text-xs font-medium text-brand-strong">{t.decision}</dt>
               <dd className="mt-1 whitespace-pre-wrap">{data.decision_note}</dd>
             </div>
           ) : null}
@@ -83,29 +94,32 @@ export function ReturnDetail({
             </div>
           ) : null}
         </dl>
-        {actions ? <div className="mt-4 border-t pt-4">{actions}</div> : null}
+        {actions ? <div className="mt-5 border-t pt-5">{actions}</div> : null}
       </section>
 
-      <section className="rounded-lg border p-5 text-sm">
-        <h2 className="text-base font-semibold">{t.thread}</h2>
+      <section className="rounded-2xl border bg-card p-6 text-sm">
+        <h2 className="text-xl font-semibold">{t.thread}</h2>
         {data.return_messages.length === 0 ? (
           <p className="mt-2 text-muted-foreground">{t.noMessages}</p>
         ) : (
-          <ul className="mt-3 grid gap-3">
+          <ul className="mt-4 grid gap-3">
             {data.return_messages.map((message) => (
-              <li key={message.id} className="rounded-md bg-muted/50 p-3">
-                <p className="text-xs text-muted-foreground">
-                  {roleLabel(message.author_role, locale)} ·{" "}
-                  {new Date(message.created_at).toLocaleString(locale === "en" ? "en-US" : "es-MX")}
+              <li key={message.id} className="rounded-xl bg-background p-4">
+                <p className="text-xs font-medium text-brand-strong">
+                  {roleLabel(message.author_role, locale)}
+                  <span className="font-normal text-muted-foreground">
+                    {" · "}
+                    {new Date(message.created_at).toLocaleString(locale === "en" ? "en-US" : "es-MX")}
+                  </span>
                 </p>
                 <p className="mt-1 whitespace-pre-wrap">{message.body}</p>
                 {message.attachment_url ? (
-                  <a href={message.attachment_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block">
+                  <a href={message.attachment_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={message.attachment_url}
                       alt={locale === "en" ? "Attached photo" : "Foto adjunta"}
-                      className="max-h-48 rounded-md border"
+                      className="max-h-48 rounded-xl border"
                     />
                   </a>
                 ) : null}

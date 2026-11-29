@@ -1,73 +1,84 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-import { User, LogOut, UserRound } from "lucide-react";
+import { useState } from "react";
+import { LogOut, User, UserRound } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
+import { signOutAction } from "@/app/actions/auth";
 import { useWishlistStore } from "@/stores/wishlist-store";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
 export function AccountMenu({
   email,
+  name,
   locale,
 }: {
   email: string | null;
+  name?: string | null;
   locale: string;
 }) {
-  const router = useRouter();
+  const es = locale !== "en";
+  const [signingOut, setSigningOut] = useState(false);
 
   if (!email) {
     return (
-      <Button
-        variant="ghost"
-        size="icon"
-        nativeButton={false}
-        aria-label={locale === "en" ? "Account" : "Cuenta"}
-        render={
-          <Link href="/login">
-            <User className="size-5" />
-          </Link>
-        }
-      />
+      <Link
+        href="/login"
+        aria-label={es ? "Cuenta" : "Account"}
+        className={cn(buttonVariants({ variant: "ghost" }), "gap-2")}
+      >
+        <User className="size-5" />
+        <span className="hidden text-sm font-medium lg:inline">
+          {es ? "Iniciar sesión" : "Sign in"}
+        </span>
+      </Link>
     );
   }
 
   async function handleSignOut() {
-    // Loaded only when someone signs out, not with the first JavaScript of the page.
-    const { createClient } = await import("@/lib/supabase/client");
-    await createClient().auth.signOut();
+    setSigningOut(true);
     useWishlistStore.getState().reset();
-    router.refresh();
+    // La sesión se cierra en el servidor, que también redirige al inicio.
+    await signOutAction(locale);
   }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className={buttonVariants({ variant: "ghost", size: "icon" })}
-        aria-label={locale === "en" ? "Account" : "Cuenta"}
+        className={cn(buttonVariants({ variant: "ghost" }), "gap-2")}
+        aria-label={es ? "Cuenta" : "Account"}
       >
         <UserRound className="size-5" />
+        {name ? (
+          <span className="hidden text-sm font-medium lg:inline">
+            {es ? "Hola" : "Hi"}, {name}
+          </span>
+        ) : null}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel className="max-w-48 truncate font-normal text-muted-foreground">
+        <div className="max-w-48 truncate px-2 py-1.5 text-xs text-muted-foreground">
           {email}
-        </DropdownMenuLabel>
+        </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          render={
-            <Link href="/cuenta">{locale === "en" ? "My account" : "Mi cuenta"}</Link>
-          }
+          render={<Link href="/cuenta">{es ? "Mi cuenta" : "My account"}</Link>}
         />
-        <DropdownMenuItem onClick={handleSignOut} variant="destructive">
+        <DropdownMenuItem onClick={handleSignOut} disabled={signingOut} variant="destructive">
           <LogOut />
-          {locale === "en" ? "Sign out" : "Cerrar sesión"}
+          {signingOut
+            ? es
+              ? "Cerrando sesión…"
+              : "Signing out…"
+            : es
+              ? "Cerrar sesión"
+              : "Sign out"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

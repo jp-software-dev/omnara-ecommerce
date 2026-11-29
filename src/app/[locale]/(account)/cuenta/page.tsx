@@ -1,8 +1,8 @@
+import { ArrowRight, MapPin, Package, ShieldCheck, Undo2 } from "lucide-react";
 import { Link, redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getWishlistProducts } from "@/lib/supabase/queries";
 import { ProductCard } from "@/components/shop/product-card";
-import { Heart, MapPin, Package, ShieldCheck, Undo2 } from "lucide-react";
 
 export default async function AccountPage({
   params,
@@ -10,6 +10,7 @@ export default async function AccountPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const es = locale !== "en";
   const supabase = await createClient();
   const {
     data: { user },
@@ -28,59 +29,106 @@ export default async function AccountPage({
 
   const wishlist = await getWishlistProducts(user.id);
 
+  const fullName = profile?.full_name ?? null;
+  const firstName = fullName?.split(" ")[0] ?? user.email?.split("@")[0] ?? "";
+  const initials = (fullName ?? user.email ?? "?")
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+
+  const shortcuts = [
+    {
+      href: "/cuenta/pedidos",
+      icon: Package,
+      title: es ? "Mis pedidos" : "My orders",
+      text: es
+        ? "Consulta el estado y el seguimiento de tus compras."
+        : "Check the status and tracking of your purchases.",
+    },
+    {
+      href: "/cuenta/devoluciones",
+      icon: Undo2,
+      title: es ? "Mis devoluciones" : "My returns",
+      text: es
+        ? "Solicita una devolución o revisa las que ya abriste."
+        : "Request a return or review the ones you've opened.",
+    },
+    {
+      href: "/cuenta/direcciones",
+      icon: MapPin,
+      title: es ? "Mis direcciones" : "My addresses",
+      text: es
+        ? "Guarda tus direcciones para pagar más rápido."
+        : "Save your addresses to check out faster.",
+    },
+    {
+      href: "/cuenta/privacidad",
+      icon: ShieldCheck,
+      title: es ? "Privacidad y mis datos" : "Privacy & my data",
+      text: es
+        ? "Descarga tus datos o solicita borrar tu cuenta."
+        : "Download your data or request account deletion.",
+    },
+  ] as const;
+
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {locale === "en" ? "My account" : "Mi cuenta"}
-      </h1>
-      <p className="mt-1 text-muted-foreground">
-        {profile?.full_name ? `${profile.full_name} · ` : ""}
-        {user.email}
-      </p>
+    <main className="space-y-10">
+      <header className="flex items-center gap-4">
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-brand-soft font-heading text-xl font-semibold text-brand-strong">
+          {initials}
+        </div>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">
+            {es ? "Mi cuenta" : "My account"}
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">
+            {es ? "Hola" : "Hi"}, {firstName}
+          </h1>
+          <p className="truncate text-sm text-muted-foreground">{user.email}</p>
+        </div>
+      </header>
 
-      <Link
-        href="/cuenta/pedidos"
-        className="mt-4 inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4"
-      >
-        <Package className="size-4" />
-        {locale === "en" ? "My orders" : "Mis pedidos"}
-      </Link>
-      <Link
-        href="/cuenta/devoluciones"
-        className="mt-3 inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4"
-      >
-        <Undo2 className="size-4" />
-        {locale === "en" ? "My returns" : "Mis devoluciones"}
-      </Link>
-      <Link
-        href="/cuenta/direcciones"
-        className="mt-3 inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4"
-      >
-        <MapPin className="size-4" />
-        {locale === "en" ? "My addresses" : "Mis direcciones"}
-      </Link>
-      <Link
-        href="/cuenta/privacidad"
-        className="mt-3 inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4"
-      >
-        <ShieldCheck className="size-4" />
-        {locale === "en" ? "Privacy and my data" : "Privacidad y mis datos"}
-      </Link>
+      <section className="grid gap-4 sm:grid-cols-2">
+        {shortcuts.map(({ href, icon: Icon, title, text }) => (
+          <Link
+            key={href}
+            href={href}
+            className="group flex flex-col gap-3 rounded-2xl border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-foreground/5"
+          >
+            <div className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand-strong">
+              <Icon className="size-5" />
+            </div>
+            <div>
+              <p className="font-semibold">{title}</p>
+              <p className="mt-0.5 text-sm text-muted-foreground">{text}</p>
+            </div>
+            <span className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-brand-strong">
+              {es ? "Abrir" : "Open"}
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+        ))}
+      </section>
 
-      <section className="mt-10">
-        <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
-          <Heart className="size-5" />
-          {locale === "en" ? "Wishlist" : "Favoritos"}
+      <section id="favoritos" className="scroll-mt-32">
+        <h2 className="mb-4 text-2xl font-semibold tracking-tight">
+          {es ? "Favoritos" : "Wishlist"}
+          <span className="ml-2 text-base font-normal text-muted-foreground">
+            ({wishlist.length})
+          </span>
         </h2>
 
         {wishlist.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {locale === "en"
-              ? "Tap the heart on any product to save it here."
-              : "Toca el corazón en cualquier producto para guardarlo aquí."}
+          <p className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">
+            {es
+              ? "Toca el corazón en cualquier producto para guardarlo aquí."
+              : "Tap the heart on any product to save it here."}
           </p>
         ) : (
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {wishlist.map((product) => (
               <ProductCard key={product.id} product={product} locale={locale} />
             ))}

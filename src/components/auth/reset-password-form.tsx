@@ -6,15 +6,8 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { checkPasswordLeaked } from "@/app/actions/password";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
@@ -29,10 +22,12 @@ export function ResetPasswordForm({ className, ...props }: React.ComponentProps<
       ? "That password appears in known data breaches. Choose a different one."
       : "Esa contraseña aparece en filtraciones de datos conocidas. Elige otra.",
     updated: en ? "Password updated." : "Contraseña actualizada.",
+    eyebrow: en ? "Your account" : "Tu cuenta",
     title: en ? "Choose a new password" : "Elige una nueva contraseña",
     subtitle: en ? "Use at least 8 characters" : "Usa al menos 8 caracteres",
     newPassword: en ? "New password" : "Nueva contraseña",
     confirm: en ? "Confirm password" : "Confirmar contraseña",
+    minimum: en ? "At least 8 characters." : "Mínimo 8 caracteres.",
     saving: en ? "Saving…" : "Guardando…",
     save: en ? "Save password" : "Guardar contraseña",
     back: en ? "Back to sign in" : "Volver a iniciar sesión",
@@ -79,35 +74,45 @@ export function ResetPasswordForm({ className, ...props }: React.ComponentProps<
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader className="text-center">
-          <CardTitle className="text-xl">{t.title}</CardTitle>
-          <CardDescription>{t.subtitle}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit}>
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="password">{t.newPassword}</FieldLabel>
-                <Input id="password" name="password" type="password" required />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="confirm-password">{t.confirm}</FieldLabel>
-                <Input id="confirm-password" name="confirm-password" type="password" required />
-              </Field>
-              <Field>
-                <Button type="submit" disabled={loading}>
-                  {loading ? t.saving : t.save}
-                </Button>
-                <FieldDescription className="text-center">
-                  <a href="../login">{t.back}</a>
-                </FieldDescription>
-              </Field>
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
+    <div className={cn("flex flex-col gap-8", className)} {...props}>
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">
+          {t.eyebrow}
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+        <p className="mt-2 text-muted-foreground">{t.subtitle}</p>
+      </div>
+
+      <form onSubmit={handleSubmit}>
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="password">{t.newPassword}</FieldLabel>
+            <Input id="password" name="password" type="password" required className="h-11 rounded-xl" />
+            <FieldDescription>{t.minimum}</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="confirm-password">{t.confirm}</FieldLabel>
+            <Input
+              id="confirm-password"
+              name="confirm-password"
+              type="password"
+              required
+              className="h-11 rounded-xl"
+            />
+          </Field>
+          <Field>
+            <Button type="submit" size="lg" className="h-12 w-full" disabled={loading}>
+              {loading ? t.saving : t.save}
+            </Button>
+          </Field>
+        </FieldGroup>
+      </form>
+
+      <p className="text-center text-sm">
+        <Link href="/login" className="font-medium text-brand-strong hover:underline">
+          {t.back}
+        </Link>
+      </p>
     </div>
   );
 }

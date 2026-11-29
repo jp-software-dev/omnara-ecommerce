@@ -28,13 +28,16 @@ export function ProductCard({
 }) {
   const image = [...product.product_images].sort((a, b) => a.position - b.position)[0];
   const price = useDisplayPrice(product.base_price_mxn_cents, locale);
+  const seller =
+    product.businesses?.name ??
+    (locale === "en" ? "Omnara · Official store" : "Omnara · Tienda oficial");
 
   return (
     <Link
       href={`/producto/${product.slug}`}
-      className="group flex flex-col gap-3 rounded-xl border border-transparent p-2 transition-all duration-200 hover:border-border hover:bg-card hover:shadow-lg hover:shadow-foreground/5"
+      className="group flex flex-col gap-3 rounded-2xl border bg-card p-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-foreground/5"
     >
-      <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
         {image ? (
           <Image
             src={image.url}
@@ -57,14 +60,10 @@ export function ProductCard({
           className="absolute bottom-2 left-2"
         />
       </div>
-      <div className="space-y-1 px-0.5">
-        <p className="truncate text-sm font-medium">{pickLocale(product.name, locale)}</p>
-        <p className="text-sm font-semibold text-foreground">{price}</p>
-        {product.businesses ? (
-          <p className="truncate text-xs text-muted-foreground">
-            {locale === "en" ? "Sold by" : "Vendido por"} {product.businesses.name}
-          </p>
-        ) : null}
+      <div className="space-y-1 px-1 pb-1">
+        <p className="truncate leading-snug font-semibold">{pickLocale(product.name, locale)}</p>
+        <p className="truncate text-sm text-brand-strong">{seller}</p>
+        <p className="pt-1 text-xl font-semibold">{price}</p>
       </div>
     </Link>
   );
