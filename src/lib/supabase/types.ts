@@ -138,42 +138,115 @@ export type Database = {
         }
         Relationships: []
       }
+      business_follows: {
+        Row: {
+          business_id: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_follows_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_ratings"
+            referencedColumns: ["business_id"]
+          },
+          {
+            foreignKeyName: "business_follows_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_follows_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       businesses: {
         Row: {
           banner_url: string | null
+          city: string | null
           created_at: string
           description: string | null
           id: string
           is_active: boolean
+          is_official: boolean
           logo_url: string | null
           name: string
           owner_id: string
+          return_shipping_paid_by: string
+          return_window_days: number
+          seller_type: string
+          shipping_cost_mxn_cents: number | null
+          shipping_prep_days_max: number
+          shipping_prep_days_min: number
           slug: string
+          state: string | null
+          tagline: string | null
           updated_at: string
+          verified_at: string | null
         }
         Insert: {
           banner_url?: string | null
+          city?: string | null
           created_at?: string
           description?: string | null
           id?: string
           is_active?: boolean
+          is_official?: boolean
           logo_url?: string | null
           name: string
           owner_id: string
+          return_shipping_paid_by?: string
+          return_window_days?: number
+          seller_type?: string
+          shipping_cost_mxn_cents?: number | null
+          shipping_prep_days_max?: number
+          shipping_prep_days_min?: number
           slug: string
+          state?: string | null
+          tagline?: string | null
           updated_at?: string
+          verified_at?: string | null
         }
         Update: {
           banner_url?: string | null
+          city?: string | null
           created_at?: string
           description?: string | null
           id?: string
           is_active?: boolean
+          is_official?: boolean
           logo_url?: string | null
           name?: string
           owner_id?: string
+          return_shipping_paid_by?: string
+          return_window_days?: number
+          seller_type?: string
+          shipping_cost_mxn_cents?: number | null
+          shipping_prep_days_max?: number
+          shipping_prep_days_min?: number
           slug?: string
+          state?: string | null
+          tagline?: string | null
           updated_at?: string
+          verified_at?: string | null
         }
         Relationships: [
           {
@@ -865,11 +938,14 @@ export type Database = {
           attributes: Json
           base_price_mxn_cents: number
           category_id: string | null
+          compare_at_price_mxn_cents: number | null
+          condition_note: string | null
           created_at: string
           description_long: Json
           description_short: Json
           id: string
           is_featured: boolean
+          item_condition: string
           name: Json
           slug: string
           status: string
@@ -880,11 +956,14 @@ export type Database = {
           attributes?: Json
           base_price_mxn_cents: number
           category_id?: string | null
+          compare_at_price_mxn_cents?: number | null
+          condition_note?: string | null
           created_at?: string
           description_long?: Json
           description_short?: Json
           id?: string
           is_featured?: boolean
+          item_condition?: string
           name?: Json
           slug: string
           status?: string
@@ -895,11 +974,14 @@ export type Database = {
           attributes?: Json
           base_price_mxn_cents?: number
           category_id?: string | null
+          compare_at_price_mxn_cents?: number | null
+          condition_note?: string | null
           created_at?: string
           description_long?: Json
           description_short?: Json
           id?: string
           is_featured?: boolean
+          item_condition?: string
           name?: Json
           slug?: string
           status?: string
@@ -1056,9 +1138,11 @@ export type Database = {
           id: string
           order_id: string
           order_item_id: string
+          priority: string
           reason: string
           refund_amount_cents: number
           resolved_at: string | null
+          response_due_at: string | null
           restocked_at: string | null
           status: string
           stripe_refund_id: string | null
@@ -1074,9 +1158,11 @@ export type Database = {
           id?: string
           order_id: string
           order_item_id: string
+          priority?: string
           reason: string
           refund_amount_cents: number
           resolved_at?: string | null
+          response_due_at?: string | null
           restocked_at?: string | null
           status?: string
           stripe_refund_id?: string | null
@@ -1092,9 +1178,11 @@ export type Database = {
           id?: string
           order_id?: string
           order_item_id?: string
+          priority?: string
           reason?: string
           refund_amount_cents?: number
           resolved_at?: string | null
+          response_due_at?: string | null
           restocked_at?: string | null
           status?: string
           stripe_refund_id?: string | null
@@ -1186,42 +1274,75 @@ export type Database = {
       }
       seller_applications: {
         Row: {
+          accepted_terms_at: string | null
+          bank_account_last4: string | null
+          bank_holder: string | null
           business_name: string
+          country: string
           created_at: string
           description: string | null
           document_path: string
+          fiscal_address: string | null
           id: string
+          legal_name: string | null
           phone: string | null
           rejection_reason: string | null
+          representative_name: string | null
+          requested_slug: string | null
           reviewed_at: string | null
           reviewed_by: string | null
+          seller_type: string
           status: string
+          submitted_at: string | null
+          tax_id: string | null
           user_id: string
         }
         Insert: {
+          accepted_terms_at?: string | null
+          bank_account_last4?: string | null
+          bank_holder?: string | null
           business_name: string
+          country?: string
           created_at?: string
           description?: string | null
           document_path: string
+          fiscal_address?: string | null
           id?: string
+          legal_name?: string | null
           phone?: string | null
           rejection_reason?: string | null
+          representative_name?: string | null
+          requested_slug?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          seller_type?: string
           status?: string
+          submitted_at?: string | null
+          tax_id?: string | null
           user_id: string
         }
         Update: {
+          accepted_terms_at?: string | null
+          bank_account_last4?: string | null
+          bank_holder?: string | null
           business_name?: string
+          country?: string
           created_at?: string
           description?: string | null
           document_path?: string
+          fiscal_address?: string | null
           id?: string
+          legal_name?: string | null
           phone?: string | null
           rejection_reason?: string | null
+          representative_name?: string | null
+          requested_slug?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          seller_type?: string
           status?: string
+          submitted_at?: string | null
+          tax_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -1243,39 +1364,48 @@ export type Database = {
       }
       seller_payouts: {
         Row: {
+          adjustments_cents: number
           commission_bps: number
           commission_mxn_cents: number
           created_at: string
           created_by: string | null
           gross_mxn_cents: number
+          held_reason: string | null
           id: string
           items_count: number
           net_mxn_cents: number
           reference: string
+          status: string
           vendor_id: string
         }
         Insert: {
+          adjustments_cents?: number
           commission_bps: number
           commission_mxn_cents: number
           created_at?: string
           created_by?: string | null
           gross_mxn_cents: number
+          held_reason?: string | null
           id?: string
           items_count: number
           net_mxn_cents: number
           reference: string
+          status?: string
           vendor_id: string
         }
         Update: {
+          adjustments_cents?: number
           commission_bps?: number
           commission_mxn_cents?: number
           created_at?: string
           created_by?: string | null
           gross_mxn_cents?: number
+          held_reason?: string | null
           id?: string
           items_count?: number
           net_mxn_cents?: number
           reference?: string
+          status?: string
           vendor_id?: string
         }
         Relationships: [
@@ -1643,6 +1773,22 @@ export type Database = {
         }
         Relationships: []
       }
+      product_ratings: {
+        Row: {
+          avg_rating: number | null
+          product_id: string | null
+          review_count: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       add_return_message: {
@@ -1699,6 +1845,10 @@ export type Database = {
           product_id: string
           units: number
         }[]
+      }
+      business_followers_count: {
+        Args: { p_business_id: string }
+        Returns: number
       }
       cancel_shipment: {
         Args: { p_shipment: string; p_token?: string }
