@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getUserOrders } from "@/lib/supabase/queries";
 import { formatPrice } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
+import { groupOrders, stageHint, stageLabel } from "@/lib/order-groups";
 
 const STATUS_LABELS: Record<string, { es: string; en: string }> = {
   pending: { es: "Pendiente", en: "Pending" },
@@ -73,47 +74,60 @@ export default async function OrdersPage({
           </Link>
         </div>
       ) : (
-        <ul className="mt-8 space-y-3">
-          {orders.map((order) => {
-            const label = STATUS_LABELS[order.status];
-            const itemCount = order.order_items.reduce((sum, item) => sum + item.quantity, 0);
-            return (
-              <li key={order.id}>
-                <Link
-                  href={`/cuenta/pedidos/${order.id}`}
-                  className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-foreground/5"
-                >
-                  <div>
-                    <p className="font-mono font-semibold text-brand-strong">{order.order_number}</p>
-                    <p className="mt-0.5 text-sm text-muted-foreground">
-                      {new Date(order.created_at).toLocaleDateString(es ? "es-MX" : "en-US", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                      {" · "}
-                      {t.items(itemCount)}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <span
-                      className={cn(
-                        "rounded-full px-3 py-1 text-xs font-medium",
-                        STATUS_STYLES[order.status] ?? "bg-muted text-muted-foreground"
-                      )}
-                    >
-                      {label ? label[es ? "es" : "en"] : order.status}
-                    </span>
-                    <span className="text-lg font-semibold">
-                      {formatPrice(order.total_cents, order.currency === "USD" ? "USD" : "MXN", locale)}
-                    </span>
-                    <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mt-8 grid gap-8">
+          {groupOrders(orders).map((group) => (
+            <section key={group.stage} aria-labelledby={`stage-${group.stage}`}>
+              <h2 id={`stage-${group.stage}`} className="text-lg font-medium">
+                {stageLabel(group.stage, locale)}{" "}
+                <span className="text-sm font-normal text-muted-foreground">({group.orders.length})</span>
+              </h2>
+              {stageHint(group.stage, locale) ? (
+                <p className="text-sm text-muted-foreground">{stageHint(group.stage, locale)}</p>
+              ) : null}
+              <ul className="mt-3 space-y-3">
+                {group.orders.map((order) => {
+                  const label = STATUS_LABELS[order.status];
+                  const itemCount = order.order_items.reduce((sum, item) => sum + item.quantity, 0);
+                  return (
+                    <li key={order.id}>
+                      <Link
+                        href={`/cuenta/pedidos/${order.id}`}
+                        className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-foreground/5"
+                      >
+                        <div>
+                          <p className="font-mono font-semibold text-brand-strong">{order.order_number}</p>
+                          <p className="mt-0.5 text-sm text-muted-foreground">
+                            {new Date(order.created_at).toLocaleDateString(es ? "es-MX" : "en-US", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                            {" · "}
+                            {t.items(itemCount)}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <span
+                            className={cn(
+                              "rounded-full px-3 py-1 text-xs font-medium",
+                              STATUS_STYLES[order.status] ?? "bg-muted text-muted-foreground"
+                            )}
+                          >
+                            {label ? label[es ? "es" : "en"] : order.status}
+                          </span>
+                          <span className="text-lg font-semibold">
+                            {formatPrice(order.total_cents, order.currency === "USD" ? "USD" : "MXN", locale)}
+                          </span>
+                          <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
     </main>
   );

@@ -6,6 +6,7 @@ import { Info, Lock, Minus, Plus, ShieldCheck, ShoppingBag } from "lucide-react"
 import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CartPriceAlert } from "@/components/shop/cart-price-alert";
 import { formatPrice, convertToUsd } from "@/lib/format";
 import { useCurrencyStore } from "@/stores/currency-store";
 import {
@@ -169,6 +170,10 @@ export default function CartPage({
         <Link href="/" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "text-brand-strong")}>
           {t.keepShopping}
         </Link>
+      </div>
+
+      <div className="mt-6">
+        <CartPriceAlert locale={locale} />
       </div>
 
       {groups.length > 1 ? (

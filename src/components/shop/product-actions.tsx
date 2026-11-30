@@ -30,6 +30,7 @@ export function ProductActions({
   productName,
   productImage,
   unitPriceMxnCents,
+  vendorId,
   categorySlug,
   seller,
   sellerRating,
@@ -41,6 +42,7 @@ export function ProductActions({
   productName: string;
   productImage: string | null;
   unitPriceMxnCents: number;
+  vendorId?: string | null;
   categorySlug?: string | null;
   seller: Seller;
   sellerRating?: React.ReactNode;
@@ -113,6 +115,7 @@ export function ProductActions({
         size: selectedVariant.size,
         color: selectedVariant.color,
         unitPriceMxnCents,
+        vendorId: vendorId ?? null,
         stockQuantity: selectedVariant.stock_quantity,
         sellerName: seller.name,
         sellerSlug: seller.slug,

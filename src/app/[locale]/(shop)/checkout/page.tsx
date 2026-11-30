@@ -14,7 +14,8 @@ import { DemoBanner } from "@/components/shop/demo-banner";
 import { CheckoutStepper } from "@/components/shop/checkout-stepper";
 import { formatAddressLine, type SavedAddress } from "@/lib/addresses";
 import { formatPrice, convertToUsd } from "@/lib/format";
-import { FLAT_SHIPPING_MXN_CENTS } from "@/lib/shipping";
+import { CartPriceAlert } from "@/components/shop/cart-price-alert";
+import { computeShippingBySeller, FLAT_SHIPPING_MXN_CENTS } from "@/lib/shipping";
 import {
   cartItemCount,
   cartSubtotalMxnCents,
@@ -97,10 +98,15 @@ export default function CheckoutPage({
 
   const subtotal = cartSubtotalMxnCents(items);
   const units = cartItemCount(items);
-  const shippingMxnCents =
-    freeShippingThresholdMxnCents !== null && subtotal >= freeShippingThresholdMxnCents
-      ? 0
-      : FLAT_SHIPPING_MXN_CENTS;
+  const shippingQuote =
+    freeShippingThresholdMxnCents === null
+      ? null
+      : computeShippingBySeller(
+          items.map((item) => ({ sellerId: item.vendorId, amountCents: item.unitPriceMxnCents * item.quantity })),
+          freeShippingThresholdMxnCents,
+          FLAT_SHIPPING_MXN_CENTS
+        );
+  const shippingMxnCents = shippingQuote?.totalCents ?? FLAT_SHIPPING_MXN_CENTS;
   const discountMxnCents = appliedPromo?.discountMxnCents ?? 0;
   const totalMxnCents = Math.max(0, subtotal - discountMxnCents) + shippingMxnCents;
 
@@ -297,6 +303,7 @@ export default function CheckoutPage({
           <span className="text-muted-foreground">{t.shipping}</span>
           <span>{shippingMxnCents === 0 ? t.free : display(shippingMxnCents)}</span>
         </div>
+
       </div>
 
       <div className="mt-5 flex items-end justify-between border-t pt-5">
@@ -372,6 +379,10 @@ export default function CheckoutPage({
 
       <div className="mt-6">
         <DemoBanner locale={locale} simulated={demoPayments} />
+      </div>
+
+      <div className="mt-6">
+        <CartPriceAlert locale={locale} />
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">

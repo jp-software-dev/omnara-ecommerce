@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { BadgeCheck, MessageCircle, Plus, RotateCcw, Truck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import {
-  getBusinessBySlug,
-  getBusinessRatings,
-  getProductsByBusiness,
+  getCachedBusinessBySlug,
+  getCachedBusinessRatings,
+  getCachedProductsByBusiness,
 } from "@/lib/supabase/queries";
 import { BusinessRatingBadge } from "@/components/shop/business-rating";
 import { StoreProducts } from "@/components/shop/store-products";
@@ -41,14 +41,14 @@ export default async function BusinessStorefrontPage({
 }) {
   const { slug, locale } = await params;
 
-  const business = await getBusinessBySlug(slug);
+  const business = await getCachedBusinessBySlug(slug);
   if (!business) {
     notFound();
   }
 
   const [products, ratings] = await Promise.all([
-    getProductsByBusiness(business.owner_id),
-    getBusinessRatings([business.id]),
+    getCachedProductsByBusiness(business.owner_id),
+    getCachedBusinessRatings([business.id]),
   ]);
 
   const initials = business.name
