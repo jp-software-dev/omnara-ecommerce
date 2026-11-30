@@ -1,5 +1,6 @@
 import { getMyBusiness } from "@/lib/supabase/queries";
 import { requireRole } from "@/lib/supabase/auth-helpers";
+import { PageHeader } from "@/components/admin/dashboard-parts";
 import { MyBusinessForm } from "./my-business-form";
 
 export default async function MyBusinessPage({
@@ -8,23 +9,27 @@ export default async function MyBusinessPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const es = locale !== "en";
   await requireRole(["vendor", "admin"], locale);
 
   const business = await getMyBusiness();
 
   const t = {
-    title: locale === "en" ? "My business" : "Mi negocio",
-    none:
-      locale === "en"
-        ? "You don't have a business associated with your account yet. Ask an administrator to set one up for you."
-        : "Todavía no tienes un negocio asociado a tu cuenta. Pídele a un administrador que lo dé de alta.",
+    eyebrow: es ? "Mi negocio" : "My business",
+    title: es ? "Mi negocio" : "My business",
+    subtitle: es
+      ? "Así se presenta tu tienda a los compradores."
+      : "This is how your store appears to buyers.",
+    none: es
+      ? "Todavía no tienes un negocio asociado a tu cuenta. Pídele a un administrador que lo dé de alta."
+      : "You don't have a business associated with your account yet. Ask an administrator to set one up for you.",
   };
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <PageHeader eyebrow={t.eyebrow} title={t.title} subtitle={t.subtitle} />
 
-      <div className="mt-6">
+      <div className="mt-6 max-w-2xl rounded-2xl border bg-card p-6">
         {business ? (
           <MyBusinessForm
             locale={locale}

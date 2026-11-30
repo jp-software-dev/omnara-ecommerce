@@ -469,7 +469,7 @@ export async function getAppSettings() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("app_settings")
-    .select("usd_exchange_rate, free_shipping_threshold_mxn_cents, demo_payments_enabled")
+    .select("usd_exchange_rate, free_shipping_threshold_mxn_cents, demo_payments_enabled, commission_bps")
     .eq("id", 1)
     .single();
 

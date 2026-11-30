@@ -29,15 +29,20 @@ export default async function MyReturnDetailPage({
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
+    <main>
       <Link
         href="/cuenta/devoluciones"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-strong hover:underline"
       >
         <ArrowLeft className="size-4" />
         {en ? "My returns" : "Mis devoluciones"}
       </Link>
-      <h1 className="mt-4 mb-6 text-2xl font-semibold tracking-tight">{en ? "Return" : "Devolución"}</h1>
+      <p className="mt-4 text-xs font-semibold tracking-wide text-brand-strong uppercase">
+        {en ? "My account" : "Mi cuenta"}
+      </p>
+      <h1 className="mt-2 mb-6 text-3xl font-semibold tracking-tight">
+        {en ? "Return" : "Devolución"}
+      </h1>
       <ReturnDetail
         data={data}
         locale={locale}

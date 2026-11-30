@@ -26,7 +26,7 @@ export function EscalateForm({ returnId, locale }: { returnId: string; locale: s
   }
 
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-3 rounded-xl bg-background p-4">
       <p className="text-sm">
         {en
           ? "The seller rejected this return. If you disagree, Omnara will review the case and decide."
@@ -35,10 +35,11 @@ export function EscalateForm({ returnId, locale }: { returnId: string; locale: s
       <Textarea
         value={note}
         maxLength={1000}
+        className="rounded-xl"
         placeholder={en ? "Why do you disagree? (optional)" : "¿Por qué no estás de acuerdo? (opcional)"}
         onChange={(event) => setNote(event.target.value)}
       />
-      <Button type="button" size="sm" className="justify-self-start" disabled={pending} onClick={submit}>
+      <Button type="button" size="lg" className="justify-self-start" disabled={pending} onClick={submit}>
         {en ? "Open a dispute" : "Abrir disputa"}
       </Button>
     </div>

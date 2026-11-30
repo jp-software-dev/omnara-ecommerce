@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+import { persist, createJSONStorage, type StateStorage } from "zustand/middleware";
 
 export type CartItem = {
   variantId: string;
@@ -14,6 +14,9 @@ export type CartItem = {
   vendorId?: string | null;
   quantity: number;
   stockQuantity: number;
+  /** Quién vende el producto; sirve para agrupar el carrito por tienda. */
+  sellerName?: string;
+  sellerSlug?: string | null;
 };
 
 type CartState = {
@@ -24,6 +27,23 @@ type CartState = {
   clear: () => void;
   /** Brings saved lines in line with the shop: new price, less stock, or the line removed. */
   syncWith: (current: { variantId: string; priceMxnCents: number; stockQuantity: number; available: boolean }[]) => void;
+};
+
+const STORAGE_KEY = "omnara-cart";
+
+// Cada cuenta tiene su propio carrito: la clave del navegador lleva el id del dueño
+// ("guest" = nadie con sesión iniciada).
+let cartOwner = "guest";
+
+const ownerStorage: StateStorage = {
+  getItem: (name) =>
+    typeof window === "undefined" ? null : localStorage.getItem(`${name}:${cartOwner}`),
+  setItem: (name, value) => {
+    if (typeof window !== "undefined") localStorage.setItem(`${name}:${cartOwner}`, value);
+  },
+  removeItem: (name) => {
+    if (typeof window !== "undefined") localStorage.removeItem(`${name}:${cartOwner}`);
+  },
 };
 
 export const useCartStore = create<CartState>()(
@@ -87,12 +107,55 @@ export const useCartStore = create<CartState>()(
         }),
     }),
     {
-      name: "omnara-cart",
-      storage: createJSONStorage(() => localStorage),
+      name: STORAGE_KEY,
+      storage: createJSONStorage(() => ownerStorage),
       skipHydration: true,
     }
   )
 );
+
+function mergeItems(base: CartItem[], extra: CartItem[]) {
+  const map = new Map(base.map((item) => [item.variantId, { ...item }]));
+  for (const item of extra) {
+    const existing = map.get(item.variantId);
+    if (existing) {
+      existing.quantity = Math.min(existing.quantity + item.quantity, existing.stockQuantity);
+    } else {
+      map.set(item.variantId, { ...item });
+    }
+  }
+  return [...map.values()];
+}
+
+/**
+ * Cambia el carrito al de otra cuenta (o al de invitado). Lo llama el botón del carrito
+ * del encabezado cada vez que cambia el usuario con sesión.
+ */
+export function switchCartOwner(owner: string) {
+  if (typeof window === "undefined" || owner === cartOwner) return;
+
+  const previous = cartOwner;
+  cartOwner = owner;
+
+  let saved: CartItem[] = [];
+  try {
+    const raw = localStorage.getItem(`${STORAGE_KEY}:${owner}`);
+    if (raw) {
+      saved = (JSON.parse(raw) as { state?: { items?: CartItem[] } }).state?.items ?? [];
+    }
+  } catch {
+    saved = [];
+  }
+
+  let items = saved;
+  // Al iniciar sesión, lo que se agregó como invitado pasa a la cuenta.
+  if (previous === "guest" && owner !== "guest") {
+    items = mergeItems(saved, useCartStore.getState().items);
+    localStorage.removeItem(`${STORAGE_KEY}:guest`);
+  }
+
+  useCartStore.setState({ items });
+}
 
 export function useCartHydrated() {
   return useSyncExternalStore(
