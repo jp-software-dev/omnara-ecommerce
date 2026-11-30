@@ -6,7 +6,6 @@ import { pickLocale } from "@/lib/format";
 import { OrderInvoice } from "@/components/shop/order-invoice";
 import { RequestReturnForm } from "@/components/shop/request-return-form";
 import { isReturnEligible, statusLabel } from "@/lib/returns";
-import { Badge } from "@/components/ui/badge";
 import { ShipmentTracker } from "@/components/shop/shipment-tracker";
 
 export default async function OrderDetailPage({
@@ -15,6 +14,7 @@ export default async function OrderDetailPage({
   params: Promise<{ locale: string; id: string }>;
 }) {
   const { locale, id } = await params;
+  const es = locale !== "en";
   const supabase = await createClient();
   const {
     data: { user },
@@ -44,19 +44,19 @@ export default async function OrderDetailPage({
   );
 
   const t = {
-    returnsTitle: locale === "en" ? "Returns" : "Devoluciones",
-    returnsHint:
-      locale === "en"
-        ? "Items that have shipped can be returned within 30 days."
-        : "Los artículos que ya se enviaron se pueden devolver dentro de 30 días.",
-    viewReturn: locale === "en" ? "View return" : "Ver devolución",
-    back: locale === "en" ? "Back to my orders" : "Volver a mis pedidos",
-    delivered: locale === "en" ? "Already received it?" : "¿Ya recibiste tu pedido?",
-    deliveredHint:
-      locale === "en"
-        ? "Let others know what you think."
-        : "Cuéntale a otros compradores qué te pareció.",
-    review: locale === "en" ? "Leave a review" : "Dejar reseña",
+    eyebrow: es ? "Mi cuenta" : "My account",
+    title: es ? "Pedido" : "Order",
+    returnsTitle: es ? "Devoluciones" : "Returns",
+    returnsHint: es
+      ? "Los artículos que ya se enviaron se pueden devolver dentro de 30 días."
+      : "Items that have shipped can be returned within 30 days.",
+    viewReturn: es ? "Ver devolución" : "View return",
+    back: es ? "Volver a mis pedidos" : "Back to my orders",
+    delivered: es ? "¿Ya recibiste tu pedido?" : "Already received it?",
+    deliveredHint: es
+      ? "Cuéntale a otros compradores qué te pareció."
+      : "Let others know what you think.",
+    review: es ? "Dejar reseña" : "Leave a review",
   };
 
   // A review is offered once the customer has confirmed the delivery of that item
@@ -76,40 +76,48 @@ export default async function OrderDetailPage({
   );
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
-      <Link
-        href="/cuenta/pedidos"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
-        {t.back}
-      </Link>
-
-      <div className="mt-4">
-        <OrderInvoice order={order} locale={locale} ticketHref={`/api/orders/${order.id}/ticket?lang=${locale}`} />
+    <main className="space-y-6">
+      <div>
+        <Link
+          href="/cuenta/pedidos"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-strong hover:underline"
+        >
+          <ArrowLeft className="size-4" />
+          {t.back}
+        </Link>
+        <p className="mt-4 text-xs font-semibold tracking-wide text-brand-strong uppercase">
+          {t.eyebrow}
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+          {t.title} <span className="font-mono text-brand-strong">{order.order_number}</span>
+        </h1>
       </div>
 
       <ShipmentTracker shipments={tracking} locale={locale} />
 
+      <OrderInvoice order={order} locale={locale} ticketHref={`/api/orders/${order.id}/ticket?lang=${locale}`} />
+
       {returnableItems.length > 0 ? (
-        <div className="mt-6 rounded-lg border p-5">
-          <p className="font-medium">{t.returnsTitle}</p>
+        <section className="rounded-2xl border bg-card p-6">
+          <h2 className="text-xl font-semibold">{t.returnsTitle}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{t.returnsHint}</p>
-          <ul className="mt-3 flex flex-col gap-3">
+          <ul className="mt-4 space-y-3">
             {returnableItems.map((item) => {
               const existing = returnsByItem.get(item.id);
               return (
-                <li key={item.id} className="text-sm">
+                <li key={item.id} className="rounded-xl bg-background p-4 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium">
                       {pickLocale(item.product_name_snapshot, locale) || "Producto"}
                     </span>
                     {existing ? (
-                      <span className="flex items-center gap-2">
-                        <Badge variant="secondary">{statusLabel(existing.status, locale)}</Badge>
+                      <span className="flex items-center gap-3">
+                        <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand-strong">
+                          {statusLabel(existing.status, locale)}
+                        </span>
                         <Link
                           href={`/cuenta/devoluciones/${existing.id}`}
-                          className="font-medium underline underline-offset-4"
+                          className="font-medium text-brand-strong hover:underline"
                         >
                           {t.viewReturn}
                         </Link>
@@ -121,29 +129,30 @@ export default async function OrderDetailPage({
               );
             })}
           </ul>
-        </div>
+        </section>
       ) : null}
 
-      {(order.status === "paid" || order.status === "fulfilled" || order.status === "completed") && purchasedProducts.length > 0 ? (
-        <div className="mt-6 rounded-lg border p-5">
-          <p className="flex items-center gap-2 font-medium">
-            <Star className="size-4" />
+      {(order.status === "paid" || order.status === "fulfilled" || order.status === "completed") &&
+      purchasedProducts.length > 0 ? (
+        <section className="rounded-2xl border bg-card p-6">
+          <h2 className="flex items-center gap-2 text-xl font-semibold">
+            <Star className="size-5 text-brand-strong" />
             {t.delivered}
-          </p>
+          </h2>
           <p className="mt-1 text-sm text-muted-foreground">{t.deliveredHint}</p>
-          <ul className="mt-3 flex flex-col gap-2">
+          <ul className="mt-4 space-y-2">
             {purchasedProducts.map((product) => (
               <li key={product.slug}>
                 <Link
                   href={`/producto/${product.slug}`}
-                  className="text-sm font-medium underline underline-offset-4"
+                  className="text-sm font-medium text-brand-strong hover:underline"
                 >
                   {t.review}: {product.name}
                 </Link>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       ) : null}
     </main>
   );

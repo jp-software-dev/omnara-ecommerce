@@ -26,7 +26,7 @@ test("a stale bag is flagged and one button fixes it", async ({ page }) => {
   await page.goto("/es");
   await page.evaluate(() => {
     localStorage.setItem(
-      "omnara-cart",
+      "omnara-cart:guest",
       JSON.stringify({
         state: {
           items: [

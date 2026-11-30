@@ -1,8 +1,10 @@
 import { CheckCircle2 } from "lucide-react";
 import { Link, redirect } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { DemoBanner } from "@/components/shop/demo-banner";
 import { ClearCartOnMount } from "@/components/shop/clear-cart-on-mount";
+import { CheckoutStepper } from "@/components/shop/checkout-stepper";
 import { OrderInvoice } from "@/components/shop/order-invoice";
 import { ShipmentTracker } from "@/components/shop/shipment-tracker";
 import { createClient } from "@/lib/supabase/server";
@@ -23,6 +25,7 @@ export default async function CheckoutConfirmationPage({
   const { locale } = await params;
   const { session_id: sessionId, demo_order: demoOrderId, token } = await searchParams;
   const isDemo = Boolean(demoOrderId && token);
+  const es = locale !== "en";
 
   if (!sessionId && !isDemo) {
     redirect({ href: "/", locale });
@@ -48,13 +51,25 @@ export default async function CheckoutConfirmationPage({
   }
 
   const t = {
-    title: locale === "en" ? "Order confirmed" : "Pedido confirmado",
-    pending:
-      locale === "en"
-        ? "We're finishing up your order — refresh this page in a few seconds."
-        : "Estamos terminando de procesar tu pedido — actualiza esta página en unos segundos.",
-    continueShopping: locale === "en" ? "Continue shopping" : "Seguir comprando",
-    viewOrders: locale === "en" ? "View my orders" : "Ver mis pedidos",
+    paid: es ? "Pago confirmado" : "Payment confirmed",
+    paidText: es
+      ? "Te enviaremos la confirmación por correo en cuanto esté lista."
+      : "We'll email you the confirmation as soon as it's ready.",
+    title: es ? "Gracias. Tu compra está en marcha." : "Thank you. Your order is on its way.",
+    pending: es
+      ? "Estamos terminando de procesar tu pedido — actualiza esta página en unos segundos."
+      : "We're finishing up your order — refresh this page in a few seconds.",
+    continueShopping: es ? "Seguir comprando" : "Continue shopping",
+    viewOrders: es ? "Ver mis pedidos" : "View my orders",
+    packagesTitle: es ? "Cada paquete tiene su propio seguimiento" : "Each package has its own tracking",
+    packagesText: es
+      ? "Puedes cancelar o confirmar la entrega de cada uno por separado."
+      : "You can cancel or confirm the delivery of each one separately.",
+    helpTitle: es ? "¿Necesitas ayuda con esta compra?" : "Need help with this order?",
+    helpText: es
+      ? "Si algo no coincide con tu pedido, escríbenos y lo revisamos."
+      : "If something doesn't match your order, write to us and we'll look into it.",
+    helpCta: es ? "Contactar con soporte →" : "Contact support →",
   };
 
   if (!order) {
@@ -66,34 +81,81 @@ export default async function CheckoutConfirmationPage({
   }
 
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 px-4 py-16">
+    <main
+      className={cn(
+        "mx-auto w-full flex-1 px-4 pt-6 pb-16",
+        isDemo ? "max-w-6xl" : "max-w-3xl"
+      )}
+    >
       <ClearCartOnMount />
-      <div className="text-center">
-        <CheckCircle2 className="mx-auto size-12 text-green-600" />
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight">{t.title}</h1>
+
+      <CheckoutStepper
+        step={3}
+        labels={[
+          es ? "Dirección y envíos" : "Address & shipping",
+          es ? "Revisión y pago" : "Review & payment",
+          es ? "Confirmación" : "Confirmation",
+        ]}
+      />
+
+      <div className="mt-6 flex gap-3 rounded-2xl bg-brand-soft p-5">
+        <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-brand-strong" />
+        <div>
+          <p className="font-semibold text-brand-strong">{t.paid}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{t.paidText}</p>
+        </div>
       </div>
+
+      <h1 className="mt-8 text-4xl font-semibold tracking-tight">{t.title}</h1>
 
       <div className="mt-6">
         <DemoBanner locale={locale} simulated={isDemo} />
       </div>
 
-      <div className="mt-6">
-        <OrderInvoice
-          order={order}
-          locale={locale}
-          ticketHref={isDemo ? `/api/orders/${demoOrderId}/ticket?token=${token}&lang=${locale}` : undefined}
-        />
+      <div className={cn("mt-8", isDemo && "grid items-start gap-8 lg:grid-cols-[1fr_380px]")}>
+        {isDemo ? (
+          <div className="space-y-4">
+            <ShipmentTracker shipments={tracking} locale={locale} token={token} />
+            {tracking.length > 1 ? (
+              <div className="rounded-2xl bg-brand-soft p-5 print:hidden">
+                <p className="font-semibold text-brand-strong">{t.packagesTitle}</p>
+                <p className="mt-0.5 text-sm text-muted-foreground">{t.packagesText}</p>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        <aside className={cn("space-y-4", isDemo && "lg:sticky lg:top-32")}>
+          <OrderInvoice
+            order={order}
+            locale={locale}
+            ticketHref={isDemo ? `/api/orders/${demoOrderId}/ticket?token=${token}&lang=${locale}` : undefined}
+          />
+          <div className="rounded-2xl border bg-card p-5 print:hidden">
+            <p className="font-semibold">{t.helpTitle}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t.helpText}</p>
+            <Link
+              href="/contacto"
+              className="mt-3 inline-block text-sm font-medium text-brand-strong hover:underline"
+            >
+              {t.helpCta}
+            </Link>
+          </div>
+        </aside>
       </div>
 
-      {isDemo ? <ShipmentTracker shipments={tracking} locale={locale} token={token} /> : null}
-
-      <div className="mt-8 flex justify-center gap-3">
+      <div className="mt-8 flex flex-wrap gap-3 print:hidden">
         <Button
           variant="outline"
+          size="lg"
           nativeButton={false}
           render={<Link href="/">{t.continueShopping}</Link>}
         />
-        <Button nativeButton={false} render={<Link href="/cuenta/pedidos">{t.viewOrders}</Link>} />
+        <Button
+          size="lg"
+          nativeButton={false}
+          render={<Link href="/cuenta/pedidos">{t.viewOrders}</Link>}
+        />
       </div>
     </main>
   );

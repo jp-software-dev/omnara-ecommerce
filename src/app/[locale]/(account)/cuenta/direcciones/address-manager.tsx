@@ -51,6 +51,8 @@ function toForm(address: SavedAddress): FormState {
   };
 }
 
+const inputClass = "h-11 rounded-xl";
+
 export function AddressManager({
   addresses,
   locale,
@@ -122,18 +124,18 @@ export function AddressManager({
   return (
     <div>
       {addresses.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t.empty}</p>
+        <p className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">{t.empty}</p>
       ) : (
         <ul className="grid gap-3">
           {addresses.map((address) => (
-            <li key={address.id} className="rounded-lg border p-4 text-sm">
-              <div className="flex flex-wrap items-start justify-between gap-2">
+            <li key={address.id} className="rounded-2xl border bg-card p-5 text-sm">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-medium">
+                  <p className="font-semibold">
                     {address.label ? `${address.label} · ` : ""}
                     {address.recipient_name}
                     {address.is_default ? (
-                      <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                      <span className="ml-2 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand-strong">
                         {t.default}
                       </span>
                     ) : null}
@@ -175,42 +177,43 @@ export function AddressManager({
       )}
 
       {form ? (
-        <form onSubmit={submit} className="mt-4 grid gap-3 rounded-lg border p-4">
+        <form onSubmit={submit} className="mt-4 grid gap-3 rounded-2xl border bg-card p-6">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Input aria-label={t.label} placeholder={t.label} maxLength={30} value={form.label} onChange={set("label")} />
-            <Input aria-label={t.recipient} placeholder={t.recipient} maxLength={60} required value={form.recipientName} onChange={set("recipientName")} />
+            <Input className={inputClass} aria-label={t.label} placeholder={t.label} maxLength={30} value={form.label} onChange={set("label")} />
+            <Input className={inputClass} aria-label={t.recipient} placeholder={t.recipient} maxLength={60} required value={form.recipientName} onChange={set("recipientName")} />
           </div>
-          <Input aria-label={t.line1} placeholder={t.line1} maxLength={80} required value={form.line1} onChange={set("line1")} />
-          <Input aria-label={t.line2} placeholder={t.line2} maxLength={80} value={form.line2} onChange={set("line2")} />
+          <Input className={inputClass} aria-label={t.line1} placeholder={t.line1} maxLength={80} required value={form.line1} onChange={set("line1")} />
+          <Input className={inputClass} aria-label={t.line2} placeholder={t.line2} maxLength={80} value={form.line2} onChange={set("line2")} />
           <div className="grid gap-3 sm:grid-cols-2">
-            <Input aria-label={t.city} placeholder={t.city} maxLength={50} required value={form.city} onChange={set("city")} />
-            <Input aria-label={t.state} placeholder={t.state} maxLength={50} required value={form.state} onChange={set("state")} />
+            <Input className={inputClass} aria-label={t.city} placeholder={t.city} maxLength={50} required value={form.city} onChange={set("city")} />
+            <Input className={inputClass} aria-label={t.state} placeholder={t.state} maxLength={50} required value={form.state} onChange={set("state")} />
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Input aria-label={t.postal} placeholder={t.postal} maxLength={10} required value={form.postalCode} onChange={set("postalCode")} />
+            <Input className={inputClass} aria-label={t.postal} placeholder={t.postal} maxLength={10} required value={form.postalCode} onChange={set("postalCode")} />
             <select
               aria-label={t.country}
               value={form.country}
               onChange={set("country")}
-              className="h-9 rounded-lg border border-input bg-transparent px-2 text-sm dark:bg-input/30"
+              className="h-11 rounded-xl border border-input bg-transparent px-3 text-sm dark:bg-input/30"
             >
               <option value="MX" className="text-foreground">México</option>
             </select>
-            <Input aria-label={t.phone} placeholder={t.phone} maxLength={20} value={form.phone} onChange={set("phone")} />
+            <Input className={inputClass} aria-label={t.phone} placeholder={t.phone} maxLength={20} value={form.phone} onChange={set("phone")} />
           </div>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
+              className="accent-primary"
               checked={form.makeDefault}
               onChange={(event) => setForm({ ...form, makeDefault: event.target.checked })}
             />
             {t.defaultCheck}
           </label>
           <div className="flex gap-2">
-            <Button type="submit" size="sm" disabled={pending}>
+            <Button type="submit" size="lg" disabled={pending}>
               {t.save}
             </Button>
-            <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => setForm(null)}>
+            <Button type="button" variant="outline" size="lg" disabled={pending} onClick={() => setForm(null)}>
               {t.cancel}
             </Button>
           </div>
@@ -218,7 +221,7 @@ export function AddressManager({
       ) : addresses.length >= limit ? (
         <p className="mt-4 text-sm text-muted-foreground">{t.full}</p>
       ) : (
-        <Button type="button" variant="outline" className="mt-4" onClick={() => setForm({ ...EMPTY })}>
+        <Button type="button" size="lg" className="mt-4" onClick={() => setForm({ ...EMPTY })}>
           {t.add}
         </Button>
       )}

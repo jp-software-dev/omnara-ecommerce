@@ -11,12 +11,16 @@ export function WishlistButton({
   productId,
   locale,
   className,
+  variant = "icon",
 }: {
   productId: string;
   locale: string;
   className?: string;
+  /** "icon" = círculo con corazón (tarjetas); "button" = botón con texto "Guardar". */
+  variant?: "icon" | "button";
 }) {
   const router = useRouter();
+  const en = locale === "en";
   const [loading, setLoading] = useState(false);
   const [pop, setPop] = useState(false);
   // One shared load for every heart on the page (see wishlist-store).
@@ -42,7 +46,7 @@ export function WishlistButton({
     if (!user) {
       setLoading(false);
       toast(
-        locale === "en"
+        en
           ? "Sign in to save items to your wishlist."
           : "Inicia sesión para guardar tus favoritos."
       );
@@ -66,20 +70,45 @@ export function WishlistButton({
     setLoading(false);
   }
 
+  const label = isFavorite
+    ? en
+      ? "Remove from wishlist"
+      : "Quitar de favoritos"
+    : en
+      ? "Add to wishlist"
+      : "Agregar a favoritos";
+
+  if (variant === "button") {
+    return (
+      <button
+        type="button"
+        onClick={toggle}
+        disabled={loading}
+        // the visible text ("Guardar"/"Saved") is the accessible name; a different aria-label would not match it
+        aria-pressed={isFavorite}
+        className={cn(
+          "inline-flex h-12 items-center justify-center gap-2 rounded-lg border bg-card px-5 text-sm font-semibold text-brand-strong transition-colors hover:bg-muted disabled:opacity-60",
+          className
+        )}
+      >
+        <Heart
+          className={cn(
+            "size-4 transition-colors",
+            isFavorite && "fill-red-500 text-red-500",
+            pop && "animate-heart-pop"
+          )}
+        />
+        {isFavorite ? (en ? "Saved" : "Guardado") : en ? "Save" : "Guardar"}
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
       onClick={toggle}
       disabled={loading}
-      aria-label={
-        isFavorite
-          ? locale === "en"
-            ? "Remove from wishlist"
-            : "Quitar de favoritos"
-          : locale === "en"
-            ? "Add to wishlist"
-            : "Agregar a favoritos"
-      }
+      aria-label={label}
       aria-pressed={isFavorite}
       className={cn(
         "flex size-9 items-center justify-center rounded-full bg-background/80 backdrop-blur transition-colors hover:bg-background disabled:opacity-60",

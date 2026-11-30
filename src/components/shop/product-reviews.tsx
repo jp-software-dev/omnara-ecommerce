@@ -10,63 +10,92 @@ type Review = {
   profiles: { full_name: string | null } | null;
 };
 
-export function ProductReviews({ reviews, locale }: { reviews: Review[]; locale: string }) {
-  const average = reviews.length
-    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
-    : 0;
+function Stars({ value, className = "" }: { value: number; className?: string }) {
+  return (
+    <div className={`flex gap-0.5 text-primary ${className}`} aria-label={`${value} / 5`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star
+          key={n}
+          className={`size-4 ${n <= Math.round(value) ? "fill-current" : "opacity-30"}`}
+        />
+      ))}
+    </div>
+  );
+}
 
+function displayName(fullName: string | null | undefined, fallback: string) {
+  if (!fullName) return fallback;
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0];
+  return `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
+}
+
+export function ProductReviews({ reviews, locale }: { reviews: Review[]; locale: string }) {
+  const es = locale !== "en";
   const t = {
-    title: locale === "en" ? "Reviews" : "Reseñas",
-    empty: locale === "en" ? "No reviews yet." : "Todavía no hay reseñas.",
-    verified: locale === "en" ? "Verified purchase" : "Compra verificada",
-    anonymous: locale === "en" ? "Anonymous" : "Anónimo",
+    empty: es ? "Todavía no hay reseñas." : "No reviews yet.",
+    verified: es ? "Compra verificada" : "Verified purchase",
+    anonymous: es ? "Anónimo" : "Anonymous",
+    buyers: es ? "opiniones de compradores" : "buyer reviews",
+    seeMore: (n: number) =>
+      es ? `Ver las ${n} opiniones restantes` : `See the other ${n} reviews`,
   };
 
+  if (reviews.length === 0) {
+    return (
+      <p className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">{t.empty}</p>
+    );
+  }
+
+  const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
+  const visible = reviews.slice(0, 4);
+  const rest = reviews.slice(4);
+
+  const renderCard = (review: Review) => (
+    <li key={review.id} className="flex flex-col gap-2 rounded-2xl border bg-card p-5">
+      <div className="flex items-start justify-between gap-3">
+        <p className="font-medium">{displayName(review.profiles?.full_name, t.anonymous)}</p>
+        <Stars value={review.rating} />
+      </div>
+      {review.title ? <p className="font-semibold">{review.title}</p> : null}
+      {review.comment ? (
+        <p className="text-sm text-muted-foreground">{review.comment}</p>
+      ) : null}
+      <p className="mt-auto pt-2 text-xs text-brand-strong">
+        {review.is_verified_purchase ? `${t.verified} · ` : ""}
+        {new Date(review.created_at).toLocaleDateString(es ? "es-MX" : "en-US", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })}
+      </p>
+    </li>
+  );
+
   return (
-    <section>
-      <div className="flex items-center gap-2">
-        <h2 className="text-lg font-semibold">{t.title}</h2>
-        {reviews.length > 0 ? (
-          <span className="flex items-center gap-1 text-sm text-muted-foreground">
-            <Star className="size-4 fill-current text-amber-500" />
-            {average.toFixed(1)} ({reviews.length})
-          </span>
-        ) : null}
+    <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+      <div className="h-fit rounded-2xl border bg-card p-6">
+        <p className="font-heading text-5xl font-semibold text-brand-strong">
+          {average.toFixed(1).replace(".", ",")}
+          <span className="ml-1 text-lg font-normal text-muted-foreground">/ 5</span>
+        </p>
+        <Stars value={average} className="mt-3" />
+        <p className="mt-3 text-sm text-muted-foreground">
+          {reviews.length} {t.buyers}
+        </p>
       </div>
 
-      {reviews.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">{t.empty}</p>
-      ) : (
-        <ul className="mt-4 space-y-4">
-          {reviews.map((review) => (
-            <li key={review.id} className="border-b pb-4 last:border-0">
-              <div className="flex items-center gap-2">
-                <div className="flex text-amber-500">
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <Star
-                      key={n}
-                      className={`size-3.5 ${n <= review.rating ? "fill-current" : ""}`}
-                    />
-                  ))}
-                </div>
-                {review.is_verified_purchase ? (
-                  <span className="text-xs text-muted-foreground">{t.verified}</span>
-                ) : null}
-              </div>
-              {review.title ? <p className="mt-1 font-medium">{review.title}</p> : null}
-              {review.comment ? (
-                <p className="mt-1 text-sm text-muted-foreground">{review.comment}</p>
-              ) : null}
-              <p className="mt-1 text-xs text-muted-foreground">
-                {review.profiles?.full_name ?? t.anonymous} ·{" "}
-                {new Date(review.created_at).toLocaleDateString(
-                  locale === "en" ? "en-US" : "es-MX"
-                )}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+      <div>
+        <ul className="grid gap-4 md:grid-cols-2">{visible.map(renderCard)}</ul>
+        {rest.length > 0 ? (
+          <details className="mt-4">
+            <summary className="cursor-pointer list-none text-sm font-medium text-brand-strong hover:underline">
+              {t.seeMore(rest.length)}
+            </summary>
+            <ul className="mt-4 grid gap-4 md:grid-cols-2">{rest.map(renderCard)}</ul>
+          </details>
+        ) : null}
+      </div>
+    </div>
   );
 }

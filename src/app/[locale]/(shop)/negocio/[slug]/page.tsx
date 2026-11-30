@@ -1,9 +1,38 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Store } from "lucide-react";
-import { getCachedBusinessBySlug, getCachedBusinessRatings, getCachedProductsByBusiness } from "@/lib/supabase/queries";
+import { BadgeCheck, MessageCircle, Plus, RotateCcw, Truck } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import {
+  getCachedBusinessBySlug,
+  getCachedBusinessRatings,
+  getCachedProductsByBusiness,
+} from "@/lib/supabase/queries";
 import { BusinessRatingBadge } from "@/components/shop/business-rating";
-import { ProductCard } from "@/components/shop/product-card";
+import { StoreProducts } from "@/components/shop/store-products";
+
+const btnPrimary =
+  "inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90";
+const btnOutline =
+  "inline-flex h-10 items-center justify-center gap-2 rounded-lg border bg-card px-4 text-sm font-semibold text-brand-strong transition-colors hover:bg-muted";
+
+// Datos falsos hasta que existan en la base de datos.
+const policies = [
+  {
+    icon: Truck,
+    title: "Envíos estándar",
+    text: "Estándar: $99. Preparación en 1–2 días hábiles. Cobertura: toda la República.",
+  },
+  {
+    icon: RotateCcw,
+    title: "Devoluciones en 14 días",
+    text: "Desde la recepción. El comprador asume el retorno por desistimiento. Sin costo si hay defecto.",
+  },
+  {
+    icon: BadgeCheck,
+    title: "Identidad, no garantía de calidad",
+    text: "Verificación de datos profesionales. Consulta la ficha y las opiniones antes de comprar.",
+  },
+];
 
 export default async function BusinessStorefrontPage({
   params,
@@ -22,50 +51,161 @@ export default async function BusinessStorefrontPage({
     getCachedBusinessRatings([business.id]),
   ]);
 
-  const t = {
-    empty: locale === "en" ? "This business has no active products yet." : "Este negocio todavía no tiene productos activos.",
-  };
+  const initials = business.name
+    .split(" ")
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+
+  const tab = "whitespace-nowrap pb-3 text-sm text-muted-foreground hover:text-foreground";
 
   return (
-    <main className="flex-1">
-      <div className="relative aspect-[16/5] w-full bg-muted sm:aspect-[16/4]">
+    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 pt-6 pb-16">
+      {/* Migas de pan */}
+      <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+        <Link href="/" className="hover:text-foreground">
+          Inicio
+        </Link>
+        <span className="mx-2">/</span>
+        <Link href="/negocios" className="hover:text-foreground">
+          Tiendas
+        </Link>
+        <span className="mx-2">/</span>
+        <span className="text-foreground">{business.name}</span>
+      </nav>
+
+      {/* Banner */}
+      <div className="relative h-48 overflow-hidden rounded-3xl bg-muted sm:h-64">
         {business.banner_url ? (
-          <Image src={business.banner_url} alt="" fill sizes="100vw" className="object-cover" priority />
-        ) : null}
+          <Image
+            src={business.banner_url}
+            alt=""
+            fill
+            sizes="(min-width: 1280px) 1280px, 100vw"
+            className="object-cover"
+            priority
+          />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-neutral-700 to-neutral-900" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
+        {/* Texto falso: luego viene de un campo "lema" de la tienda */}
+        <div className="absolute inset-y-0 left-0 flex flex-col justify-center gap-2 p-6 sm:p-10">
+          <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+            Hecho con cuidado
+          </p>
+          <p className="font-heading text-3xl leading-tight font-semibold text-white sm:text-4xl">
+            Productos con
+            <br />
+            historia.
+          </p>
+        </div>
       </div>
 
-      <div className="mx-auto w-full max-w-7xl px-4">
-        <div className="flex items-end gap-4 -mt-10">
-          <div className="relative size-24 shrink-0 overflow-hidden rounded-full border-4 border-background bg-muted">
-            {business.logo_url ? (
-              <Image src={business.logo_url} alt={business.name} fill sizes="96px" className="object-cover" />
-            ) : (
-              <div className="flex size-full items-center justify-center text-muted-foreground">
-                <Store className="size-8" />
-              </div>
-            )}
-          </div>
-          <h1 className="pb-1 text-2xl font-semibold tracking-tight">{business.name}</h1>
-        </div>
-
-        <BusinessRatingBadge rating={ratings.get(business.id)} locale={locale} className="mt-3" />
-
-        {business.description ? (
-          <p className="mt-4 max-w-2xl text-muted-foreground">{business.description}</p>
-        ) : null}
-
-        <div className="mt-8 pb-10">
-          {products.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t.empty}</p>
-          ) : (
-            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} locale={locale} />
-              ))}
+      {/* Encabezado de la tienda */}
+      <section className="grid gap-6 lg:grid-cols-[1fr_auto]">
+        <div>
+          <div className="flex items-start gap-4">
+            <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-brand-soft font-heading text-xl font-semibold text-brand-strong">
+              {business.logo_url ? (
+                <Image
+                  src={business.logo_url}
+                  alt={business.name}
+                  fill
+                  sizes="64px"
+                  className="object-cover"
+                />
+              ) : (
+                initials
+              )}
             </div>
-          )}
+            <div className="min-w-0">
+              <h1 className="text-2xl font-semibold tracking-tight text-brand-strong">
+                {business.name}
+              </h1>
+              <p className="text-sm text-muted-foreground">Profesional · Datos verificados</p>
+              <div id="opiniones" className="mt-1">
+                <BusinessRatingBadge rating={ratings.get(business.id)} locale={locale} />
+              </div>
+            </div>
+          </div>
+          {business.description ? (
+            <p id="sobre" className="mt-4 max-w-3xl text-muted-foreground">
+              {business.description}
+            </p>
+          ) : null}
         </div>
-      </div>
+
+        {/* Botones sin función todavía */}
+        <div className="flex flex-col gap-2 lg:items-end">
+          <div className="flex gap-2">
+            <button type="button" className={btnPrimary}>
+              <Plus className="size-4" />
+              Seguir tienda
+            </button>
+            <Link href="/contacto" className={btnOutline}>
+              <MessageCircle className="size-4" />
+              Contactar
+            </Link>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            628 seguidores · Responde en 1 día hábil
+          </p>
+          <span className="w-fit rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand-strong">
+            Datos profesionales verificados
+          </span>
+        </div>
+      </section>
+
+      {/* Pestañas (anclas dentro de la misma página) */}
+      <nav className="flex gap-6 overflow-x-auto border-b">
+        <a
+          href="#productos"
+          className="-mb-px whitespace-nowrap border-b-2 border-primary pb-3 text-sm font-semibold text-brand-strong"
+        >
+          Productos ({products.length})
+        </a>
+        <a href="#sobre" className={tab}>
+          Sobre la tienda
+        </a>
+        <a href="#opiniones" className={tab}>
+          Opiniones
+        </a>
+        <a href="#politicas" className={tab}>
+          Envíos y devoluciones
+        </a>
+      </nav>
+
+      {/* Productos */}
+      <section id="productos" className="scroll-mt-32">
+        {products.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {locale === "en"
+              ? "This business has no active products yet."
+              : "Este negocio todavía no tiene productos activos."}
+          </p>
+        ) : (
+          <StoreProducts products={products} storeName={business.name} locale={locale} />
+        )}
+      </section>
+
+      {/* Políticas */}
+      <section id="politicas" className="scroll-mt-32">
+        <h2 className="text-2xl font-semibold tracking-tight">Comprar en {business.name}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Políticas del vendedor profesional. Se muestran también antes del pago.
+        </p>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {policies.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="rounded-2xl border bg-card p-6">
+              <Icon className="size-6 text-brand-strong" />
+              <h3 className="mt-4 text-lg font-semibold">{title}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }

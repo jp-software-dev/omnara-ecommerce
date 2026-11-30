@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { ShoppingBag, Heart, Menu, Search } from "lucide-react";
+import { ArrowRight, Heart, Menu, Search, ShoppingBag } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { getCachedCategories } from "@/lib/supabase/queries";
 import { createClient } from "@/lib/supabase/server";
@@ -27,10 +27,27 @@ export async function Header({ locale }: { locale: string }) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const es = locale !== "en";
+
+  const meta = user?.user_metadata as { full_name?: string; name?: string } | undefined;
+  const displayName =
+    (meta?.full_name ?? meta?.name)?.split(" ")[0] ?? user?.email?.split("@")[0] ?? null;
+
+  // Ofertas, Segunda mano y Tienda oficial apuntan a /buscar hasta que existan sus páginas.
+  const navItems = [
+    { href: "/buscar", label: es ? "Ofertas" : "Deals" },
+    { href: "/negocios", label: es ? "Tiendas" : "Stores" },
+    { href: "/buscar", label: es ? "Segunda mano" : "Second-hand" },
+    { href: "/buscar", label: es ? "Tienda oficial" : "Official store" },
+  ];
+
+  const navLink =
+    "rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4">
+    <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+      {/* Fila 1 */}
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-6">
         <Sheet>
           <SheetTrigger
             className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "md:hidden")}
@@ -53,48 +70,32 @@ export async function Header({ locale }: { locale: string }) {
                 </Link>
               ))}
               <Link href="/negocios" className="rounded-md px-2 py-2 text-sm hover:bg-muted">
-                {locale === "en" ? "Businesses" : "Negocios"}
+                {es ? "Negocios" : "Businesses"}
               </Link>
               <Link href="/vender" className="rounded-md px-2 py-2 text-sm hover:bg-muted">
-                {locale === "en" ? "Sell" : "Vender"}
+                {es ? "Vender" : "Sell"}
               </Link>
             </nav>
           </SheetContent>
         </Sheet>
 
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <div className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+        <Link href="/" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <ShoppingBag className="size-4" />
           </div>
           {t("brand")}
         </Link>
 
-        <nav className="hidden flex-1 items-center gap-1 md:flex">
-          {categories.map((category) => (
-            <Link
-              key={category.id}
-              href={`/categoria/${category.slug}`}
-              className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
-            >
-              {pickLocale(category.name, locale)}
-            </Link>
-          ))}
-          <Link href="/negocios" className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted">
-            {locale === "en" ? "Businesses" : "Negocios"}
-          </Link>
-          <Link href="/vender" className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted">
-            {locale === "en" ? "Sell" : "Vender"}
-          </Link>
-        </nav>
-
-        <SearchBar locale={locale} />
+        <div className="hidden min-w-0 flex-1 md:block md:max-w-2xl">
+          <SearchBar locale={locale} />
+        </div>
 
         <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
           <Button
             variant="ghost"
             size="icon"
             nativeButton={false}
-            aria-label={locale === "en" ? "Search" : "Buscar"}
+            aria-label={es ? "Buscar" : "Search"}
             className="md:hidden"
             render={
               <Link href="/buscar">
@@ -116,10 +117,35 @@ export async function Header({ locale }: { locale: string }) {
             }
           />
           {user ? <NotificationsBell locale={locale} /> : null}
-          <AccountMenu email={user?.email ?? null} locale={locale} />
-          <CartButton label={t("cart")} />
+          <AccountMenu email={user?.email ?? null} name={displayName} locale={locale} />
+          <CartButton label={t("cart")} userId={user?.id ?? null} />
         </div>
       </div>
+
+      {/* Fila 2: navegación (solo escritorio) */}
+      <nav className="hidden border-t md:block">
+        <div className="mx-auto flex h-11 max-w-7xl items-center gap-1 px-4">
+          <Link
+            href="/buscar"
+            className="mr-2 inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold hover:bg-muted"
+          >
+            <Menu className="size-4" />
+            {es ? "Todas las categorías" : "All categories"}
+          </Link>
+          {navItems.map((item) => (
+            <Link key={item.label} href={item.href} className={navLink}>
+              {item.label}
+            </Link>
+          ))}
+          <Link
+            href="/vender"
+            className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-brand-strong hover:underline"
+          >
+            {es ? "Vender en" : "Sell on"} {t("brand")}
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </nav>
     </header>
   );
 }

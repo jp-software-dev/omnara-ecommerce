@@ -1,4 +1,3 @@
-import { ArrowLeft } from "lucide-react";
 import { Link, redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMyAddresses } from "@/lib/supabase/queries";
@@ -21,19 +20,20 @@ export default async function AddressesPage({ params }: { params: Promise<{ loca
   const addresses = await getMyAddresses(user.id);
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
-      <Link
-        href="/cuenta"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
+    <main>
+      <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">
         {en ? "My account" : "Mi cuenta"}
-      </Link>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight">{en ? "My addresses" : "Mis direcciones"}</h1>
-      <p className="mt-1 mb-6 text-sm text-muted-foreground">
+      </p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+        {en ? "My addresses" : "Mis direcciones"}
+      </h1>
+      <p className="mt-2 mb-8 text-muted-foreground">
         {en
           ? "Save the places you ship to and pick one at checkout instead of typing it again."
-          : "Guarda los lugares a los que envías y elige uno al pagar en lugar de escribirlo otra vez."}
+          : "Guarda los lugares a los que envías y elige uno al pagar en lugar de escribirlo otra vez."}{" "}
+        <Link href="/checkout" className="font-medium text-brand-strong hover:underline">
+          {en ? "Go to checkout" : "Ir a pagar"}
+        </Link>
       </p>
       <AddressManager addresses={addresses} locale={locale} limit={ADDRESS_LIMIT} />
     </main>
