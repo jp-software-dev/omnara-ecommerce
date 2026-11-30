@@ -31,7 +31,7 @@ export function AccountMenu({
     return (
       <Link
         href="/login"
-        aria-label={es ? "Cuenta" : "Account"}
+        aria-label={es ? "Iniciar sesión" : "Sign in"}
         className={cn(buttonVariants({ variant: "ghost" }), "gap-2")}
       >
         <User className="size-5" />
@@ -53,7 +53,8 @@ export function AccountMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(buttonVariants({ variant: "ghost" }), "gap-2")}
-        aria-label={es ? "Cuenta" : "Account"}
+        // the name must contain the visible text ("Hola, Ana") so voice-control users can say it
+        aria-label={name ? `${es ? "Hola" : "Hi"}, ${name} (${es ? "cuenta" : "account"})` : es ? "Cuenta" : "Account"}
       >
         <UserRound className="size-5" />
         {name ? (

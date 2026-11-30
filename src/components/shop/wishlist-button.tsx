@@ -84,7 +84,7 @@ export function WishlistButton({
         type="button"
         onClick={toggle}
         disabled={loading}
-        aria-label={label}
+        // the visible text ("Guardar"/"Saved") is the accessible name; a different aria-label would not match it
         aria-pressed={isFavorite}
         className={cn(
           "inline-flex h-12 items-center justify-center gap-2 rounded-lg border bg-card px-5 text-sm font-semibold text-brand-strong transition-colors hover:bg-muted disabled:opacity-60",
