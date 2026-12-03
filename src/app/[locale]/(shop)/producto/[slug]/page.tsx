@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { ArrowRight, BadgeCheck, RotateCcw, Truck } from "lucide-react";
 import {
-  getBusinessBySlug,
   getCachedBusinessByOwnerId,
   getCachedProductBySlug,
   getProductQuestions,
@@ -39,7 +38,8 @@ import { ProductCard } from "@/components/shop/product-card";
 
 const initialsOf = (name: string) =>
   name
-    .split(" ")
+    .split(/[\s·]+/)
+    .filter(Boolean)
     .slice(0, 2)
     .map((word) => word[0])
     .join("")
@@ -84,7 +84,6 @@ export default async function ProductPage({
   const hasSameItem = sameModelElsewhere.length > 0;
 
   const sellerRating = business ? (await getCachedBusinessRatings([business.id])).get(business.id) : undefined;
-  const sellerDetails = business ? await getBusinessBySlug(business.slug) : null;
 
   const attributeValues = (product.attributes as Record<string, string> | null) ?? {};
   const attributeFields = getCategoryAttributeFields(category?.slug).filter(
@@ -96,18 +95,83 @@ export default async function ProductPage({
   const descriptionShort = pickLocale(product.description_short, locale);
   const descriptionLong = pickLocale(product.description_long, locale);
 
+  // Condición y precio de referencia (oferta)
+  const used = product.item_condition === "used";
+  const conditionLabel = used ? (es ? "Segunda mano" : "Used") : es ? "Nuevo" : "New";
+  const onOffer =
+    product.compare_at_price_mxn_cents != null &&
+    product.compare_at_price_mxn_cents > product.base_price_mxn_cents;
+
+  // Vendedor: datos reales de la tienda (o la tienda oficial si no hay negocio)
+  const individual = business?.seller_type === "individual";
+  const typeLabel = business
+    ? individual
+      ? es ? "Particular" : "Individual"
+      : es ? "Profesional" : "Professional"
+    : es ? "Tienda oficial" : "Official store";
+  const verifiedLabel = business
+    ? business.verified_at
+      ? individual
+        ? es ? "Identidad verificada" : "Identity verified"
+        : es ? "Datos verificados" : "Verified data"
+      : null
+    : es ? "Empresa operadora" : "Operating company";
+  const sellerLabel = [typeLabel, verifiedLabel].filter(Boolean).join(" · ");
+  const location = business ? [business.city, business.state].filter(Boolean).join(", ") : "";
+
   const seller = business
-    ? { name: business.name, slug: business.slug, initials: initialsOf(business.name) }
+    ? { name: business.name, slug: business.slug, initials: initialsOf(business.name), label: sellerLabel }
     : {
         name: es ? "Omnara · Tienda oficial" : "Omnara · Official store",
         slug: null,
         initials: "O",
+        label: sellerLabel,
       };
+
+  const prepMin = business?.shipping_prep_days_min ?? 1;
+  const prepMax = business?.shipping_prep_days_max ?? 2;
+  const prepDays = prepMin === prepMax ? `${prepMin}` : `${prepMin}–${prepMax}`;
+  const returnDays = business?.return_window_days ?? 30;
+  const sellerPaysReturn = business?.return_shipping_paid_by === "seller";
+
+  const policy = {
+    city: business?.city ?? null,
+    prepDays,
+    shippingCents: business?.shipping_cost_mxn_cents ?? null,
+    returnDays,
+    sellerPaysReturn,
+  };
 
   // Calificación del producto calculada con las reseñas reales.
   const reviewCount = reviews.length;
   const avgRating =
     reviewCount > 0 ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviewCount : null;
+
+  const infoCards = [
+    {
+      icon: Truck,
+      title: policy.city
+        ? es ? `Envío desde ${policy.city}` : `Ships from ${policy.city}`
+        : es ? "Envío" : "Shipping",
+      text: es
+        ? `Preparación en ${prepDays} días hábiles. El costo se calcula al pagar.`
+        : `Prepared in ${prepDays} business days. Cost calculated at checkout.`,
+    },
+    {
+      icon: RotateCcw,
+      title: es ? `Devolución en ${returnDays} días` : `Returns within ${returnDays} days`,
+      text: sellerPaysReturn
+        ? es ? "El vendedor cubre el retorno." : "The seller covers return shipping."
+        : es
+          ? "El comprador asume el retorno por desistimiento."
+          : "The buyer covers return shipping when withdrawing.",
+    },
+    {
+      icon: BadgeCheck,
+      title: es ? `Vendido por ${seller.name}` : `Sold by ${seller.name}`,
+      text: sellerLabel,
+    },
+  ];
 
   const tab = "whitespace-nowrap pb-3 text-sm text-muted-foreground hover:text-foreground";
 
@@ -142,7 +206,7 @@ export default async function ProductPage({
         <ProductGallery
           images={product.product_images}
           productName={productName}
-          badge={es ? "Nuevo" : "New"}
+          badge={conditionLabel}
         />
 
         <div className="space-y-5">
@@ -164,14 +228,25 @@ export default async function ProductPage({
                   : "No reviews yet"}
             </p>
             <CompareToggle productId={product.id} locale={locale} className="mt-3" />
-            <p className="mt-5 font-heading text-4xl font-semibold">
+            <p className="mt-5 flex flex-wrap items-baseline gap-x-3 font-heading text-4xl font-semibold">
               <ProductPrice mxnCents={product.base_price_mxn_cents} locale={locale} />
+              {onOffer ? (
+                <span className="text-xl font-normal text-muted-foreground line-through">
+                  <ProductPrice mxnCents={product.compare_at_price_mxn_cents as number} locale={locale} />
+                </span>
+              ) : null}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {es
                 ? "IVA incluido · Envío calculado según destino"
                 : "VAT included · Shipping calculated by destination"}
             </p>
+            {product.condition_note ? (
+              <p className="mt-3 text-sm">
+                <span className="text-muted-foreground">{es ? "Estado:" : "Condition:"}</span>{" "}
+                {conditionLabel} · {product.condition_note}
+              </p>
+            ) : null}
           </div>
 
           <ProductActions
@@ -185,9 +260,10 @@ export default async function ProductPage({
               null
             }
             unitPriceMxnCents={product.base_price_mxn_cents}
-            vendorId={product.vendor_id}
             categorySlug={category?.slug}
+            condition={product.item_condition}
             seller={seller}
+            policy={policy}
             sellerRating={
               business ? <BusinessRatingBadge rating={sellerRating} locale={locale} /> : null
             }
@@ -195,13 +271,9 @@ export default async function ProductPage({
         </div>
       </div>
 
-      {/* Tarjetas de información (datos falsos) */}
+      {/* Tarjetas de información */}
       <div className="mt-10 grid gap-4 md:grid-cols-3">
-        {[
-          { icon: Truck, title: "Envío a Ciudad de México", text: "$99 · Entrega estimada en 3–5 días hábiles" },
-          { icon: RotateCcw, title: "Devolución en 14 días", text: "El comprador asume el retorno por desistimiento." },
-          { icon: BadgeCheck, title: `Vendido por ${seller.name}`, text: "Profesional · Identidad verificada" },
-        ].map(({ icon: Icon, title, text }) => (
+        {infoCards.map(({ icon: Icon, title, text }) => (
           <div key={title} className="rounded-2xl border bg-card p-5">
             <p className="flex items-center gap-2 font-semibold text-brand-strong">
               <Icon className="size-4" />
@@ -271,23 +343,32 @@ export default async function ProductPage({
             </div>
             <div className="min-w-0">
               <p className="text-lg font-semibold text-brand-strong">{seller.name}</p>
-              <p className="text-xs text-muted-foreground">Profesional · Datos verificados</p>
+              <p className="text-xs text-muted-foreground">{sellerLabel}</p>
               {business ? (
-                <div className="mt-1 text-xs">
+                <div className="mt-1 text-xs text-muted-foreground">
                   <BusinessRatingBadge rating={sellerRating} locale={locale} />
+                  {location ? ` · ${location}` : ""}
                 </div>
               ) : null}
             </div>
           </div>
-          {sellerDetails?.description ? (
-  <p className="mt-4 text-sm text-muted-foreground">{sellerDetails.description}</p>
-) : null}
-          <span className="mt-4 inline-block rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand-strong">
-            Datos profesionales verificados
-          </span>
-          <p className="mt-3 text-xs text-muted-foreground">
-            La verificación confirma la identidad, no certifica la calidad del producto.
-          </p>
+          {business?.description ? (
+            <p className="mt-4 text-sm text-muted-foreground">{business.description}</p>
+          ) : null}
+          {business?.verified_at ? (
+            <>
+              <span className="mt-4 inline-block rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand-strong">
+                {individual
+                  ? es ? "Identidad verificada" : "Identity verified"
+                  : es ? "Datos profesionales verificados" : "Verified professional data"}
+              </span>
+              <p className="mt-3 text-xs text-muted-foreground">
+                {es
+                  ? "La verificación confirma la identidad, no certifica la calidad del producto."
+                  : "Verification confirms identity; it does not certify product quality."}
+              </p>
+            </>
+          ) : null}
           {business ? (
             <Link
               href={`/negocio/${business.slug}`}
@@ -303,7 +384,7 @@ export default async function ProductPage({
         </aside>
       </div>
 
-      {/* Opiniones (con los componentes actuales hasta ver su código) */}
+      {/* Opiniones */}
       <section id="opiniones" className="mt-14 scroll-mt-32">
         <h2 className="text-2xl font-semibold tracking-tight">
           {es ? "Lo que cuentan quienes ya la tienen" : "What owners say"}

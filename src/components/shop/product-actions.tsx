@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Check, Hourglass, Minus, Plus, ShoppingBag } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { formatPrice } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { cartItemCount, useCartStore } from "@/stores/cart-store";
 import { AddToCartModal } from "@/components/shop/add-to-cart-modal";
@@ -20,7 +21,16 @@ type Variant = {
   low_stock_threshold: number;
 };
 
-type Seller = { name: string; slug: string | null; initials: string };
+type Seller = { name: string; slug: string | null; initials: string; label: string };
+
+type Policy = {
+  city: string | null;
+  prepDays: string;
+  /** Costo de envío propio de la tienda; null = se calcula al pagar. */
+  shippingCents: number | null;
+  returnDays: number;
+  sellerPaysReturn: boolean;
+};
 
 export function ProductActions({
   variants,
@@ -30,9 +40,10 @@ export function ProductActions({
   productName,
   productImage,
   unitPriceMxnCents,
-  vendorId,
   categorySlug,
+  condition,
   seller,
+  policy,
   sellerRating,
 }: {
   variants: Variant[];
@@ -42,9 +53,11 @@ export function ProductActions({
   productName: string;
   productImage: string | null;
   unitPriceMxnCents: number;
-  vendorId?: string | null;
   categorySlug?: string | null;
+  /** "new" o "used". */
+  condition: string;
   seller: Seller;
+  policy: Policy;
   sellerRating?: React.ReactNode;
 }) {
   const es = locale !== "en";
@@ -115,10 +128,11 @@ export function ProductActions({
         size: selectedVariant.size,
         color: selectedVariant.color,
         unitPriceMxnCents,
-        vendorId: vendorId ?? null,
         stockQuantity: selectedVariant.stock_quantity,
         sellerName: seller.name,
         sellerSlug: seller.slug,
+        sellerLabel: seller.label,
+        condition,
       },
       qty
     );
@@ -246,24 +260,44 @@ export function ProductActions({
             ) : (
               <p className="font-semibold text-brand-strong">{seller.name}</p>
             )}
-            <p className="text-xs text-muted-foreground">Profesional · Datos verificados</p>
+            <p className="text-xs text-muted-foreground">{seller.label}</p>
           </div>
         </div>
 
         {sellerRating ? (
           <div className="text-sm">
-            <span className="text-muted-foreground">Reputación del vendedor: </span>
+            <span className="text-muted-foreground">
+              {es ? "Reputación del vendedor: " : "Seller reputation: "}
+            </span>
             {sellerRating}
           </div>
         ) : null}
 
-        {/* Datos de envío falsos hasta conectar direcciones y cálculo real */}
         <div className="space-y-1.5 text-sm">
-          <p className="text-brand-strong">Enviar a Ciudad de México, 06600 · Cambiar</p>
-          <p>Envío estándar: $99 · Entrega estimada en 3–5 días hábiles</p>
-          <p className="text-muted-foreground">Sale de Ciudad de México en 1–2 días hábiles.</p>
+          <p>
+            {policy.shippingCents === null
+              ? es
+                ? "Envío estándar: el costo se calcula al pagar."
+                : "Standard shipping: cost calculated at checkout."
+              : `${es ? "Envío estándar" : "Standard shipping"}: ${formatPrice(policy.shippingCents, "MXN", locale)}`}
+          </p>
           <p className="text-muted-foreground">
-            Devolución en 14 días. Retorno a cargo del comprador por desistimiento.
+            {es
+              ? `Sale${policy.city ? ` de ${policy.city}` : ""} en ${policy.prepDays} días hábiles.`
+              : `Ships${policy.city ? ` from ${policy.city}` : ""} in ${policy.prepDays} business days.`}
+          </p>
+          <p className="text-muted-foreground">
+            {es
+              ? `Devolución en ${policy.returnDays} días. ${
+                  policy.sellerPaysReturn
+                    ? "Retorno a cargo del vendedor."
+                    : "Retorno a cargo del comprador por desistimiento."
+                }`
+              : `Returns within ${policy.returnDays} days. ${
+                  policy.sellerPaysReturn
+                    ? "Return shipping paid by the seller."
+                    : "Return shipping paid by the buyer when withdrawing."
+                }`}
           </p>
         </div>
 
