@@ -262,6 +262,7 @@ export default async function ProductPage({
             unitPriceMxnCents={product.base_price_mxn_cents}
             categorySlug={category?.slug}
             condition={product.item_condition}
+            vendorId={product.vendor_id}
             seller={seller}
             policy={policy}
             sellerRating={

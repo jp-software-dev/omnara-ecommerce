@@ -29,15 +29,23 @@ export default async function MyBusinessPage({
     <main className="flex-1 p-6 md:p-10">
       <PageHeader eyebrow={t.eyebrow} title={t.title} subtitle={t.subtitle} />
 
-      <div className="mt-6 max-w-2xl rounded-2xl border bg-card p-6">
+      <div className="mt-6 max-w-3xl rounded-2xl border bg-card p-6 md:p-8">
         {business ? (
           <MyBusinessForm
             locale={locale}
             initial={{
               name: business.name,
+              tagline: business.tagline ?? "",
               description: business.description ?? "",
               logoUrl: business.logo_url ?? "",
               bannerUrl: business.banner_url ?? "",
+              city: business.city ?? "",
+              state: business.state ?? "",
+              sellerType: business.seller_type === "individual" ? "individual" : "professional",
+              prepDaysMin: String(business.shipping_prep_days_min ?? ""),
+              prepDaysMax: String(business.shipping_prep_days_max ?? ""),
+              returnWindowDays: String(business.return_window_days ?? ""),
+              returnShippingPaidBy: business.return_shipping_paid_by === "seller" ? "seller" : "buyer",
             }}
           />
         ) : (

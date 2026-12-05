@@ -42,6 +42,7 @@ export function ProductActions({
   unitPriceMxnCents,
   categorySlug,
   condition,
+  vendorId,
   seller,
   policy,
   sellerRating,
@@ -56,6 +57,8 @@ export function ProductActions({
   categorySlug?: string | null;
   /** "new" o "used". */
   condition: string;
+  /** Id del dueño de la tienda (null: lo vende Omnara). Sirve para calcular el envío por vendedor. */
+  vendorId: string | null;
   seller: Seller;
   policy: Policy;
   sellerRating?: React.ReactNode;
@@ -129,6 +132,7 @@ export function ProductActions({
         color: selectedVariant.color,
         unitPriceMxnCents,
         stockQuantity: selectedVariant.stock_quantity,
+        vendorId,
         sellerName: seller.name,
         sellerSlug: seller.slug,
         sellerLabel: seller.label,

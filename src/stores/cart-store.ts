@@ -10,6 +10,8 @@ export type CartItem = {
   size: string | null;
   color: string | null;
   unitPriceMxnCents: number;
+  /** El vendedor (null: lo vende Omnara). Los carritos viejos no lo traen y cuentan como Omnara. */
+  vendorId?: string | null;
   quantity: number;
   stockQuantity: number;
   /** Quién vende el producto; sirve para agrupar el carrito por tienda. */
@@ -21,12 +23,22 @@ export type CartItem = {
   condition?: string;
 };
 
+/** Cómo está hoy una variante en la tienda (lo usa `syncWith`). */
+export type CurrentVariant = {
+  variantId: string;
+  priceMxnCents: number;
+  stockQuantity: number;
+  available: boolean;
+};
+
 type CartState = {
   items: CartItem[];
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeItem: (variantId: string) => void;
   updateQuantity: (variantId: string, quantity: number) => void;
   clear: () => void;
+  /** Pone las líneas guardadas al día con la tienda: precio nuevo, menos stock o la línea se quita. */
+  syncWith: (current: CurrentVariant[]) => void;
 };
 
 const STORAGE_KEY = "omnara-cart";
@@ -87,6 +99,24 @@ export const useCartStore = create<CartState>()(
                 ),
         })),
       clear: () => set({ items: [] }),
+      syncWith: (current) =>
+        set((state) => {
+          const byId = new Map(current.map((variant) => [variant.variantId, variant]));
+          return {
+            items: state.items.flatMap((item) => {
+              const now = byId.get(item.variantId);
+              if (!now || !now.available || now.stockQuantity < 1) return [];
+              return [
+                {
+                  ...item,
+                  unitPriceMxnCents: now.priceMxnCents,
+                  stockQuantity: now.stockQuantity,
+                  quantity: Math.min(item.quantity, now.stockQuantity),
+                },
+              ];
+            }),
+          };
+        }),
     }),
     {
       name: STORAGE_KEY,
