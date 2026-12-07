@@ -957,6 +957,39 @@ begin
     end if;
   end;
 
+  -- 21. Approving an application copies the seller type, city and state to the new store ----
+  declare
+    v_user uuid;
+    v_app uuid;
+    v_biz uuid;
+  begin
+    select p.id into v_user from public.profiles p
+     where p.role = 'customer'
+       and not exists (select 1 from public.businesses b where b.owner_id = p.id)
+       and not exists (select 1 from public.seller_applications a where a.user_id = p.id and a.status = 'pending')
+     limit 1;
+    if v_user is not null then
+      insert into public.seller_applications (user_id, business_name, description, document_path, seller_type, city, state, bank_account_last4)
+      values (v_user, 'Check Store', 'x', v_user::text || '/doc.pdf', 'individual', 'Oaxaca', 'Oaxaca', '1234')
+      returning id into v_app;
+      begin
+        insert into public.seller_applications (user_id, business_name, document_path, bank_account_last4)
+        values (v_user, 'Bad', v_user::text || '/doc.pdf', '12345678');
+        raise exception 'FAIL: a full account number was accepted';
+      exception when check_violation or unique_violation then null;
+      end;
+      perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+      v_biz := public.approve_seller_application(v_app, 'check-store-approval');
+      if not exists (select 1 from public.businesses where id = v_biz
+                      and seller_type = 'individual' and city = 'Oaxaca' and state = 'Oaxaca') then
+        raise exception 'FAIL: the approved store did not get the seller type, city and state';
+      end if;
+      if (select role from public.profiles where id = v_user) <> 'vendor' then
+        raise exception 'FAIL: the applicant did not become a vendor';
+      end if;
+    end if;
+  end;
+
   raise notice 'ALL CHECKS PASSED';
 end $$;
 
