@@ -2023,6 +2023,7 @@ export type Database = {
         Returns: undefined
       }
       retry_failed_emails: { Args: { p_id?: string }; Returns: number }
+      save_my_cart: { Args: { p_items: Json }; Returns: undefined }
       seller_balance: { Args: { p_vendor?: string }; Returns: Json }
       seller_sales_by_day: {
         Args: { p_days?: number; p_vendor?: string }
