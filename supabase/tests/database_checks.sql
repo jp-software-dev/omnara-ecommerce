@@ -1121,6 +1121,65 @@ begin
     end if;
   end;
 
+  -- 23. Saved cart: one per user, quantity capped to stock, private to its owner ----
+  declare
+    v_u1 uuid := gen_random_uuid();
+    v_u2 uuid := gen_random_uuid();
+    v_var uuid;
+    v_stock int;
+    v_qty int;
+    v_n int;
+  begin
+    select pv.id, pv.stock_quantity into v_var, v_stock
+      from public.product_variants pv join public.products p on p.id = pv.product_id
+     where pv.stock_quantity > 0 and p.status = 'active' limit 1;
+    if v_var is not null then
+      insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+        (v_u1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'k1@example.invalid', '{}', now(), now()),
+        (v_u2, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'k2@example.invalid', '{}', now(), now());
+
+      perform set_config('request.jwt.claims', json_build_object('sub', v_u1, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      perform public.save_my_cart(jsonb_build_array(jsonb_build_object('variant_id', v_var, 'quantity', v_stock + 5)));
+      perform public.save_my_cart(jsonb_build_array(jsonb_build_object('variant_id', v_var, 'quantity', v_stock + 5)));
+      select count(*) into v_n from public.carts where user_id = v_u1;
+      if v_n <> 1 then raise exception 'FAIL: a user must have exactly one cart (got %)', v_n; end if;
+      select ci.quantity into v_qty from public.cart_items ci join public.carts c on c.id = ci.cart_id where c.user_id = v_u1;
+      if v_qty <> v_stock then raise exception 'FAIL: the saved quantity must be capped to the stock (% vs %)', v_qty, v_stock; end if;
+      reset role;
+
+      perform set_config('request.jwt.claims', json_build_object('sub', v_u2, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      select count(*) into v_n from public.carts;
+      if v_n <> 0 then raise exception 'FAIL: a user can see another user''s cart'; end if;
+      select count(*) into v_n from public.cart_items;
+      if v_n <> 0 then raise exception 'FAIL: a user can see another user''s cart lines'; end if;
+      begin
+        insert into public.carts (user_id) values (v_u1);
+        raise exception 'FAIL: a user created a cart in someone else''s name';
+      exception when insufficient_privilege or unique_violation then null;
+      end;
+      reset role;
+
+      perform set_config('request.jwt.claims', json_build_object('sub', v_u1, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      perform public.save_my_cart('[]'::jsonb);
+      select count(*) into v_n from public.cart_items;
+      reset role;
+      if v_n <> 0 then raise exception 'FAIL: saving an empty cart must clear it'; end if;
+
+      perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+      execute 'set local role anon';
+      begin
+        perform public.save_my_cart('[]'::jsonb);
+        raise exception 'FAIL: a visitor saved a cart';
+      exception when insufficient_privilege then null;
+      end;
+      reset role;
+      perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+    end if;
+  end;
+
   raise notice 'ALL CHECKS PASSED';
 end $$;
 
