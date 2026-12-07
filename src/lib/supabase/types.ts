@@ -1950,6 +1950,7 @@ export type Database = {
         Args: { p_days?: number; p_vendor?: string }
         Returns: { day: string; gross_mxn_cents: number }[]
       }
+      shipping_schedule: { Args: never; Returns: Json }
       shipment_timeline: {
         Args: { p_shipment: string }
         Returns: {

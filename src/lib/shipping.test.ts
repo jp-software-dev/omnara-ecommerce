@@ -109,3 +109,24 @@ describe("computeShippingBySeller", () => {
     expect(computeShippingBySeller([], FREE, FLAT)).toEqual({ totalCents: 0, shipments: 0, perSeller: [] });
   });
 });
+
+describe("computeShippingBySeller with store rates", () => {
+  const lines = [
+    { sellerId: "a", amountCents: 10_000 },
+    { sellerId: "b", amountCents: 10_000 },
+    { sellerId: null, amountCents: 10_000 },
+  ];
+  it("charges each store its own cost, the general rate when it has none", () => {
+    const quote = computeShippingBySeller(lines, 100_000, 9900, { a: 4500, b: null });
+    expect(quote.perSeller.map((p) => p.shippingCents)).toEqual([4500, 9900, 9900]);
+    expect(quote.totalCents).toBe(24_300);
+  });
+  it("a store with a zero cost ships free, and the free threshold still wins", () => {
+    expect(computeShippingBySeller(lines, 100_000, 9900, { a: 0 }).perSeller[0].shippingCents).toBe(0);
+    expect(computeShippingBySeller(lines, 10_000, 9900, { a: 4500 }).totalCents).toBe(0);
+  });
+  it("never applies a store rate to the platform package", () => {
+    const quote = computeShippingBySeller([{ sellerId: null, amountCents: 100 }], 100_000, 9900, { a: 1 });
+    expect(quote.totalCents).toBe(9900);
+  });
+});

@@ -15,6 +15,7 @@ import {
 import { addressSchema, type AddressInput } from "@/lib/addresses";
 import { pickLocale, convertToUsd } from "@/lib/format";
 import { computeShippingCents, FLAT_SHIPPING_MXN_CENTS } from "@/lib/shipping";
+import { estimateDelivery, type ShippingSchedule } from "@/lib/delivery-estimate";
 
 export type CheckoutItemInput = {
   variantId: string;
@@ -46,6 +47,45 @@ export async function getCheckoutContext() {
     // while an admin has left the demo switch on in app_settings.
     demoPayments: !process.env.STRIPE_SECRET_KEY && settings.demo_payments_enabled,
   };
+}
+
+export type StoreShippingInfo = {
+  /** Store's own shipping cost in MXN cents; null = the general rate. */
+  costMxnCents: number | null;
+  earliestIso: string;
+  latestIso: string;
+};
+
+/**
+ * Shipping cost and estimated delivery window of each store in the cart. `null` stands for the
+ * platform's own package (Omnara official store), which uses the general rate and 1-2 prep days.
+ */
+export async function getStoreShippingInfo(
+  vendorIds: (string | null)[]
+): Promise<Record<string, StoreShippingInfo>> {
+  const supabase = await createClient();
+  const ids = [...new Set(vendorIds.filter((id): id is string => Boolean(id)))];
+  const [{ data: businesses }, { data: schedule }] = await Promise.all([
+    ids.length
+      ? supabase
+          .from("businesses")
+          .select("owner_id, shipping_cost_mxn_cents, shipping_prep_days_min, shipping_prep_days_max")
+          .in("owner_id", ids)
+      : Promise.resolve({ data: [] }),
+    supabase.rpc("shipping_schedule"),
+  ]);
+  if (!schedule) return {};
+  const now = new Date();
+  const result: Record<string, StoreShippingInfo> = {};
+  const add = (key: string, cost: number | null, min: number, max: number) => {
+    const { earliest, latest } = estimateDelivery(now, min, max, schedule as unknown as ShippingSchedule);
+    result[key] = { costMxnCents: cost, earliestIso: earliest.toISOString(), latestIso: latest.toISOString() };
+  };
+  if (vendorIds.some((id) => !id)) add("platform", null, 1, 2);
+  for (const b of businesses ?? []) {
+    add(b.owner_id, b.shipping_cost_mxn_cents, b.shipping_prep_days_min, b.shipping_prep_days_max);
+  }
+  return result;
 }
 
 export async function previewPromoCode(code: string, subtotalMxnCents: number) {

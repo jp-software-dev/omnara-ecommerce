@@ -13,11 +13,15 @@ export function computeShippingCents(
  * Shipping is charged per shipment: every seller (and the platform itself, `null`) ships its own
  * package, so each one pays the flat rate unless ITS part of the cart reaches the free-shipping
  * threshold. Mirrors place_demo_order, which is what really charges.
+ *
+ * `storeRates` holds each store's own shipping cost (seller id -> cents); a store that is missing or
+ * has `null` pays the general `flatRateCents`, and so does the platform's own package.
  */
 export function computeShippingBySeller(
   lines: { sellerId: string | null | undefined; amountCents: number }[],
   freeThresholdCents: number,
-  flatRateCents: number
+  flatRateCents: number,
+  storeRates: Record<string, number | null | undefined> = {}
 ): { totalCents: number; shipments: number; perSeller: { sellerId: string | null; subtotalCents: number; shippingCents: number }[] } {
   const groups = new Map<string, { sellerId: string | null; subtotalCents: number }>();
   for (const line of lines) {
@@ -29,7 +33,11 @@ export function computeShippingBySeller(
   }
   const perSeller = [...groups.values()].map((group) => ({
     ...group,
-    shippingCents: computeShippingCents(group.subtotalCents, freeThresholdCents, flatRateCents),
+    shippingCents: computeShippingCents(
+      group.subtotalCents,
+      freeThresholdCents,
+      (group.sellerId ? storeRates[group.sellerId] : null) ?? flatRateCents
+    ),
   }));
   return {
     totalCents: perSeller.reduce((sum, group) => sum + group.shippingCents, 0),
