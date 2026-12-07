@@ -20,9 +20,10 @@ export default async function CategoryPage({
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 md:py-10">
+      <div className="mb-8">
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{locale === "en" ? "Category" : "Categoría"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">
           {pickLocale(category.name, locale)}
         </h1>
       </div>
