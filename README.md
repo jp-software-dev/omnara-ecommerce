@@ -280,9 +280,20 @@ Sending itself still needs `RESEND_API_KEY`, `EMAIL_FROM` and `SUPABASE_SERVICE_
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript type check |
 | `npm test` | Unit tests (Vitest) |
-| `npm run e2e` | End-to-end smoke tests (Playwright, with the installed Chrome; read-only, they never place an order). Not part of the CI: the app needs the Supabase variables to start |
+| `npm run e2e` | End-to-end tests (Playwright, with the installed Chrome): smoke tests, the axe accessibility scan of the public pages and the saved-cart test. They never place an order. Not part of the CI: the app needs the Supabase variables to start. The saved-cart test signs in with the customer test account from `.env.test-accounts` (a local, git-ignored file) and is skipped when that file is missing |
 
 > **Database:** the full schema is versioned as SQL in `supabase/migrations` (original tables, RLS and policies, plus every later change); apply the files in filename order to an empty Supabase project. The demo catalogue data and the migrations of the other apps that share this Supabase project are not included — see `supabase/migrations/README.md`.
+
+### Database: migrations, types, checks and sample data
+
+* **Apply the migrations in filename order** (`supabase/migrations/`, SQL editor or the Supabase CLI). The Nexo ones (`20261128…`) are additive and idempotent (`if not exists`, `create or replace`): they never delete data, so running one twice is safe. Check the *migrations* list of the project before applying to see what is already there.
+* **Regenerate `src/lib/supabase/types.ts`** after any schema change (replace `<project-ref>` with the Supabase project id):
+  ```bash
+  npx supabase gen types typescript --project-id <project-ref> --schema public > src/lib/supabase/types.ts
+  ```
+* **Run the database checks** with `supabase/tests/database_checks.sql`: paste the whole file in the SQL editor (or `psql -f`). Everything runs inside a transaction that is **always rolled back**, nothing is left behind, and the last notice must say `ALL CHECKS PASSED`. It needs at least one admin profile.
+* **Optional sample catalog for the Nexo screens:** `supabase/seed/nexo_sample_catalog.sql` fills empty store taglines, cities and states, **marks the stores as verified with sample data**, makes one product second-hand and adds a reference price to two. It is not a migration and is never run automatically; run it by hand only on a demo database.
+* **Tests:** `npm test` (unit), `npm run e2e` (browser, needs the dev server variables) and the database checks above.
 
 ## 🗂 Project documentation by stage
 
