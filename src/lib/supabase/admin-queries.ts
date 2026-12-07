@@ -196,7 +196,7 @@ export async function getBusinesses() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("businesses")
-    .select("id, slug, name, description, logo_url, banner_url, is_active, created_at, owner_id, profiles(full_name)")
+    .select("id, slug, name, description, logo_url, banner_url, is_active, created_at, owner_id, profiles!businesses_owner_id_fkey(full_name)")
     .order("created_at", { ascending: false });
 
   if (error) throw error;
@@ -208,7 +208,7 @@ export async function getBusinessById(id: string) {
   const { data, error } = await supabase
     .from("businesses")
     .select(
-      "id, slug, name, description, logo_url, banner_url, is_active, owner_id, tagline, city, state, seller_type, verified_at, is_official, profiles(full_name)"
+      "id, slug, name, description, logo_url, banner_url, is_active, owner_id, tagline, city, state, seller_type, verified_at, is_official, profiles!businesses_owner_id_fkey(full_name)"
     )
     .eq("id", id)
     .maybeSingle();
