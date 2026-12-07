@@ -898,6 +898,65 @@ begin
     perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
   end;
 
+  -- 20. Per-store shipping cost (null = general rate) and shipment totals that add up to the order ----
+  declare
+    v_a uuid;
+    v_b uuid;
+    v_vendor uuid;
+    v_threshold int;
+    v_price_a int;
+    v_price_b int;
+    v_res jsonb;
+    v_order uuid;
+    v_ship int;
+    v_expected int;
+    v_items jsonb;
+    v_addr jsonb := jsonb_build_object('name', 'T', 'address', jsonb_build_object('line1', 'Calle 1', 'city', 'CDMX', 'state', 'CDMX', 'postal_code', '06000', 'country', 'MX'));
+  begin
+    select free_shipping_threshold_mxn_cents into v_threshold from public.app_settings where id = 1;
+    select pv.id, coalesce(pv.price_override_mxn_cents, p.base_price_mxn_cents), p.vendor_id into v_a, v_price_a, v_vendor
+      from public.product_variants pv join public.products p on p.id = pv.product_id
+      join public.businesses b on b.owner_id = p.vendor_id
+     where pv.stock_quantity > 5 and p.status = 'active' and p.vendor_id is not null limit 1;
+    select pv.id, coalesce(pv.price_override_mxn_cents, p.base_price_mxn_cents) into v_b, v_price_b
+      from public.product_variants pv join public.products p on p.id = pv.product_id
+     where pv.stock_quantity > 5 and p.status = 'active' and p.vendor_id is null limit 1;
+    if v_a is not null and v_b is not null then
+      v_items := jsonb_build_array(jsonb_build_object('variant_id', v_a, 'quantity', 1), jsonb_build_object('variant_id', v_b, 'quantity', 1));
+      perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+
+      -- the store charges its own cost; Omnara's package keeps the general rate
+      update public.businesses set shipping_cost_mxn_cents = 4500 where owner_id = v_vendor;
+      v_res := public.place_demo_order(v_items, 'MXN', 'ship2@example.invalid', '', v_addr);
+      v_order := (v_res ->> 'order_id')::uuid;
+      select shipping_cents into v_ship from public.orders where id = v_order;
+      v_expected := (case when v_price_a >= v_threshold then 0 else 4500 end) + (case when v_price_b >= v_threshold then 0 else 9900 end);
+      if v_ship <> v_expected then
+        raise exception 'FAIL: the store cost was not charged (expected %, charged %)', v_expected, v_ship;
+      end if;
+      if (select sum(total_cents) from public.shipments where order_id = v_order) <> (select total_cents from public.orders where id = v_order) then
+        raise exception 'FAIL: shipment totals do not add up to the order total';
+      end if;
+      if (select sum(shipping_cents) from public.shipments where order_id = v_order) <> v_ship then
+        raise exception 'FAIL: shipment shipping does not add up to the order shipping';
+      end if;
+
+      -- a null cost falls back to the general rate
+      update public.businesses set shipping_cost_mxn_cents = null where owner_id = v_vendor;
+      v_res := public.place_demo_order(v_items, 'MXN', 'ship3@example.invalid', '', v_addr);
+      v_order := (v_res ->> 'order_id')::uuid;
+      select shipping_cents into v_ship from public.orders where id = v_order;
+      v_expected := (case when v_price_a >= v_threshold then 0 else 9900 end) + (case when v_price_b >= v_threshold then 0 else 9900 end);
+      if v_ship <> v_expected then
+        raise exception 'FAIL: a null store cost must use the general rate (expected %, charged %)', v_expected, v_ship;
+      end if;
+      if (select sum(total_cents) from public.shipments where order_id = v_order) <> (select total_cents from public.orders where id = v_order) then
+        raise exception 'FAIL: shipment totals do not add up (null cost)';
+      end if;
+      perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+    end if;
+  end;
+
   raise notice 'ALL CHECKS PASSED';
 end $$;
 
