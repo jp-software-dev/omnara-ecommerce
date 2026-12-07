@@ -160,6 +160,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { checkPasswordLeaked } from "@/app/actions/password";
+import { authErrorMessage } from "@/lib/auth-errors";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -226,12 +227,16 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName } },
+      options: {
+        data: { full_name: fullName },
+        // the confirmation link brings the person back to this site and language
+        emailRedirectTo: `${window.location.origin}/${en ? "en" : "es"}/login`,
+      },
     });
     setLoading(false);
 
     if (error) {
-      toast.error(error.message);
+      toast.error(authErrorMessage(error, en ? "en" : "es"));
       return;
     }
 

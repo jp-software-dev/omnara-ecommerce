@@ -6,6 +6,7 @@ import { MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { authErrorMessage } from "@/lib/auth-errors";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -46,7 +47,7 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
     setLoading(false);
 
     if (error) {
-      toast.error(error.message);
+      toast.error(authErrorMessage(error, en ? "en" : "es"));
       return;
     }
 

@@ -127,6 +127,7 @@ import { useLocale } from "next-intl";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { authErrorMessage, classifyAuthError } from "@/lib/auth-errors";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -171,11 +172,22 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     setLoading(false);
 
     if (error) {
-      toast.error(
-        error.message === "Invalid login credentials"
-          ? t.wrongCredentials
-          : error.message
-      );
+      const message = authErrorMessage(error, en ? "en" : "es");
+      if (classifyAuthError(error) === "not_confirmed") {
+        // let the person ask for the confirmation email again
+        toast.error(message, {
+          action: {
+            label: en ? "Resend email" : "Reenviar correo",
+            onClick: async () => {
+              const { error: resendError } = await supabase.auth.resend({ type: "signup", email });
+              if (resendError) toast.error(authErrorMessage(resendError, en ? "en" : "es"));
+              else toast.success(en ? "We sent you a new confirmation email." : "Te enviamos otro correo de confirmación.");
+            },
+          },
+        });
+      } else {
+        toast.error(message);
+      }
       return;
     }
 
