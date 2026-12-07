@@ -1,18 +1,12 @@
 "use server";
 
-import { z } from "zod";
+import type { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { sellerApplicationSchema } from "@/lib/validation";
 
-const applicationSchema = z.object({
-  businessName: z.string().trim().min(2, "El nombre debe tener al menos 2 caracteres.").max(80),
-  description: z.string().trim().max(500, "La descripción es demasiado larga (máximo 500)."),
-  phone: z.string().trim().max(30),
-  documentPath: z.string().min(1, "Sube un documento de identificación."),
-});
-
-export async function submitSellerApplication(input: z.input<typeof applicationSchema>) {
-  const parsed = applicationSchema.safeParse(input);
+export async function submitSellerApplication(input: z.input<typeof sellerApplicationSchema>) {
+  const parsed = sellerApplicationSchema.safeParse(input);
   if (!parsed.success) {
     throw new Error(parsed.error.issues[0]?.message ?? "Datos inválidos.");
   }
@@ -35,6 +29,20 @@ export async function submitSellerApplication(input: z.input<typeof applicationS
     description: data.description || null,
     phone: data.phone || null,
     document_path: data.documentPath,
+    seller_type: data.sellerType,
+    country: data.country,
+    city: data.city,
+    state: data.state,
+    requested_slug: data.requestedSlug || null,
+    legal_name: data.legalName,
+    tax_id: data.taxId,
+    representative_name: data.representativeName || null,
+    fiscal_address: data.fiscalAddress,
+    bank_holder: data.bankHolder,
+    // only the last 4 digits are ever stored
+    bank_account_last4: data.bankAccountLast4,
+    accepted_terms_at: new Date().toISOString(),
+    submitted_at: new Date().toISOString(),
   });
 
   if (error) {

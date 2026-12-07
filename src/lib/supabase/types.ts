@@ -1274,6 +1274,8 @@ export type Database = {
       }
       seller_applications: {
         Row: {
+          city: string | null
+          state: string | null
           accepted_terms_at: string | null
           bank_account_last4: string | null
           bank_holder: string | null
@@ -1298,6 +1300,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          city?: string | null
+          state?: string | null
           accepted_terms_at?: string | null
           bank_account_last4?: string | null
           bank_holder?: string | null
@@ -1322,6 +1326,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          city?: string | null
+          state?: string | null
           accepted_terms_at?: string | null
           bank_account_last4?: string | null
           bank_holder?: string | null
