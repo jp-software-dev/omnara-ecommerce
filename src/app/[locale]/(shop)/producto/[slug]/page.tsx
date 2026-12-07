@@ -154,8 +154,8 @@ export default async function ProductPage({
         ? es ? `Envío desde ${policy.city}` : `Ships from ${policy.city}`
         : es ? "Envío" : "Shipping",
       text: es
-        ? `Preparación en ${prepDays} días hábiles. El costo se calcula al pagar.`
-        : `Prepared in ${prepDays} business days. Cost calculated at checkout.`,
+        ? "Se envía dentro de las 24 horas posteriores al pago. El costo se calcula al pagar."
+        : "Ships within 24 hours of payment. Cost calculated at checkout.",
     },
     {
       icon: RotateCcw,
@@ -238,8 +238,8 @@ export default async function ProductPage({
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {es
-                ? "IVA incluido · Envío calculado según destino"
-                : "VAT included · Shipping calculated by destination"}
+                ? "Precio de demostración · Envío calculado al pagar"
+                : "Demo price · Shipping calculated at checkout"}
             </p>
             {product.condition_note ? (
               <p className="mt-3 text-sm">

@@ -110,7 +110,11 @@ export function estimateDelivery(
       if (!rule) continue;
       const base = at[rule.from_status] ?? start;
       let t = rule.business_hours_only ? cal.addBusinessMinutes(base, rule.offset_minutes) : base + rule.offset_minutes;
-      if (status === "shipped") t = cal.nextBusinessTime(Math.max(t, cal.addBusinessDays(start, Math.max(prepDays, 0))));
+      if (status === "shipped") {
+        t = Math.max(t, cal.addBusinessDays(start, Math.max(prepDays, 0)));
+        // the database ships exactly 24 h after payment at any hour; carrier hours only apply if the rule says so
+        if (rule.business_hours_only) t = cal.nextBusinessTime(t);
+      }
       at[status] = t;
     }
     const last = at.delivered ?? at.shipped ?? start;

@@ -1142,23 +1142,25 @@ export async function getFeaturedBusinesses(limit = 3, client?: SupabaseClient<D
 export const getHomeData = unstable_cache(
   async () => {
     const client = createPublicClient();
-    const [showcases, featured, arrivals, best, dealProducts, stores] = await Promise.all([
+    const [showcases, featured, arrivals, best, dealProducts, stores, usedResult] = await Promise.all([
       getCategoryShowcases(client),
       getFeaturedProducts(8, client),
       getNewArrivals(8, client),
       getBestSellers(8, client),
       getDealProducts(8, client),
       getFeaturedBusinesses(3, client),
+      client.from("products").select("id", { count: "exact", head: true }).eq("status", "active").eq("item_condition", "used"),
     ]);
+    const usedCount = usedResult.count ?? 0;
     const [featuredProducts, newArrivals, bestSellers, deals] = await Promise.all([
       withProductRatings(client, featured),
       withProductRatings(client, arrivals),
       withProductRatings(client, best),
       withProductRatings(client, dealProducts),
     ]);
-    return { showcases, featuredProducts, newArrivals, bestSellers, deals, stores };
+    return { showcases, featuredProducts, newArrivals, bestSellers, deals, stores, usedCount };
   },
-  ["home-data-v2"],
+  ["home-data-v3"],
   { revalidate: 60, tags: ["catalog"] }
 );
 
