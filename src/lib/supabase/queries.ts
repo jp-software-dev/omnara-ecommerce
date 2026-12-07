@@ -1545,7 +1545,7 @@ async function getBusinessBySlugCore(client: SupabaseClient<Database>, slug: str
   const { data, error } = await supabase
     .from("businesses")
     .select(
-      "id, owner_id, slug, name, description, logo_url, banner_url, tagline, seller_type, verified_at, city, state, is_official, shipping_cost_mxn_cents, shipping_prep_days_min, shipping_prep_days_max, return_window_days, return_shipping_paid_by"
+      "id, owner_id, slug, name, description, logo_url, banner_url, tagline, seller_type, verified_at, city, state, is_official, website_url, shipping_cost_mxn_cents, shipping_prep_days_min, shipping_prep_days_max, return_window_days, return_shipping_paid_by"
     )
     .eq("slug", slug)
     .eq("is_active", true)
@@ -1598,7 +1598,7 @@ export async function getMyBusiness() {
   const { data, error } = await supabase
     .from("businesses")
     .select(
-      "id, slug, name, description, logo_url, banner_url, is_active, tagline, seller_type, verified_at, city, state, is_official, shipping_cost_mxn_cents, shipping_prep_days_min, shipping_prep_days_max, return_window_days, return_shipping_paid_by"
+      "id, slug, name, description, logo_url, banner_url, is_active, tagline, seller_type, verified_at, city, state, is_official, website_url, shipping_cost_mxn_cents, shipping_prep_days_min, shipping_prep_days_max, return_window_days, return_shipping_paid_by"
     )
     .eq("owner_id", user.id)
     .maybeSingle();
@@ -1956,7 +1956,7 @@ export const getCachedActiveBusinesses = cachedPublic("active-businesses-v2", ge
 
 export const getBusinessBySlug: WithoutClient<typeof getBusinessBySlugCore> = async (...args) =>
   getBusinessBySlugCore(await createClient(), ...args);
-export const getCachedBusinessBySlug = cachedPublic("business-by-slug-v2", getBusinessBySlugCore);
+export const getCachedBusinessBySlug = cachedPublic("business-by-slug-v3", getBusinessBySlugCore);
 
 export const getProductsByBusiness: WithoutClient<typeof getProductsByBusinessCore> = async (...args) =>
   getProductsByBusinessCore(await createClient(), ...args);

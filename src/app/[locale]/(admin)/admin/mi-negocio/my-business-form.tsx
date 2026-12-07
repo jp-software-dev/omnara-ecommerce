@@ -14,6 +14,7 @@ import { updateMyBusinessProfile } from "./actions";
 export type MyBusinessInitial = {
   name: string;
   tagline: string;
+  website: string;
   description: string;
   logoUrl: string;
   bannerUrl: string;
@@ -41,6 +42,7 @@ export function MyBusinessForm({
 
   const [name, setName] = useState(initial.name);
   const [tagline, setTagline] = useState(initial.tagline);
+  const [website, setWebsite] = useState(initial.website);
   const [description, setDescription] = useState(initial.description);
   const [logoUrl, setLogoUrl] = useState(initial.logoUrl);
   const [bannerUrl, setBannerUrl] = useState(initial.bannerUrl);
@@ -57,6 +59,11 @@ export function MyBusinessForm({
     identity: L("Identidad de la tienda", "Store identity"),
     name: L("Nombre del negocio", "Business name"),
     tagline: L("Lema", "Tagline"),
+    website: L("Sitio web", "Website"),
+    websiteHint: L(
+      "Opcional. Se muestra como enlace en el perfil público de tu tienda. Solo direcciones http o https.",
+      "Optional. Shown as a link on your store's public profile. Only http or https addresses."
+    ),
     taglineHint: L(
       "Una frase corta que aparece bajo el nombre de tu tienda.",
       "A short line shown under your store name."
@@ -93,6 +100,7 @@ export function MyBusinessForm({
       await updateMyBusinessProfile({
         name,
         tagline,
+        website,
         description,
         logoUrl,
         bannerUrl,
@@ -139,6 +147,19 @@ export function MyBusinessForm({
               maxLength={120}
             />
             <p className="text-xs text-muted-foreground">{t.taglineHint}</p>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="my-business-website">{t.website}</FieldLabel>
+            <Input
+              id="my-business-website"
+              inputMode="url"
+              autoComplete="url"
+              placeholder="https://mitienda.com"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              maxLength={300}
+            />
+            <p className="text-xs text-muted-foreground">{t.websiteHint}</p>
           </Field>
           <Field>
             <FieldLabel htmlFor="my-business-description">{t.description}</FieldLabel>

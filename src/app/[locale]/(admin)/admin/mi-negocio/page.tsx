@@ -41,6 +41,7 @@ export default async function MyBusinessPage({
               bannerUrl: business.banner_url ?? "",
               city: business.city ?? "",
               state: business.state ?? "",
+              website: business.website_url ?? "",
               sellerType: business.seller_type === "individual" ? "individual" : "professional",
               prepDaysMin: String(business.shipping_prep_days_min ?? ""),
               prepDaysMax: String(business.shipping_prep_days_max ?? ""),

@@ -164,6 +164,7 @@
     "stores": "Tiendas",
     "storeOnOmnara": "Tienda en Omnara",
     "contact": "Contactar",
+    "website": "Sitio web",
     "followers": "{count, plural, one {# seguidor} other {# seguidores}}",
     "professionalVerified": "Datos profesionales verificados",
     "tabProducts": "Productos ({count})",
