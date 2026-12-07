@@ -1,4 +1,5 @@
 import { ArrowRight, Plus, TriangleAlert } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/format";
@@ -35,7 +36,7 @@ export default async function AdminDashboardPage({
 }) {
   const { locale } = await params;
   const es = locale !== "en";
-  const L = (esText: string, enText: string) => (es ? esText : enText);
+  const t = await getTranslations({ locale, namespace: "adminHome" });
   const { role } = await requireRole(["admin", "vendor"], locale);
   const isAdmin = role === "admin";
 
@@ -66,26 +67,26 @@ export default async function AdminDashboardPage({
 
   const attentionPanel = (
     <Panel
-      title={L("Pedidos que necesitan atención", "Orders needing attention")}
+      title={t("ordersNeedingAttention")}
       action={
         <Link href="/admin/pedidos" className={cn(linkClass, "inline-flex items-center gap-1 text-sm")}>
-          {L("Ver todos", "See all")}
+          {t("seeAll")}
           <ArrowRight className="size-4" />
         </Link>
       }
     >
       {attention.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          {L("No hay pedidos pendientes de preparar.", "No orders waiting to be prepared.")}
+          {t("noOrdersWaitingToBe")}
         </p>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{L("Pedido", "Order")}</TableHead>
-              <TableHead>{L("Artículos", "Items")}</TableHead>
+              <TableHead>{t("order")}</TableHead>
+              <TableHead>{t("items")}</TableHead>
               <TableHead>Total</TableHead>
-              <TableHead className="text-right">{L("Acción", "Action")}</TableHead>
+              <TableHead className="text-right">{t("action")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -100,7 +101,7 @@ export default async function AdminDashboardPage({
                 </TableCell>
                 <TableCell className="text-right">
                   <Link href={`/admin/pedidos/${order.id}`} className={linkClass}>
-                    {L("Preparar", "Prepare")}
+                    {t("prepare")}
                   </Link>
                 </TableCell>
               </TableRow>
@@ -116,42 +117,39 @@ export default async function AdminDashboardPage({
     return (
       <main className="flex-1 space-y-6 p-6 md:p-10">
         <PageHeader
-          eyebrow={L("Visión global", "Global overview")}
-          title={L("Operación del marketplace", "Marketplace operations")}
-          subtitle={L("Datos de todas las tiendas.", "Data from all stores.")}
+          eyebrow={t("globalOverview")}
+          title={t("marketplaceOperations")}
+          subtitle={t("dataFromAllStores")}
           actions={
             <Link
               href="/admin/bitacora"
               className="inline-flex h-10 items-center rounded-lg border bg-card px-4 text-sm font-semibold text-brand-strong transition-colors hover:bg-muted"
             >
-              {L("Registro de auditoría", "Audit log")}
+              {t("auditLog")}
             </Link>
           }
         />
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <KpiCard
-            label={L("Volumen bruto (MXN)", "Gross volume (MXN)")}
+            label={t("grossVolumeMxn")}
             value={mxn(gmv)}
-            note={L(`${settled.length} pedidos pagados`, `${settled.length} paid orders`)}
+            note={t("paidOrders", {p0: settled.length})}
           />
           <KpiCard
-            label={L("Pedidos principales", "Main orders")}
+            label={t("mainOrders")}
             value={orders.length}
-            note={L(`${toPrepare.length} por preparar`, `${toPrepare.length} to prepare`)}
+            note={t("toPrepare", {p0: toPrepare.length})}
           />
           <KpiCard
-            label={L("Productos", "Products")}
+            label={t("products")}
             value={products.length}
-            note={L(`${lowStock.length} con stock bajo`, `${lowStock.length} low on stock`)}
+            note={t("lowOnStock", {p0: lowStock.length})}
           />
           <KpiCard
-            label={L("Comisiones devengadas", "Accrued commissions")}
+            label={t("accruedCommissions")}
             value={mxn(commission)}
-            note={L(
-              `${settings.commission_bps / 100} % del volumen bruto`,
-              `${settings.commission_bps / 100} % of gross volume`
-            )}
+            note={t("ofGrossVolume", {p0: settings.commission_bps / 100})}
           />
         </div>
 
@@ -160,13 +158,10 @@ export default async function AdminDashboardPage({
             <TriangleAlert className="mt-0.5 size-5 shrink-0" />
             <div>
               <p className="font-semibold">
-                {L(
-                  `${lowStock.length} productos con stock bajo`,
-                  `${lowStock.length} products low on stock`
-                )}
+                {t("productsLowOnStock", {p0: lowStock.length})}
               </p>
               <Link href="/admin/inventario" className="mt-1 inline-block text-sm font-medium underline underline-offset-4">
-                {L("Revisar inventario", "Review inventory")}
+                {t("reviewInventory")}
               </Link>
             </div>
           </div>
@@ -174,43 +169,43 @@ export default async function AdminDashboardPage({
 
         <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
           <Panel
-            title={L("Vendedores por revisar", "Sellers to review")}
+            title={t("sellersToReview")}
             action={
               <Link href="/admin/solicitudes" className={cn(linkClass, "text-sm")}>
-                {L("Ver cola completa", "See full queue")} →
+                {t("seeFullQueue")} →
               </Link>
             }
           >
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{L("Tienda / perfil", "Store / profile")}</TableHead>
-                  <TableHead>{L("Estado", "Status")}</TableHead>
-                  <TableHead>{L("Entrada", "Received")}</TableHead>
-                  <TableHead className="text-right">{L("Acción", "Action")}</TableHead>
+                  <TableHead>{t("storeProfile")}</TableHead>
+                  <TableHead>{t("status")}</TableHead>
+                  <TableHead>{t("received")}</TableHead>
+                  <TableHead className="text-right">{t("action")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {applications.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={4} className="text-muted-foreground">
-                      {L("No hay solicitudes pendientes.", "No pending applications.")}
+                      {t("noPendingApplications")}
                     </TableCell>
                   </TableRow>
                 ) : (
                   applications.map((row) => (
                     <TableRow key={row.id}>
                       <TableCell className="font-medium">
-                        {row.business_name} · {row.seller_type === "individual" ? L("Part.", "Indiv.") : L("Pro.", "Pro.")}
+                        {row.business_name} · {row.seller_type === "individual" ? t("indiv") : t("pro")}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {row.document_path ? L("Documento recibido", "Document received") : L("Falta documento", "Missing document")}
+                        {row.document_path ? t("documentReceived") : t("missingDocument")}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
                         {new Intl.DateTimeFormat(es ? "es-MX" : "en-US", { day: "numeric", month: "short", timeZone: "America/Mexico_City" }).format(new Date(row.created_at))}
                       </TableCell>
                       <TableCell className="text-right">
-                        <span className="font-medium text-brand-strong">{L("Revisar", "Review")}</span>
+                        <span className="font-medium text-brand-strong">{t("review")}</span>
                       </TableCell>
                     </TableRow>
                   ))
@@ -219,10 +214,10 @@ export default async function AdminDashboardPage({
             </Table>
           </Panel>
 
-          <Panel title={L("Disputas prioritarias", "Priority disputes")}>
+          <Panel title={t("priorityDisputes")}>
             {disputes.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                {L("No hay devoluciones abiertas.", "No open returns.")}
+                {t("noOpenReturns")}
               </p>
             ) : (
               <ul className="space-y-4">
@@ -237,24 +232,24 @@ export default async function AdminDashboardPage({
                             : "bg-muted text-muted-foreground"
                         )}
                       >
-                        {dispute.priority === "high" ? L("Alta", "High") : dispute.priority === "low" ? L("Baja", "Low") : L("Media", "Medium")}
+                        {dispute.priority === "high" ? t("high") : dispute.priority === "low" ? t("low") : t("medium")}
                       </span>
                       <p className="text-sm font-semibold">{dispute.reason}</p>
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {dispute.response_due_at
-                        ? L("Respuesta vence ", "Response due ") +
+                        ? t("responseDue") +
                           new Intl.DateTimeFormat(es ? "es-MX" : "en-US", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(dispute.response_due_at))
                         : dispute.status === "escalated"
-                          ? L("Escalada a la plataforma", "Escalated to the platform")
-                          : L("Esperando al vendedor", "Waiting for the seller")}
+                          ? t("escalatedToThePlatform")
+                          : t("waitingForTheSeller")}
                     </p>
                   </li>
                 ))}
               </ul>
             )}
             <Link href="/admin/devoluciones" className={cn(linkClass, "mt-4 inline-block text-sm")}>
-              {L("Abrir devoluciones", "Open returns")} →
+              {t("openReturns")} →
             </Link>
           </Panel>
         </div>
@@ -262,29 +257,29 @@ export default async function AdminDashboardPage({
         {attentionPanel}
 
         <Panel
-          title={L("Comisiones y liquidaciones", "Commissions & payouts")}
-          subtitle={L("Importes netos a transferir por vendedor", "Net amounts to transfer per seller")}
+          title={t("commissionsPayouts")}
+          subtitle={t("netAmountsToTransferPer")}
           action={
             <Link href="/admin/pagos" className={cn(linkClass, "text-sm")}>
-              {L("Gestionar ciclo", "Manage cycle")} →
+              {t("manageCycle")} →
             </Link>
           }
         >
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{L("Liquidación / vendedor", "Payout / seller")}</TableHead>
-                <TableHead>{L("Bruto elegible", "Eligible gross")}</TableHead>
-                <TableHead>{L("Comisión", "Commission")}</TableHead>
+                <TableHead>{t("payoutSeller")}</TableHead>
+                <TableHead>{t("eligibleGross")}</TableHead>
+                <TableHead>{t("commission")}</TableHead>
                 <TableHead>Neto</TableHead>
-                <TableHead>{L("Estado", "Status")}</TableHead>
+                <TableHead>{t("status")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {payouts.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="text-muted-foreground">
-                    {L("Todavía no hay liquidaciones.", "No payouts yet.")}
+                    {t("noPayoutsYet")}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -295,7 +290,7 @@ export default async function AdminDashboardPage({
                     <TableCell>{mxn(row.commission_mxn_cents)}</TableCell>
                     <TableCell>{mxn(row.net_mxn_cents)}</TableCell>
                     <TableCell className="text-brand-strong">
-                      {row.status === "paid" ? L("Pagada", "Paid") : row.status === "held" ? L("Retenida", "Held") : L("Programada", "Scheduled")}
+                      {row.status === "paid" ? t("paid") : row.status === "held" ? t("held") : t("scheduled")}
                     </TableCell>
                   </TableRow>
                 ))
@@ -317,66 +312,66 @@ export default async function AdminDashboardPage({
   return (
     <main className="flex-1 space-y-6 p-6 md:p-10">
       <PageHeader
-        eyebrow={business?.name ?? L("Mi negocio", "My business")}
-        title={L("Tu negocio, de un vistazo", "Your business at a glance")}
+        eyebrow={business?.name ?? t("myBusiness")}
+        title={t("yourBusinessAtAGlance")}
         actions={
           <Link
             href="/admin/productos/nuevo"
             className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
             <Plus className="size-4" />
-            {L("Crear producto", "Create product")}
+            {t("createProduct")}
           </Link>
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard label={L("Ventas brutas", "Gross sales")} value={mxn(weekTotal)} note={L("Últimos 7 días", "Last 7 days")} />
+        <KpiCard label={t("grossSales")} value={mxn(weekTotal)} note={t("last7Days")} />
         <KpiCard
-          label={L("Pedidos", "Orders")}
+          label={t("orders")}
           value={orders.length}
-          note={L(`${toPrepare.length} por preparar`, `${toPrepare.length} to prepare`)}
+          note={t("toPrepare", {p0: toPrepare.length})}
         />
         <KpiCard
-          label={L("Productos", "Products")}
+          label={t("products")}
           value={products.length}
-          note={L(`${lowStock.length} con stock bajo`, `${lowStock.length} low on stock`)}
+          note={t("lowOnStock", {p0: lowStock.length})}
         />
         <KpiCard
-          label={L("Saldo disponible", "Available balance")}
+          label={t("availableBalance")}
           value={mxn(balance?.net_mxn_cents ?? 0)}
-          note={L("Listo para la próxima liquidación", "Ready for the next payout")}
+          note={t("readyForTheNextPayout")}
         />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-        <Panel title={L("Ventas brutas", "Gross sales")}>
+        <Panel title={t("grossSales")}>
           <p className="text-3xl font-semibold tracking-tight">{mxn(weekTotal)}</p>
           <div className="mt-4">
             {salesByDay.length > 1 ? (
               <SalesChart points={salesByDay.map((d) => d.cents)} labels={dayLabels} />
             ) : (
               <p className="text-sm text-muted-foreground">
-                {L("Aún no hay ventas que graficar.", "No sales to chart yet.")}
+                {t("noSalesToChartYet")}
               </p>
             )}
           </div>
         </Panel>
 
-        <Panel title={L("Primero, lo importante", "First things first")}>
+        <Panel title={t("firstThingsFirst")}>
           <ul className="divide-y">
             {[
               {
                 href: "/admin/pedidos",
-                text: L(`${toPrepare.length} pedidos por preparar`, `${toPrepare.length} orders to prepare`),
+                text: t("ordersToPrepare", {p0: toPrepare.length}),
               },
               {
                 href: "/admin/inventario",
-                text: L(`${lowStock.length} productos con stock bajo`, `${lowStock.length} products low on stock`),
+                text: t("productsLowOnStock", {p0: lowStock.length}),
               },
               {
                 href: "/admin/preguntas",
-                text: L("Preguntas de compradores", "Buyer questions"),
+                text: t("buyerQuestions"),
               },
             ].map((item) => (
               <li key={item.href}>
@@ -397,38 +392,35 @@ export default async function AdminDashboardPage({
 
       <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         <Panel
-          title={L("Productos e inventario", "Products & inventory")}
+          title={t("productsInventory")}
           action={
             <Link href="/admin/productos" className={cn(linkClass, "text-sm")}>
-              {L("Gestionar", "Manage")} →
+              {t("manage")} →
             </Link>
           }
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl bg-background p-4">
               <p className="text-2xl font-semibold">{products.length}</p>
-              <p className="text-sm text-muted-foreground">{L("productos", "products")}</p>
+              <p className="text-sm text-muted-foreground">{t("products2")}</p>
             </div>
             <div className="rounded-xl bg-background p-4">
               <p className="text-2xl font-semibold">{lowStock.length}</p>
-              <p className="text-sm text-muted-foreground">{L("con stock bajo", "low on stock")}</p>
+              <p className="text-sm text-muted-foreground">{t("lowOnStock2")}</p>
             </div>
           </div>
         </Panel>
 
         <div className="rounded-2xl bg-brand-soft p-6">
-          <h2 className="text-xl font-semibold">{L("No estás solo en la gestión.", "You're not alone.")}</h2>
+          <h2 className="text-xl font-semibold">{t("youReNotAlone")}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            {L(
-              "Consulta las guías de preparación, comisiones y liquidaciones, o abre una consulta con soporte.",
-              "Check the guides on preparation, commissions and payouts, or open a support request."
-            )}
+            {t("checkTheGuidesOnPreparation")}
           </p>
           <Link
             href="/ayuda"
             className="mt-4 inline-flex h-10 items-center rounded-lg border bg-card px-4 text-sm font-semibold text-brand-strong transition-colors hover:bg-muted"
           >
-            {L("Centro de ayuda del vendedor", "Seller help center")}
+            {t("sellerHelpCenter")}
           </Link>
         </div>
       </div>
