@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
 import { pickLocale } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -20,21 +21,11 @@ type SortOption = "relevance" | "newest" | "price-asc" | "price-desc";
 
 const PAGE_SIZE = 6;
 
-const SORT_LABELS = {
-  es: {
-    prefix: "Ordenar",
-    relevance: "Relevancia",
-    newest: "Lo más nuevo",
-    "price-asc": "Precio: menor a mayor",
-    "price-desc": "Precio: mayor a menor",
-  },
-  en: {
-    prefix: "Sort",
-    relevance: "Relevance",
-    newest: "Newest",
-    "price-asc": "Price: low to high",
-    "price-desc": "Price: high to low",
-  },
+const SORT_KEYS = {
+  relevance: "sortRelevance",
+  newest: "sortNewest",
+  "price-asc": "sortPriceAsc",
+  "price-desc": "sortPriceDesc",
 } as const;
 
 const mxn = new Intl.NumberFormat("es-MX", {
@@ -61,7 +52,14 @@ export function StoreProducts({
   storeName: string;
   locale: string;
 }) {
-  const text = SORT_LABELS[locale === "en" ? "en" : "es"];
+  const t = useTranslations("storeProducts");
+  const text = {
+    prefix: t("sortPrefix"),
+    relevance: t(SORT_KEYS.relevance),
+    newest: t(SORT_KEYS.newest),
+    "price-asc": t(SORT_KEYS["price-asc"]),
+    "price-desc": t(SORT_KEYS["price-desc"]),
+  };
 
   const highest = useMemo(() => {
     if (products.length === 0) return 100;
@@ -106,17 +104,17 @@ export function StoreProducts({
     <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
       {/* Filtros */}
       <aside className="space-y-4">
-        <h2 className="text-lg font-semibold">Filtrar productos</h2>
+        <h2 className="text-lg font-semibold">{t("filterTitle")}</h2>
 
         {/* TODO: listar categorías reales cuando los productos tengan categoría */}
-        <FilterCard title="Categoría">
+        <FilterCard title={t("category")}>
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
             <Checkbox checked disabled />
-            Todas las categorías ({products.length})
+            {t("allCategories", { count: products.length })}
           </label>
         </FilterCard>
 
-        <FilterCard title="Precio">
+        <FilterCard title={t("price")}>
           <p className="text-sm">
             {mxn.format(0)} — {mxn.format(maxPrice)}
           </p>
@@ -129,28 +127,28 @@ export function StoreProducts({
               setMaxPrice(Number(event.target.value));
               setPage(1);
             }}
-            aria-label="Precio máximo"
+            aria-label={t("maxPrice")}
             className="mt-3 w-full accent-primary"
           />
-          <p className="mt-2 text-xs text-muted-foreground">Precio del producto, sin envío</p>
+          <p className="mt-2 text-xs text-muted-foreground">{t("priceHint")}</p>
         </FilterCard>
 
         {/* TODO: conectar cuando exista condición (nuevo / segunda mano) y stock */}
-        <FilterCard title="Condición">
+        <FilterCard title={t("condition")}>
           <div className="space-y-2 text-sm text-muted-foreground">
             <label className="flex items-center gap-2">
               <Checkbox checked disabled />
-              Nuevo ({products.length})
+              {t("conditionNew", { count: products.length })}
             </label>
             <label className="flex items-center gap-2">
               <Checkbox disabled />
-              Segunda mano (0)
+              {t("conditionUsed")}
             </label>
           </div>
-          <p className="mt-4 mb-2 text-sm font-semibold text-foreground">Disponibilidad</p>
+          <p className="mt-4 mb-2 text-sm font-semibold text-foreground">{t("availability")}</p>
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
             <Checkbox checked disabled />
-            Solo productos en stock
+            {t("inStockOnly")}
           </label>
         </FilterCard>
 
@@ -159,7 +157,7 @@ export function StoreProducts({
           onClick={clearFilters}
           className="text-sm font-medium text-brand-strong hover:underline"
         >
-          Limpiar filtros
+          {t("clearFilters")}
         </button>
       </aside>
 
@@ -175,8 +173,8 @@ export function StoreProducts({
                 setQuery(event.target.value);
                 setPage(1);
               }}
-              placeholder={`Buscar solo en ${storeName}`}
-              aria-label={`Buscar solo en ${storeName}`}
+              placeholder={t("searchIn", { store: storeName })}
+              aria-label={t("searchIn", { store: storeName })}
               className="h-11 rounded-xl pl-10"
             />
           </div>
@@ -202,7 +200,7 @@ export function StoreProducts({
         </div>
 
         <p className="mt-4 text-sm text-muted-foreground">
-          {filtered.length} productos · Mostrando {items.length} · Exclusivamente de {storeName}
+          {t("summary", { total: filtered.length, shown: items.length, store: storeName })}
         </p>
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -213,7 +211,7 @@ export function StoreProducts({
 
         {filtered.length === 0 ? (
           <p className="mt-6 text-sm text-muted-foreground">
-            No hay productos con estos filtros.
+            {t("empty")}
           </p>
         ) : null}
 
@@ -225,7 +223,7 @@ export function StoreProducts({
               onClick={() => setPage(current - 1)}
               className="h-10 rounded-lg border bg-card px-4 text-sm font-medium text-brand-strong transition-colors hover:bg-muted disabled:opacity-50"
             >
-              ← Anterior
+              {t("previous")}
             </button>
             {Array.from({ length: pages }, (_, index) => index + 1).map((n) => (
               <button
@@ -249,7 +247,7 @@ export function StoreProducts({
               onClick={() => setPage(current + 1)}
               className="h-10 rounded-lg border bg-card px-4 text-sm font-medium text-brand-strong transition-colors hover:bg-muted disabled:opacity-50"
             >
-              Siguiente →
+              {t("next")}
             </button>
           </div>
         ) : null}
