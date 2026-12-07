@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { checkPasswordLeaked } from "@/app/actions/password";
+import { authErrorMessage } from "@/lib/auth-errors";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -60,11 +61,7 @@ export function ResetPasswordForm({ className, ...props }: React.ComponentProps<
     setLoading(false);
 
     if (error) {
-      toast.error(
-        error.message === "Auth session missing!"
-          ? t.expired
-          : error.message
-      );
+      toast.error(authErrorMessage(error, en ? "en" : "es"));
       return;
     }
 
