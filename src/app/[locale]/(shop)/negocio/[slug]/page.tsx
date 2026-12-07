@@ -213,7 +213,8 @@
 
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { BadgeCheck, MessageCircle, RotateCcw, Truck } from "lucide-react";
+import { BadgeCheck, Globe, MessageCircle, RotateCcw, Truck } from "lucide-react";
+import { websiteLabel } from "@/lib/website-url";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -390,6 +391,20 @@ export default async function BusinessStorefrontPage({
           {business.description ? (
             <p id="sobre" className="mt-4 max-w-3xl text-muted-foreground">
               {business.description}
+            </p>
+          ) : null}
+          {business.website_url ? (
+            <p className="mt-3 text-sm">
+              {/* The address is checked (http/https only) before it is saved; the link opens in a new tab without passing the referrer. */}
+              <a
+                href={business.website_url}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="inline-flex items-center gap-1.5 font-medium text-brand-strong underline-offset-4 hover:underline"
+              >
+                <Globe className="size-4" aria-hidden="true" />
+                {t("website")}: {websiteLabel(business.website_url)}
+              </a>
             </p>
           ) : null}
         </div>

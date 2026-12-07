@@ -287,8 +287,8 @@ export function ProductActions({
           </p>
           <p className="text-muted-foreground">
             {es
-              ? `Sale${policy.city ? ` de ${policy.city}` : ""} en ${policy.prepDays} días hábiles.`
-              : `Ships${policy.city ? ` from ${policy.city}` : ""} in ${policy.prepDays} business days.`}
+              ? `Sale${policy.city ? ` de ${policy.city}` : ""} dentro de las 24 horas posteriores al pago.`
+              : `Ships${policy.city ? ` from ${policy.city}` : ""} within 24 hours of payment.`}
           </p>
           <p className="text-muted-foreground">
             {es

@@ -13,6 +13,7 @@ import {
 } from "@/lib/validation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { submitSellerApplication } from "./actions";
@@ -231,7 +232,7 @@ export function ApplicationForm({ locale }: { locale: string }) {
             </Field>
             <Field>
               <FieldLabel htmlFor="app-phone">{t.phone}</FieldLabel>
-              <Input id="app-phone" value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} />
+              <NumericInput kind="phone" id="app-phone" value={phone} maxLength={30} onValueChange={setPhone} />
             </Field>
             <Field>
               <FieldLabel htmlFor="app-country">{t.country}</FieldLabel>

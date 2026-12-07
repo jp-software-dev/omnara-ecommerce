@@ -79,7 +79,11 @@ export async function getStoreShippingInfo(
   const now = new Date();
   const result: Record<string, StoreShippingInfo> = {};
   const add = (key: string, cost: number | null, min: number, max: number) => {
-    const { earliest, latest } = estimateDelivery(now, min, max, schedule as unknown as ShippingSchedule);
+    // Every order ships exactly 24 h after payment (shipment_step_rules), whatever the store's own
+    // preparation days say, so the estimate follows the real schedule and ignores them.
+    void min;
+    void max;
+    const { earliest, latest } = estimateDelivery(now, 0, 0, schedule as unknown as ShippingSchedule);
     result[key] = { costMxnCents: cost, earliestIso: earliest.toISOString(), latestIso: latest.toISOString() };
   };
   if (vendorIds.some((id) => !id)) add("platform", null, 1, 2);

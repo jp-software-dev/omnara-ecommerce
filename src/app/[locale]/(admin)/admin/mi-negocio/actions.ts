@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeWebsite } from "@/lib/website-url";
 
 // La tienda guarda el catálogo en caché corta; un cambio hecho aquí debe verse de inmediato.
 function invalidateCatalog() {
@@ -29,6 +30,11 @@ const myBusinessProfileSchema = z
     bannerUrl: z.string(),
     city: z.string().trim().max(60, "La ciudad es demasiado larga."),
     state: z.string().trim().max(60, "El estado es demasiado largo."),
+    website: z
+      .string()
+      .trim()
+      .max(300, "El enlace es demasiado largo.")
+      .refine((value) => value === "" || normalizeWebsite(value) !== null, "El sitio web debe ser una dirección http o https válida, por ejemplo mitienda.com."),
     sellerType: z.enum(["professional", "individual"]),
     prepDaysMin: daysField(60),
     prepDaysMax: daysField(60),
@@ -69,6 +75,7 @@ export async function updateMyBusinessProfile(rawInput: MyBusinessProfileInput) 
       tagline: input.tagline || null,
       city: input.city || null,
       state: input.state || null,
+      website_url: input.website ? normalizeWebsite(input.website) : null,
       seller_type: input.sellerType,
       return_shipping_paid_by: input.returnShippingPaidBy,
       // Si el campo viene vacío no se envía, para no pisar el valor que ya tiene la base.

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidPhone } from "@/lib/numeric-input";
 
 // Server-side validation for the admin/vendor forms. The browser already limits
 // most of this, but anything a form sends can be forged, so every action parses
@@ -104,7 +105,11 @@ export const sellerApplicationStep1 = z.object({
   sellerType: z.enum(["professional", "individual"], "Elige si vendes como particular o como profesional."),
   businessName: z.string().trim().min(2, "El nombre debe tener al menos 2 caracteres.").max(80, "El nombre es demasiado largo (máximo 80)."),
   description: z.string().trim().max(500, "La descripción es demasiado larga (máximo 500)."),
-  phone: z.string().trim().max(30, "El teléfono es demasiado largo (máximo 30)."),
+  phone: z
+    .string()
+    .trim()
+    .max(30, "El teléfono es demasiado largo (máximo 30).")
+    .refine((value) => value === "" || isValidPhone(value), "El teléfono solo puede llevar números (de 10 a 15 dígitos) y los signos + - ( )."),
   country: z.literal("MX", "Por ahora solo se vende desde México."),
   city: z.string().trim().min(2, "Escribe tu ciudad.").max(60, "La ciudad es demasiado larga (máximo 60)."),
   state: z.string().trim().min(2, "Escribe tu estado.").max(60, "El estado es demasiado largo (máximo 60)."),
