@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addressSchema } from "@/lib/addresses";
 import {
   businessCreateSchema,
+  businessUpdateSchema,
   parseOrThrow,
   productSchema,
   promoSchema,
@@ -59,6 +60,41 @@ describe("business validation", () => {
 
   it("requires a real owner id", () => {
     rejects(businessCreateSchema, { ...business, ownerId: "no-es-un-uuid" }, /dueño/);
+  });
+});
+
+describe("admin business update validation", () => {
+  const update = {
+    name: "Café",
+    description: "",
+    logoUrl: "",
+    bannerUrl: "",
+    isActive: true,
+    tagline: "Café de especialidad",
+    city: "Puebla",
+    state: "Puebla",
+    sellerType: "individual",
+    verified: true,
+    isOfficial: false,
+  };
+
+  it("accepts the verification, official-store and profile fields", () => {
+    const parsed = parseOrThrow(businessUpdateSchema, { ...update, tagline: "  Lema  " });
+    expect(parsed.tagline).toBe("Lema");
+    expect(parsed.sellerType).toBe("individual");
+    expect(parsed.verified).toBe(true);
+  });
+
+  it("rejects an unknown seller type and non-boolean marks", () => {
+    rejects(businessUpdateSchema, { ...update, sellerType: "company" }, /tipo de vendedor/);
+    rejects(businessUpdateSchema, { ...update, verified: "yes" }, /verificación/);
+    rejects(businessUpdateSchema, { ...update, isOfficial: 1 }, /tienda oficial/);
+  });
+
+  it("limits the tagline, city and state", () => {
+    rejects(businessUpdateSchema, { ...update, tagline: "l".repeat(121) }, /máximo 120/);
+    rejects(businessUpdateSchema, { ...update, city: "c".repeat(61) }, /ciudad/);
+    rejects(businessUpdateSchema, { ...update, state: "e".repeat(61) }, /estado/);
   });
 });
 

@@ -48,6 +48,12 @@ export default async function AdminBusinessDetailPage({
               logoUrl: business.logo_url ?? "",
               bannerUrl: business.banner_url ?? "",
               isActive: business.is_active,
+              tagline: business.tagline ?? "",
+              city: business.city ?? "",
+              state: business.state ?? "",
+              sellerType: business.seller_type === "individual" ? "individual" : "professional",
+              verified: business.verified_at !== null,
+              isOfficial: business.is_official,
             }}
           />
         </div>

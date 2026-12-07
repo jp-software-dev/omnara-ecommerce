@@ -9,5 +9,21 @@
   "home": {
     "title": "Welcome to Omnara",
     "subtitle": "Everything in one place."
+  },
+  "adminBusiness": {
+    "profileTitle": "Public profile",
+    "tagline": "Tagline",
+    "taglineHint": "One line shown under the store name.",
+    "city": "City",
+    "state": "State",
+    "sellerType": "Seller type",
+    "professional": "Professional",
+    "individual": "Individual",
+    "trustTitle": "Verification",
+    "verified": "Verified store",
+    "verifiedHint": "Shows the verified data or identity badge on the store.",
+    "official": "Official store",
+    "officialHint": "Marks the store as official in the business directory.",
+    "adminOnly": "Only an administrator can change these fields."
   }
 }

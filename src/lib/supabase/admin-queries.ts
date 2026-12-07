@@ -207,7 +207,9 @@ export async function getBusinessById(id: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("businesses")
-    .select("id, slug, name, description, logo_url, banner_url, is_active, owner_id, profiles(full_name)")
+    .select(
+      "id, slug, name, description, logo_url, banner_url, is_active, owner_id, tagline, city, state, seller_type, verified_at, is_official, profiles(full_name)"
+    )
     .eq("id", id)
     .maybeSingle();
 

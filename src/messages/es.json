@@ -37,5 +37,21 @@
     "helpTitle": "¿Tienes alguna duda?",
     "helpText": "Encuentra respuestas sobre comprar, vender y gestionar tus pedidos.",
     "helpCta": "Ir al centro de ayuda"
+  },
+  "adminBusiness": {
+    "profileTitle": "Perfil público",
+    "tagline": "Lema",
+    "taglineHint": "Una línea que aparece bajo el nombre de la tienda.",
+    "city": "Ciudad",
+    "state": "Estado",
+    "sellerType": "Tipo de vendedor",
+    "professional": "Profesional",
+    "individual": "Particular",
+    "trustTitle": "Verificación",
+    "verified": "Tienda verificada",
+    "verifiedHint": "Muestra la insignia de datos o identidad verificados en la tienda.",
+    "official": "Tienda oficial",
+    "officialHint": "Marca la tienda como oficial en el directorio de negocios.",
+    "adminOnly": "Solo un administrador puede cambiar estos campos."
   }
 }

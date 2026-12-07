@@ -53,7 +53,19 @@ export const businessCreateSchema = z.object({
   ...businessText,
 });
 
-export const businessUpdateSchema = z.object({ ...businessText, isActive: z.boolean() });
+// Fields only an administrator may change: the public profile line, the location, the kind
+// of seller and the verification / official-store marks. (A database trigger also stops a
+// seller from changing verified_at, is_official and seller_type.)
+export const businessAdminFields = {
+  tagline: z.string().trim().max(120, "El lema es demasiado largo (máximo 120)."),
+  city: z.string().trim().max(60, "La ciudad es demasiado larga (máximo 60)."),
+  state: z.string().trim().max(60, "El estado es demasiado largo (máximo 60)."),
+  sellerType: z.enum(["professional", "individual"], "El tipo de vendedor no es válido."),
+  verified: z.boolean("El valor de verificación no es válido."),
+  isOfficial: z.boolean("El valor de tienda oficial no es válido."),
+};
+
+export const businessUpdateSchema = z.object({ ...businessText, isActive: z.boolean(), ...businessAdminFields });
 export const myBusinessUpdateSchema = z.object(businessText);
 
 export const promoSchema = z
