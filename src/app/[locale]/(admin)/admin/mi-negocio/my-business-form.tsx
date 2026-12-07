@@ -8,82 +8,273 @@ import { Input } from "@/components/ui/input";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { updateMyBusiness } from "../actions";
+import { updateMyBusinessProfile } from "./actions";
+
+export type MyBusinessInitial = {
+  name: string;
+  tagline: string;
+  description: string;
+  logoUrl: string;
+  bannerUrl: string;
+  city: string;
+  state: string;
+  sellerType: "professional" | "individual";
+  prepDaysMin: string;
+  prepDaysMax: string;
+  returnWindowDays: string;
+  returnShippingPaidBy: "buyer" | "seller";
+};
+
+const toInt = (value: string) => (value.trim() === "" ? null : Number(value));
 
 export function MyBusinessForm({
   locale,
   initial,
 }: {
   locale: string;
-  initial: { name: string; description: string; logoUrl: string; bannerUrl: string };
+  initial: MyBusinessInitial;
 }) {
   const router = useRouter();
+  const es = locale !== "en";
+  const L = (esText: string, enText: string) => (es ? esText : enText);
+
   const [name, setName] = useState(initial.name);
+  const [tagline, setTagline] = useState(initial.tagline);
   const [description, setDescription] = useState(initial.description);
   const [logoUrl, setLogoUrl] = useState(initial.logoUrl);
   const [bannerUrl, setBannerUrl] = useState(initial.bannerUrl);
+  const [city, setCity] = useState(initial.city);
+  const [state, setState] = useState(initial.state);
+  const [sellerType, setSellerType] = useState(initial.sellerType);
+  const [prepDaysMin, setPrepDaysMin] = useState(initial.prepDaysMin);
+  const [prepDaysMax, setPrepDaysMax] = useState(initial.prepDaysMax);
+  const [returnWindowDays, setReturnWindowDays] = useState(initial.returnWindowDays);
+  const [returnShippingPaidBy, setReturnShippingPaidBy] = useState(initial.returnShippingPaidBy);
   const [loading, setLoading] = useState(false);
 
   const t = {
-    name: locale === "en" ? "Business name" : "Nombre del negocio",
-    description: locale === "en" ? "Description" : "Descripción",
-    logo: locale === "en" ? "Logo" : "Logo",
-    banner: locale === "en" ? "Banner" : "Banner",
-    save: locale === "en" ? "Save changes" : "Guardar cambios",
-    saving: locale === "en" ? "Saving..." : "Guardando...",
-    success: locale === "en" ? "Business updated." : "Negocio actualizado.",
+    identity: L("Identidad de la tienda", "Store identity"),
+    name: L("Nombre del negocio", "Business name"),
+    tagline: L("Lema", "Tagline"),
+    taglineHint: L(
+      "Una frase corta que aparece bajo el nombre de tu tienda.",
+      "A short line shown under your store name."
+    ),
+    description: L("Descripción", "Description"),
+    logo: "Logo",
+    banner: "Banner",
+    location: L("Ubicación y tipo de vendedor", "Location and seller type"),
+    city: L("Ciudad", "City"),
+    state: L("Estado", "State"),
+    sellerType: L("Tipo de vendedor", "Seller type"),
+    professional: L("Profesional (negocio o empresa)", "Professional (business or company)"),
+    individual: L("Particular (persona)", "Individual (person)"),
+    policies: L("Envíos y devoluciones", "Shipping and returns"),
+    prepMin: L("Preparación: mínimo (días)", "Preparation: minimum (days)"),
+    prepMax: L("Preparación: máximo (días)", "Preparation: maximum (days)"),
+    returnWindow: L("Plazo para devoluciones (días)", "Return window (days)"),
+    returnHint: L(
+      "Días que tiene el comprador para pedir una devolución.",
+      "Days the buyer has to request a return."
+    ),
+    returnShipping: L("Quién paga el envío de la devolución", "Who pays return shipping"),
+    paidByBuyer: L("El comprador", "The buyer"),
+    paidBySeller: L("Mi tienda (el vendedor)", "My store (the seller)"),
+    save: L("Guardar cambios", "Save changes"),
+    saving: L("Guardando...", "Saving..."),
+    success: L("Negocio actualizado.", "Business updated."),
   };
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setLoading(true);
     try {
-      await updateMyBusiness({ name, description, logoUrl, bannerUrl });
+      await updateMyBusinessProfile({
+        name,
+        tagline,
+        description,
+        logoUrl,
+        bannerUrl,
+        city,
+        state,
+        sellerType,
+        prepDaysMin: toInt(prepDaysMin),
+        prepDaysMax: toInt(prepDaysMax),
+        returnWindowDays: toInt(returnWindowDays),
+        returnShippingPaidBy,
+      });
       toast.success(t.success);
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No se pudo guardar.");
+      toast.error(
+        error instanceof Error ? error.message : L("No se pudo guardar.", "Couldn't save.")
+      );
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-lg rounded-lg border p-5">
-      <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor="my-business-name">{t.name}</FieldLabel>
-          <Input id="my-business-name" value={name} onChange={(e) => setName(e.target.value)} required />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="my-business-description">{t.description}</FieldLabel>
-          <Textarea
-            id="my-business-description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
+    <form onSubmit={handleSubmit} className="space-y-8">
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold">{t.identity}</h2>
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="my-business-name">{t.name}</FieldLabel>
+            <Input
+              id="my-business-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={80}
+              required
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="my-business-tagline">{t.tagline}</FieldLabel>
+            <Input
+              id="my-business-tagline"
+              value={tagline}
+              onChange={(e) => setTagline(e.target.value)}
+              maxLength={120}
+            />
+            <p className="text-xs text-muted-foreground">{t.taglineHint}</p>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="my-business-description">{t.description}</FieldLabel>
+            <Textarea
+              id="my-business-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={2000}
+            />
+          </Field>
+          <ImageUploadField
+            locale={locale}
+            label={t.logo}
+            hint={L("Funciona mejor una imagen cuadrada.", "Square image works best.")}
+            kind="business-logo"
+            value={logoUrl}
+            onChange={setLogoUrl}
           />
-        </Field>
-        <ImageUploadField
-          locale={locale}
-          label={t.logo}
-          hint={locale === "en" ? "Square image works best." : "Funciona mejor una imagen cuadrada."}
-          kind="business-logo"
-          value={logoUrl}
-          onChange={setLogoUrl}
-        />
-        <ImageUploadField
-          locale={locale}
-          label={t.banner}
-          hint={locale === "en" ? "Wide image, about 3:1." : "Imagen ancha, aproximadamente 3:1."}
-          kind="business-banner"
-          value={bannerUrl}
-          onChange={setBannerUrl}
-          wide
-        />
-        <Button type="submit" disabled={loading}>
-          {loading ? t.saving : t.save}
-        </Button>
-      </FieldGroup>
+          <ImageUploadField
+            locale={locale}
+            label={t.banner}
+            hint={L("Imagen ancha, aproximadamente 3:1.", "Wide image, about 3:1.")}
+            kind="business-banner"
+            value={bannerUrl}
+            onChange={setBannerUrl}
+            wide
+          />
+        </FieldGroup>
+      </section>
+
+      <section className="space-y-4 border-t pt-8">
+        <h2 className="text-lg font-semibold">{t.location}</h2>
+        <FieldGroup>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field>
+              <FieldLabel htmlFor="my-business-city">{t.city}</FieldLabel>
+              <Input
+                id="my-business-city"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                maxLength={60}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="my-business-state">{t.state}</FieldLabel>
+              <Input
+                id="my-business-state"
+                value={state}
+                onChange={(e) => setState(e.target.value)}
+                maxLength={60}
+              />
+            </Field>
+          </div>
+          <Field>
+            <FieldLabel htmlFor="my-business-type">{t.sellerType}</FieldLabel>
+            <select
+              id="my-business-type"
+              value={sellerType}
+              onChange={(e) => setSellerType(e.target.value as "professional" | "individual")}
+              className="h-10 rounded-lg border border-input bg-transparent px-2 text-sm dark:bg-input/30"
+            >
+              <option value="professional" className="text-foreground">
+                {t.professional}
+              </option>
+              <option value="individual" className="text-foreground">
+                {t.individual}
+              </option>
+            </select>
+          </Field>
+        </FieldGroup>
+      </section>
+
+      <section className="space-y-4 border-t pt-8">
+        <h2 className="text-lg font-semibold">{t.policies}</h2>
+        <FieldGroup>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field>
+              <FieldLabel htmlFor="my-business-prep-min">{t.prepMin}</FieldLabel>
+              <Input
+                id="my-business-prep-min"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={60}
+                value={prepDaysMin}
+                onChange={(e) => setPrepDaysMin(e.target.value)}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="my-business-prep-max">{t.prepMax}</FieldLabel>
+              <Input
+                id="my-business-prep-max"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={60}
+                value={prepDaysMax}
+                onChange={(e) => setPrepDaysMax(e.target.value)}
+              />
+            </Field>
+          </div>
+          <Field>
+            <FieldLabel htmlFor="my-business-return-window">{t.returnWindow}</FieldLabel>
+            <Input
+              id="my-business-return-window"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={90}
+              value={returnWindowDays}
+              onChange={(e) => setReturnWindowDays(e.target.value)}
+              className="sm:max-w-48"
+            />
+            <p className="text-xs text-muted-foreground">{t.returnHint}</p>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="my-business-return-shipping">{t.returnShipping}</FieldLabel>
+            <select
+              id="my-business-return-shipping"
+              value={returnShippingPaidBy}
+              onChange={(e) => setReturnShippingPaidBy(e.target.value as "buyer" | "seller")}
+              className="h-10 rounded-lg border border-input bg-transparent px-2 text-sm dark:bg-input/30"
+            >
+              <option value="buyer" className="text-foreground">
+                {t.paidByBuyer}
+              </option>
+              <option value="seller" className="text-foreground">
+                {t.paidBySeller}
+              </option>
+            </select>
+          </Field>
+        </FieldGroup>
+      </section>
+
+      <Button type="submit" size="lg" className="h-11" disabled={loading}>
+        {loading ? t.saving : t.save}
+      </Button>
     </form>
   );
 }
