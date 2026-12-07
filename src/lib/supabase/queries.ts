@@ -1507,10 +1507,6 @@ export async function getOrderDetail(orderId: string) {
 export type OrderDetail = NonNullable<Awaited<ReturnType<typeof getOrderDetail>>>;
 export type ContactMessage = Database["public"]["Tables"]["contact_messages"]["Row"];
 
-// Columns that describe a store: shown on its page, in the seller blocks and in the lists.
-const BUSINESS_PROFILE_COLUMNS =
-  "tagline, seller_type, verified_at, city, state, is_official, shipping_cost_mxn_cents, shipping_prep_days_min, shipping_prep_days_max, return_window_days, return_shipping_paid_by";
-
 async function getActiveBusinessesCore(client: SupabaseClient<Database>) {
   const supabase = client;
   const { data, error } = await supabase
