@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { addShipmentIncident, forceNextStep, setShipmentHold } from "./actions";
 
 /** The controls of one shipment: pause/resume, force the next step, record an incident. */
@@ -90,7 +91,7 @@ export function ShipmentActions({
             <option value="damaged" className="text-foreground">{t.damaged}</option>
           </select>
           {kind !== "damaged" ? (
-            <Input aria-label={t.hours} type="number" min={1} max={168} value={hours} onChange={(event) => setHours(event.target.value)} placeholder={t.hours} />
+            <NumericInput kind="integer" aria-label={t.hours} maxLength={3} value={hours} onValueChange={setHours} placeholder={t.hours} />
           ) : null}
           <Input aria-label={t.note} maxLength={300} value={note} onChange={(event) => setNote(event.target.value)} placeholder={t.note} />
           <Button

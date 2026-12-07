@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { WEEKDAYS } from "@/lib/calendar-config";
 import { addHoliday, deleteHoliday, updateCalendar, updateStepRule } from "./actions";
 
@@ -107,13 +108,12 @@ export function StepRuleRow({
         </span>
       </span>
       <span className="flex flex-wrap items-center gap-2">
-        <Input
+        <NumericInput
+          kind="integer"
           aria-label={en ? "Minutes" : "Minutos"}
-          type="number"
-          min={0}
-          max={14400}
+          maxLength={5}
           value={minutes}
-          onChange={(event) => setMinutes(event.target.value)}
+          onValueChange={setMinutes}
           className="w-24"
         />
         <span className="text-xs text-muted-foreground">min</span>

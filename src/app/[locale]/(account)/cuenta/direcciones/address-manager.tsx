@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { formatAddressLine, type SavedAddress } from "@/lib/addresses";
 import { deleteAddress, saveAddress, setDefaultAddress } from "./actions";
 
@@ -189,7 +190,7 @@ export function AddressManager({
             <Input className={inputClass} aria-label={t.state} placeholder={t.state} maxLength={50} required value={form.state} onChange={set("state")} />
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Input className={inputClass} aria-label={t.postal} placeholder={t.postal} maxLength={10} required value={form.postalCode} onChange={set("postalCode")} />
+            <NumericInput kind="integer" className={inputClass} aria-label={t.postal} placeholder={t.postal} maxLength={5} required value={form.postalCode} onValueChange={(value) => setForm((current) => (current ? { ...current, postalCode: value } : current))} />
             <select
               aria-label={t.country}
               value={form.country}
@@ -198,7 +199,7 @@ export function AddressManager({
             >
               <option value="MX" className="text-foreground">México</option>
             </select>
-            <Input className={inputClass} aria-label={t.phone} placeholder={t.phone} maxLength={20} value={form.phone} onChange={set("phone")} />
+            <NumericInput kind="phone" className={inputClass} aria-label={t.phone} placeholder={t.phone} maxLength={20} value={form.phone} onValueChange={(value) => setForm((current) => (current ? { ...current, phone: value } : current))} />
           </div>
           <label className="flex items-center gap-2 text-sm">
             <input

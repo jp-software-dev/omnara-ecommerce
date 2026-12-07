@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -213,42 +214,42 @@ export function MyBusinessForm({
       <section className="space-y-4 border-t pt-8">
         <h2 className="text-lg font-semibold">{t.policies}</h2>
         <FieldGroup>
+          <p className="text-sm text-muted-foreground">
+            {L(
+              "Por ahora Omnara envía todos los pedidos dentro de las 24 horas posteriores al pago; los días de preparación no cambian ese plazo.",
+              "For now Omnara ships every order within 24 hours of payment; the preparation days do not change that deadline."
+            )}
+          </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field>
               <FieldLabel htmlFor="my-business-prep-min">{t.prepMin}</FieldLabel>
-              <Input
+              <NumericInput
+                kind="integer"
                 id="my-business-prep-min"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={60}
+                maxLength={2}
                 value={prepDaysMin}
-                onChange={(e) => setPrepDaysMin(e.target.value)}
+                onValueChange={setPrepDaysMin}
               />
             </Field>
             <Field>
               <FieldLabel htmlFor="my-business-prep-max">{t.prepMax}</FieldLabel>
-              <Input
+              <NumericInput
+                kind="integer"
                 id="my-business-prep-max"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={60}
+                maxLength={2}
                 value={prepDaysMax}
-                onChange={(e) => setPrepDaysMax(e.target.value)}
+                onValueChange={setPrepDaysMax}
               />
             </Field>
           </div>
           <Field>
             <FieldLabel htmlFor="my-business-return-window">{t.returnWindow}</FieldLabel>
-            <Input
+            <NumericInput
+              kind="integer"
               id="my-business-return-window"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={90}
+              maxLength={2}
               value={returnWindowDays}
-              onChange={(e) => setReturnWindowDays(e.target.value)}
+              onValueChange={setReturnWindowDays}
               className="sm:max-w-48"
             />
             <p className="text-xs text-muted-foreground">{t.returnHint}</p>

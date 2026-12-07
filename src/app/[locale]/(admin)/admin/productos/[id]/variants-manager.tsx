@@ -5,6 +5,7 @@ import { useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { addVariant, deleteVariant } from "../../actions";
 
@@ -128,13 +129,12 @@ export function VariantsManager({
         </Field>
         <Field>
           <FieldLabel htmlFor="v-stock">{t.stock}</FieldLabel>
-          <Input
+          <NumericInput
+            kind="integer"
             id="v-stock"
-            type="number"
-            min="0"
-            step="1"
+            maxLength={6}
             value={stock}
-            onChange={(e) => setStock(e.target.value)}
+            onValueChange={setStock}
             required
           />
         </Field>
@@ -148,13 +148,12 @@ export function VariantsManager({
         </Field>
         <Field className="col-span-2">
           <FieldLabel htmlFor="v-price">{t.price}</FieldLabel>
-          <Input
+          <NumericInput
+            kind="decimal"
             id="v-price"
-            type="number"
-            min="0"
-            step="0.01"
+            maxLength={10}
             value={price}
-            onChange={(e) => setPrice(e.target.value)}
+            onValueChange={setPrice}
           />
         </Field>
         <Button type="submit" disabled={pending} className="col-span-2">
