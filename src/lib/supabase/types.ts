@@ -1946,6 +1946,10 @@ export type Database = {
       }
       retry_failed_emails: { Args: { p_id?: string }; Returns: number }
       seller_balance: { Args: { p_vendor?: string }; Returns: Json }
+      seller_sales_by_day: {
+        Args: { p_days?: number; p_vendor?: string }
+        Returns: { day: string; gross_mxn_cents: number }[]
+      }
       shipment_timeline: {
         Args: { p_shipment: string }
         Returns: {

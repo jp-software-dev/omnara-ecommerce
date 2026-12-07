@@ -2,11 +2,17 @@ import { ArrowRight, Plus, TriangleAlert } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/format";
+import { totalCents } from "@/lib/finance";
 import { requireRole } from "@/lib/supabase/auth-helpers";
 import { getAppSettings, getMyBusiness } from "@/lib/supabase/queries";
 import {
   getAdminProducts,
   getLowStockVariants,
+  getMySalesByDay,
+  getPendingSellerApplications,
+  getPriorityReturns,
+  getRecentPayouts,
+  getMySellerBalance,
   getOrdersForRole,
 } from "@/lib/supabase/admin-queries";
 import {
@@ -20,25 +26,6 @@ import {
 import { KpiCard, PageHeader, Panel, SalesChart } from "@/components/admin/dashboard-parts";
 
 // Datos de ejemplo hasta conectar finanzas, disputas y revisión de vendedores.
-const SAMPLE_SALES = [3200, 4100, 3600, 5200, 4800, 6900, 7400];
-const SAMPLE_DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-const SAMPLE_REVIEW = [
-  { name: "Estudio Oliva · Pro.", status: "Identidad y cobros", at: "8 oct · 10:18", action: "Revisar" },
-  { name: "Marcos Vidal · Part.", status: "Identidad", at: "8 oct · 09:42", action: "Revisar" },
-  { name: "Taller Bruma · Pro.", status: "Falta documento", at: "7 oct · 16:10", action: "Solicitar" },
-];
-const SAMPLE_DISPUTES = [
-  { level: "Alta", title: "D-208 · Producto no recibido", meta: "Respuesta vence hoy, 17:00" },
-  { level: "Media", title: "D-211 · Estado no coincide", meta: "Evidencia pendiente" },
-  { level: "Media", title: "D-212 · Reembolso en revisión", meta: "Documentación recibida" },
-];
-const SAMPLE_PAYOUTS = [
-  { ref: "LQ-081 · Casa Norte", gross: 475000, commission: 38000, net: 437000, state: "Programada" },
-  { ref: "LQ-082 · Lucas Martín", gross: 22000, commission: 1760, net: 20240, state: "Programada" },
-  { ref: "LQ-083 · Taller Bruma", gross: 86000, commission: 6880, net: 79120, state: "Retenida" },
-  { ref: "LQ-084 · Omnara oficial", gross: 214000, commission: 17120, net: 196880, state: "Interna" },
-];
-
 const linkClass = "font-medium text-brand-strong hover:underline";
 
 export default async function AdminDashboardPage({
@@ -52,12 +39,17 @@ export default async function AdminDashboardPage({
   const { role } = await requireRole(["admin", "vendor"], locale);
   const isAdmin = role === "admin";
 
-  const [products, orders, lowStock, settings, business] = await Promise.all([
+  const [products, orders, lowStock, settings, business, balance, salesByDay, applications, disputes, payouts] = await Promise.all([
     getAdminProducts(),
     getOrdersForRole(),
     getLowStockVariants(),
     getAppSettings(),
     isAdmin ? Promise.resolve(null) : getMyBusiness(),
+    isAdmin ? Promise.resolve(null) : getMySellerBalance(),
+    isAdmin ? Promise.resolve([]) : getMySalesByDay(7),
+    isAdmin ? getPendingSellerApplications() : Promise.resolve([]),
+    isAdmin ? getPriorityReturns() : Promise.resolve([]),
+    isAdmin ? getRecentPayouts() : Promise.resolve([]),
   ]);
 
   const mxn = (cents: number) => formatPrice(cents, "MXN", locale);
@@ -183,7 +175,6 @@ export default async function AdminDashboardPage({
         <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
           <Panel
             title={L("Vendedores por revisar", "Sellers to review")}
-            sample
             action={
               <Link href="/admin/solicitudes" className={cn(linkClass, "text-sm")}>
                 {L("Ver cola completa", "See full queue")} →
@@ -200,41 +191,68 @@ export default async function AdminDashboardPage({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {SAMPLE_REVIEW.map((row) => (
-                  <TableRow key={row.name}>
-                    <TableCell className="font-medium">{row.name}</TableCell>
-                    <TableCell className="text-muted-foreground">{row.status}</TableCell>
-                    <TableCell className="text-muted-foreground">{row.at}</TableCell>
-                    <TableCell className="text-right">
-                      <span className="font-medium text-brand-strong">{row.action}</span>
+                {applications.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-muted-foreground">
+                      {L("No hay solicitudes pendientes.", "No pending applications.")}
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : (
+                  applications.map((row) => (
+                    <TableRow key={row.id}>
+                      <TableCell className="font-medium">
+                        {row.business_name} · {row.seller_type === "individual" ? L("Part.", "Indiv.") : L("Pro.", "Pro.")}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {row.document_path ? L("Documento recibido", "Document received") : L("Falta documento", "Missing document")}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {new Intl.DateTimeFormat(es ? "es-MX" : "en-US", { day: "numeric", month: "short", timeZone: "America/Mexico_City" }).format(new Date(row.created_at))}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <span className="font-medium text-brand-strong">{L("Revisar", "Review")}</span>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </Panel>
 
-          <Panel title={L("Disputas prioritarias", "Priority disputes")} sample>
-            <ul className="space-y-4">
-              {SAMPLE_DISPUTES.map((dispute) => (
-                <li key={dispute.title}>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={cn(
-                        "rounded-full px-2.5 py-0.5 text-xs font-medium",
-                        dispute.level === "Alta"
-                          ? "bg-amber-500/10 text-amber-700 dark:text-amber-300"
-                          : "bg-muted text-muted-foreground"
-                      )}
-                    >
-                      {dispute.level}
-                    </span>
-                    <p className="text-sm font-semibold">{dispute.title}</p>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">{dispute.meta}</p>
-                </li>
-              ))}
-            </ul>
+          <Panel title={L("Disputas prioritarias", "Priority disputes")}>
+            {disputes.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {L("No hay devoluciones abiertas.", "No open returns.")}
+              </p>
+            ) : (
+              <ul className="space-y-4">
+                {disputes.map((dispute) => (
+                  <li key={dispute.id}>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={cn(
+                          "rounded-full px-2.5 py-0.5 text-xs font-medium",
+                          dispute.priority === "high"
+                            ? "bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                            : "bg-muted text-muted-foreground"
+                        )}
+                      >
+                        {dispute.priority === "high" ? L("Alta", "High") : dispute.priority === "low" ? L("Baja", "Low") : L("Media", "Medium")}
+                      </span>
+                      <p className="text-sm font-semibold">{dispute.reason}</p>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {dispute.response_due_at
+                        ? L("Respuesta vence ", "Response due ") +
+                          new Intl.DateTimeFormat(es ? "es-MX" : "en-US", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(dispute.response_due_at))
+                        : dispute.status === "escalated"
+                          ? L("Escalada a la plataforma", "Escalated to the platform")
+                          : L("Esperando al vendedor", "Waiting for the seller")}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
             <Link href="/admin/devoluciones" className={cn(linkClass, "mt-4 inline-block text-sm")}>
               {L("Abrir devoluciones", "Open returns")} →
             </Link>
@@ -246,7 +264,6 @@ export default async function AdminDashboardPage({
         <Panel
           title={L("Comisiones y liquidaciones", "Commissions & payouts")}
           subtitle={L("Importes netos a transferir por vendedor", "Net amounts to transfer per seller")}
-          sample
           action={
             <Link href="/admin/pagos" className={cn(linkClass, "text-sm")}>
               {L("Gestionar ciclo", "Manage cycle")} →
@@ -264,15 +281,25 @@ export default async function AdminDashboardPage({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {SAMPLE_PAYOUTS.map((row) => (
-                <TableRow key={row.ref}>
-                  <TableCell className="font-medium">{row.ref}</TableCell>
-                  <TableCell>{mxn(row.gross)}</TableCell>
-                  <TableCell>{mxn(row.commission)}</TableCell>
-                  <TableCell>{mxn(row.net)}</TableCell>
-                  <TableCell className="text-brand-strong">{row.state}</TableCell>
+              {payouts.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-muted-foreground">
+                    {L("Todavía no hay liquidaciones.", "No payouts yet.")}
+                  </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                payouts.map((row) => (
+                  <TableRow key={row.id}>
+                    <TableCell className="font-medium">{row.reference}</TableCell>
+                    <TableCell>{mxn(row.gross_mxn_cents)}</TableCell>
+                    <TableCell>{mxn(row.commission_mxn_cents)}</TableCell>
+                    <TableCell>{mxn(row.net_mxn_cents)}</TableCell>
+                    <TableCell className="text-brand-strong">
+                      {row.status === "paid" ? L("Pagada", "Paid") : row.status === "held" ? L("Retenida", "Held") : L("Programada", "Scheduled")}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </Panel>
@@ -281,6 +308,12 @@ export default async function AdminDashboardPage({
   }
 
   /* ───────────── Vendedor (Seller Hub) ───────────── */
+  const weekTotal = totalCents(salesByDay);
+  const dayLabels = salesByDay.map((d) =>
+    new Intl.DateTimeFormat(es ? "es-MX" : "en-US", { weekday: "short", timeZone: "UTC" }).format(
+      new Date(`${d.day}T00:00:00Z`)
+    )
+  );
   return (
     <main className="flex-1 space-y-6 p-6 md:p-10">
       <PageHeader
@@ -298,7 +331,7 @@ export default async function AdminDashboardPage({
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard label={L("Ventas brutas", "Gross sales")} value={mxn(1284000)} note={L("Últimos 7 días", "Last 7 days")} sample />
+        <KpiCard label={L("Ventas brutas", "Gross sales")} value={mxn(weekTotal)} note={L("Últimos 7 días", "Last 7 days")} />
         <KpiCard
           label={L("Pedidos", "Orders")}
           value={orders.length}
@@ -309,14 +342,24 @@ export default async function AdminDashboardPage({
           value={products.length}
           note={L(`${lowStock.length} con stock bajo`, `${lowStock.length} low on stock`)}
         />
-        <KpiCard label={L("Saldo disponible", "Available balance")} value={mxn(426000)} note={L("Listo para la próxima liquidación", "Ready for the next payout")} sample />
+        <KpiCard
+          label={L("Saldo disponible", "Available balance")}
+          value={mxn(balance?.net_mxn_cents ?? 0)}
+          note={L("Listo para la próxima liquidación", "Ready for the next payout")}
+        />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-        <Panel title={L("Ventas brutas", "Gross sales")} sample>
-          <p className="text-3xl font-semibold tracking-tight">{mxn(1284000)}</p>
+        <Panel title={L("Ventas brutas", "Gross sales")}>
+          <p className="text-3xl font-semibold tracking-tight">{mxn(weekTotal)}</p>
           <div className="mt-4">
-            <SalesChart points={SAMPLE_SALES} labels={SAMPLE_DAYS} />
+            {salesByDay.length > 1 ? (
+              <SalesChart points={salesByDay.map((d) => d.cents)} labels={dayLabels} />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {L("Aún no hay ventas que graficar.", "No sales to chart yet.")}
+              </p>
+            )}
           </div>
         </Panel>
 
