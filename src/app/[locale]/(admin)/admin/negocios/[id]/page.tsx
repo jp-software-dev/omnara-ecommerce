@@ -34,7 +34,11 @@ export default async function AdminBusinessDetailPage({
       </Link>
 
       <div className="mt-4">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">
+          {locale === "en" ? "Platform" : "Plataforma"}
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{business.name}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           {t.owner}: {business.profiles?.full_name || "—"} · <span className="font-mono">{business.slug}</span>
         </p>
 
