@@ -123,8 +123,8 @@ export function CategoryFilters({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-8 md:grid-cols-[220px_1fr]">
-      <aside className="space-y-6">
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-[240px_1fr]">
+      <aside className="space-y-4">
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
             {filtered.length} {locale === "en" ? "results" : "resultados"}
@@ -132,7 +132,7 @@ export function CategoryFilters({
         </div>
 
         <Select value={sort} onValueChange={(value) => setSort(value as SortOption)}>
-          <SelectTrigger className="w-full">
+          <SelectTrigger className="h-11 w-full" aria-label={SORT_LABELS[locale][sort]}>
             <SelectValue>{(value: SortOption) => SORT_LABELS[locale][value]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -152,6 +152,7 @@ export function CategoryFilters({
         </Select>
 
         <Accordion
+          className="rounded-2xl border bg-card px-4"
           multiple
           defaultValue={[
             ...(colors.length > 0 ? ["color"] : []),
@@ -229,8 +230,8 @@ export function CategoryFilters({
                         key={size}
                         type="button"
                         onClick={() => toggle(selectedSizes, size, setSelectedSizes)}
-                        className={`rounded-md border px-3 py-1 text-sm ${
-                          active ? "border-foreground bg-foreground text-background" : ""
+                        className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${
+                          active ? "border-brand-strong bg-brand-soft font-semibold text-brand-strong" : "hover:bg-muted"
                         }`}
                       >
                         {size}
@@ -244,12 +245,12 @@ export function CategoryFilters({
         </Accordion>
       </aside>
 
-      <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+      <div className="grid grid-cols-2 content-start gap-4 sm:grid-cols-3 sm:gap-6">
         {filtered.map((product) => (
           <ProductCard key={product.id} product={product} locale={locale} />
         ))}
         {filtered.length === 0 ? (
-          <p className="col-span-full text-sm text-muted-foreground">
+          <p className="col-span-full rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">
             {locale === "en"
               ? "No products match these filters."
               : "No hay productos con estos filtros."}

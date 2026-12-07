@@ -214,6 +214,7 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { BadgeCheck, MessageCircle, RotateCcw, Truck } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/format";
@@ -232,12 +233,14 @@ import { StoreProducts } from "@/components/shop/store-products";
 const btnOutline =
   "inline-flex h-10 items-center justify-center gap-2 rounded-lg border bg-card px-4 text-sm font-semibold text-brand-strong transition-colors hover:bg-muted";
 
-function responseText(hours: number | null) {
+type StoreT = Awaited<ReturnType<typeof getTranslations<"storePage">>>;
+
+function responseText(hours: number | null, t: StoreT) {
   if (hours === null) return null;
-  if (hours < 1) return "Responde en menos de 1 hora";
-  if (hours < 24) return `Responde en ~${Math.round(hours)} h`;
+  if (hours < 1) return t("respondsUnderHour");
+  if (hours < 24) return t("respondsHours", { hours: Math.round(hours) });
   const days = Math.round(hours / 24);
-  return `Responde en ~${days} ${days === 1 ? "día" : "días"}`;
+  return t("respondsDays", { days });
 }
 
 export default async function BusinessStorefrontPage({
@@ -246,6 +249,7 @@ export default async function BusinessStorefrontPage({
   params: Promise<{ slug: string; locale: string }>;
 }) {
   const { slug, locale } = await params;
+  const t = await getTranslations("storePage");
 
   const business = await getBusinessBySlug(slug);
   if (!business) {
@@ -268,14 +272,14 @@ export default async function BusinessStorefrontPage({
     .toUpperCase();
 
   const individual = business.seller_type === "individual";
-  const typeLabel = individual ? "Particular" : "Profesional";
+  const typeLabel = individual ? t("individual") : t("professional");
   const verifiedLabel = business.verified_at
     ? individual
-      ? "Identidad verificada"
-      : "Datos verificados"
+      ? t("identityVerified")
+      : t("dataVerified")
     : null;
   const location = [business.city, business.state].filter(Boolean).join(", ");
-  const response = responseText(responseHours);
+  const response = responseText(responseHours, t);
   const mxn = (cents: number) => formatPrice(cents, "MXN", locale);
 
   const prepDays =
@@ -284,31 +288,29 @@ export default async function BusinessStorefrontPage({
       : `${business.shipping_prep_days_min}–${business.shipping_prep_days_max}`;
   const shippingCost =
     business.shipping_cost_mxn_cents === null
-      ? "El costo de envío se calcula al pagar."
+      ? t("shippingAtCheckout")
       : business.shipping_cost_mxn_cents === 0
-        ? "Envío gratis."
-        : `Estándar: ${mxn(business.shipping_cost_mxn_cents)}.`;
+        ? t("shippingFree")
+        : t("shippingStandard", { price: mxn(business.shipping_cost_mxn_cents) });
 
   const policies = [
     {
       icon: Truck,
-      title: business.city ? `Envíos desde ${business.city}` : "Envíos",
-      text: `${shippingCost} Preparación en ${prepDays} días hábiles. Cobertura: toda la República.`,
+      title: business.city ? t("shippingFrom", { city: business.city }) : t("shipping"),
+      text: t("shippingText", { cost: shippingCost, days: prepDays }),
     },
     {
       icon: RotateCcw,
-      title: `Devoluciones en ${business.return_window_days} días`,
+      title: t("returnsTitle", { days: business.return_window_days }),
       text:
         business.return_shipping_paid_by === "seller"
-          ? "Desde la recepción. El vendedor cubre el retorno."
-          : "Desde la recepción. El comprador asume el retorno por desistimiento. Sin costo si hay defecto.",
+          ? t("returnsSellerPays")
+          : t("returnsBuyerPays"),
     },
     {
       icon: BadgeCheck,
-      title: "Identidad, no garantía de calidad",
-      text: individual
-        ? "Verificación de identidad del vendedor. Consulta la ficha y las opiniones antes de comprar."
-        : "Verificación de datos profesionales. Consulta la ficha y las opiniones antes de comprar.",
+      title: t("identityTitle"),
+      text: individual ? t("identityIndividual") : t("identityProfessional"),
     },
   ];
 
@@ -319,11 +321,11 @@ export default async function BusinessStorefrontPage({
       {/* Migas de pan */}
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
-          Inicio
+          {t("home")}
         </Link>
         <span className="mx-2">/</span>
         <Link href="/negocios" className="hover:text-foreground">
-          Tiendas
+          {t("stores")}
         </Link>
         <span className="mx-2">/</span>
         <span className="text-foreground">{business.name}</span>
@@ -346,7 +348,7 @@ export default async function BusinessStorefrontPage({
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
         <div className="absolute inset-y-0 left-0 flex max-w-xl flex-col justify-center gap-2 p-6 sm:p-10">
           <p className="text-xs font-semibold tracking-wide text-primary uppercase">
-            {location || "Tienda en Omnara"}
+            {location || t("storeOnOmnara")}
           </p>
           <p className="font-heading text-3xl leading-tight font-semibold text-white sm:text-4xl">
             {business.tagline ?? business.name}
@@ -402,16 +404,16 @@ export default async function BusinessStorefrontPage({
             />
             <Link href="/contacto" className={cn(btnOutline)}>
               <MessageCircle className="size-4" />
-              Contactar
+              {t("contact")}
             </Link>
           </div>
           <p className="text-sm text-muted-foreground">
-            {followers} {followers === 1 ? "seguidor" : "seguidores"}
+            {t("followers", { count: followers })}
             {response ? ` · ${response}` : ""}
           </p>
           {verifiedLabel ? (
             <span className="w-fit rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand-strong">
-              {individual ? "Identidad verificada" : "Datos profesionales verificados"}
+              {individual ? t("identityVerified") : t("professionalVerified")}
             </span>
           ) : null}
         </div>
@@ -423,16 +425,16 @@ export default async function BusinessStorefrontPage({
           href="#productos"
           className="-mb-px whitespace-nowrap border-b-2 border-primary pb-3 text-sm font-semibold text-brand-strong"
         >
-          Productos ({products.length})
+          {t("tabProducts", { count: products.length })}
         </a>
         <a href="#sobre" className={tab}>
-          Sobre la tienda
+          {t("tabAbout")}
         </a>
         <a href="#opiniones" className={tab}>
-          Opiniones
+          {t("tabReviews")}
         </a>
         <a href="#politicas" className={tab}>
-          Envíos y devoluciones
+          {t("tabPolicies")}
         </a>
       </nav>
 
@@ -440,9 +442,7 @@ export default async function BusinessStorefrontPage({
       <section id="productos" className="scroll-mt-32">
         {products.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            {locale === "en"
-              ? "This business has no active products yet."
-              : "Este negocio todavía no tiene productos activos."}
+            {t("noProducts")}
           </p>
         ) : (
           <StoreProducts products={products} storeName={business.name} locale={locale} />
@@ -451,9 +451,9 @@ export default async function BusinessStorefrontPage({
 
       {/* Políticas */}
       <section id="politicas" className="scroll-mt-32">
-        <h2 className="text-2xl font-semibold tracking-tight">Comprar en {business.name}</h2>
+        <h2 className="text-2xl font-semibold tracking-tight">{t("buyAt", { store: business.name })}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Políticas del vendedor {individual ? "particular" : "profesional"}. Se muestran también antes del pago.
+          {individual ? t("policiesIndividual") : t("policiesProfessional")}
         </p>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {policies.map(({ icon: Icon, title, text }) => (

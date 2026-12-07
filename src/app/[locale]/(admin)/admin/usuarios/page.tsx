@@ -42,12 +42,15 @@ export default async function AdminUsersPage({
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{locale === "en" ? "Platform" : "Plataforma"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+      </div>
 
       {users.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">{t.empty}</p>
+        <p className="mt-6 rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">{t.empty}</p>
       ) : (
-        <div className="mt-6 rounded-lg border">
+        <div className="mt-6 overflow-hidden rounded-2xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

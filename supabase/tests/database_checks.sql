@@ -724,6 +724,462 @@ begin
     if sqlerrm <> 'Not allowed' then raise exception 'FAIL: unexpected error %', sqlerrm; end if;
   end;
 
+  perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+
+  -- 15. Store verification: a seller cannot verify itself, change its type or go official ----
+  declare
+    v_seller uuid := gen_random_uuid();
+    v_biz uuid;
+    v_row public.businesses%rowtype;
+  begin
+    insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+      (v_seller, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'v15@example.invalid', '{}', now(), now());
+    update public.profiles set role = 'vendor' where id = v_seller;
+    insert into public.businesses (owner_id, slug, name)
+    values (v_seller, 'check-15-' || substr(v_seller::text, 1, 8), 'Check 15')
+    returning id into v_biz;
+
+    perform set_config('request.jwt.claims', json_build_object('sub', v_seller, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    update public.businesses
+       set verified_at = now(), is_official = true, seller_type = 'individual', tagline = 'Mi lema'
+     where id = v_biz;
+    reset role;
+    select * into v_row from public.businesses where id = v_biz;
+    if v_row.verified_at is not null or v_row.is_official or v_row.seller_type <> 'professional' then
+      raise exception 'FAIL: a seller changed an admin-only store field';
+    end if;
+    if v_row.tagline is distinct from 'Mi lema' then
+      raise exception 'FAIL: a seller must be able to change their own tagline';
+    end if;
+
+    perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    update public.businesses
+       set verified_at = now(), is_official = true, seller_type = 'individual'
+     where id = v_biz;
+    reset role;
+    select * into v_row from public.businesses where id = v_biz;
+    if v_row.verified_at is null or not v_row.is_official or v_row.seller_type <> 'individual' then
+      raise exception 'FAIL: an admin must be able to verify a store, mark it official and set its type';
+    end if;
+  end;
+
+  -- 16. Following stores: once per customer, only in one's own name, private list, public count ----
+  declare
+    v_u1 uuid := gen_random_uuid();
+    v_u2 uuid := gen_random_uuid();
+    v_biz uuid;
+    v_seen int;
+    v_count int;
+  begin
+    select id into v_biz from public.businesses limit 1;
+    if v_biz is null then
+      raise notice 'SKIP: no stores, follow checks skipped';
+    else
+      insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+        (v_u1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'f1@example.invalid', '{}', now(), now()),
+        (v_u2, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'f2@example.invalid', '{}', now(), now());
+      v_count := public.business_followers_count(v_biz);
+
+      perform set_config('request.jwt.claims', json_build_object('sub', v_u1, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      insert into public.business_follows (user_id, business_id) values (v_u1, v_biz);
+      begin
+        insert into public.business_follows (user_id, business_id) values (v_u1, v_biz);
+        raise exception 'FAIL: a customer followed the same store twice';
+      exception when unique_violation then null;
+      end;
+      begin
+        insert into public.business_follows (user_id, business_id) values (v_u2, v_biz);
+        raise exception 'FAIL: a customer followed a store in someone else''s name';
+      exception when insufficient_privilege then null;
+      end;
+      reset role;
+
+      perform set_config('request.jwt.claims', json_build_object('sub', v_u2, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      select count(*) into v_seen from public.business_follows where business_id = v_biz;
+      reset role;
+      if v_seen <> 0 then
+        raise exception 'FAIL: a customer can see who else follows a store';
+      end if;
+
+      perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+      execute 'set local role anon';
+      v_seen := public.business_followers_count(v_biz);
+      reset role;
+      if v_seen <> v_count + 1 then
+        raise exception 'FAIL: the public follower count is wrong (expected %, got %)', v_count + 1, v_seen;
+      end if;
+      perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+    end if;
+  end;
+
+  -- 17. Product ratings count only reviews that are not hidden ----
+  declare
+    v_prod uuid;
+    v_r1 uuid := gen_random_uuid();
+    v_r2 uuid := gen_random_uuid();
+    v_before int;
+    v_after int;
+  begin
+    select id into v_prod from public.products where status = 'active' limit 1;
+    if v_prod is null then
+      raise notice 'SKIP: no products, rating checks skipped';
+    else
+      insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+        (v_r1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'r1@example.invalid', '{}', now(), now()),
+        (v_r2, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'r2@example.invalid', '{}', now(), now());
+      select coalesce((select review_count from public.product_ratings where product_id = v_prod), 0) into v_before;
+      -- a new review is always visible; an admin (the current user) hides one afterwards
+      insert into public.reviews (product_id, user_id, rating) values
+        (v_prod, v_r1, 5),
+        (v_prod, v_r2, 1);
+      update public.reviews set is_hidden = true where product_id = v_prod and user_id = v_r2;
+      select coalesce((select review_count from public.product_ratings where product_id = v_prod), 0) into v_after;
+      if v_after <> v_before + 1 then
+        raise exception 'FAIL: product_ratings must count only visible reviews (% -> %)', v_before, v_after;
+      end if;
+    end if;
+  end;
+
+  -- 18. Check constraints: offer price above the price, return window 0 to 90 days ----
+  declare
+    v_prod uuid;
+    v_biz uuid;
+  begin
+    select id into v_prod from public.products limit 1;
+    select id into v_biz from public.businesses limit 1;
+    if v_prod is not null then
+      begin
+        update public.products set compare_at_price_mxn_cents = base_price_mxn_cents where id = v_prod;
+        raise exception 'FAIL: a reference price equal to the price was accepted';
+      exception when check_violation then null;
+      end;
+      update public.products set compare_at_price_mxn_cents = base_price_mxn_cents + 1 where id = v_prod;
+      update public.products set compare_at_price_mxn_cents = null where id = v_prod;
+    end if;
+    if v_biz is not null then
+      begin
+        update public.businesses set return_window_days = 91 where id = v_biz;
+        raise exception 'FAIL: a 91-day return window was accepted';
+      exception when check_violation then null;
+      end;
+      begin
+        update public.businesses set return_window_days = -1 where id = v_biz;
+        raise exception 'FAIL: a negative return window was accepted';
+      exception when check_violation then null;
+      end;
+      update public.businesses set return_window_days = 90 where id = v_biz;
+    end if;
+  end;
+
+  -- 19. Sales by day: one row per day (7 by default, 1 to 90), private to the seller and admins ----
+  declare
+    v_n integer;
+  begin
+    perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+    select count(*) into v_n from public.seller_sales_by_day(v_admin);
+    if v_n <> 7 then raise exception 'FAIL: expected 7 days by default, got %', v_n; end if;
+    select count(*) into v_n from public.seller_sales_by_day(v_admin, 500);
+    if v_n <> 90 then raise exception 'FAIL: days were not capped at 90, got %', v_n; end if;
+    select count(*) into v_n from public.seller_sales_by_day(v_admin, 0);
+    if v_n <> 1 then raise exception 'FAIL: days were not raised to 1, got %', v_n; end if;
+
+    perform set_config('request.jwt.claims',
+      json_build_object('sub', '00000000-0000-0000-0000-0000000000aa', 'role', 'authenticated')::text, true);
+    begin
+      perform * from public.seller_sales_by_day(v_admin, 7);
+      raise exception 'FAIL: a non-admin read another seller''s sales';
+    exception when others then
+      if sqlerrm <> 'Not allowed' then raise exception 'FAIL: unexpected error %', sqlerrm; end if;
+    end;
+    perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+  end;
+
+  -- 20. Per-store shipping cost (null = general rate) and shipment totals that add up to the order ----
+  declare
+    v_a uuid;
+    v_b uuid;
+    v_vendor uuid;
+    v_threshold int;
+    v_price_a int;
+    v_price_b int;
+    v_res jsonb;
+    v_order uuid;
+    v_ship int;
+    v_expected int;
+    v_items jsonb;
+    v_addr jsonb := jsonb_build_object('name', 'T', 'address', jsonb_build_object('line1', 'Calle 1', 'city', 'CDMX', 'state', 'CDMX', 'postal_code', '06000', 'country', 'MX'));
+  begin
+    select free_shipping_threshold_mxn_cents into v_threshold from public.app_settings where id = 1;
+    select pv.id, coalesce(pv.price_override_mxn_cents, p.base_price_mxn_cents), p.vendor_id into v_a, v_price_a, v_vendor
+      from public.product_variants pv join public.products p on p.id = pv.product_id
+      join public.businesses b on b.owner_id = p.vendor_id
+     where pv.stock_quantity > 5 and p.status = 'active' and p.vendor_id is not null limit 1;
+    select pv.id, coalesce(pv.price_override_mxn_cents, p.base_price_mxn_cents) into v_b, v_price_b
+      from public.product_variants pv join public.products p on p.id = pv.product_id
+     where pv.stock_quantity > 5 and p.status = 'active' and p.vendor_id is null limit 1;
+    if v_a is not null and v_b is not null then
+      v_items := jsonb_build_array(jsonb_build_object('variant_id', v_a, 'quantity', 1), jsonb_build_object('variant_id', v_b, 'quantity', 1));
+      perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+
+      -- the store charges its own cost; Omnara's package keeps the general rate
+      update public.businesses set shipping_cost_mxn_cents = 4500 where owner_id = v_vendor;
+      v_res := public.place_demo_order(v_items, 'MXN', 'ship2@example.invalid', '', v_addr);
+      v_order := (v_res ->> 'order_id')::uuid;
+      select shipping_cents into v_ship from public.orders where id = v_order;
+      v_expected := (case when v_price_a >= v_threshold then 0 else 4500 end) + (case when v_price_b >= v_threshold then 0 else 9900 end);
+      if v_ship <> v_expected then
+        raise exception 'FAIL: the store cost was not charged (expected %, charged %)', v_expected, v_ship;
+      end if;
+      if (select sum(total_cents) from public.shipments where order_id = v_order) <> (select total_cents from public.orders where id = v_order) then
+        raise exception 'FAIL: shipment totals do not add up to the order total';
+      end if;
+      if (select sum(shipping_cents) from public.shipments where order_id = v_order) <> v_ship then
+        raise exception 'FAIL: shipment shipping does not add up to the order shipping';
+      end if;
+
+      -- a null cost falls back to the general rate
+      update public.businesses set shipping_cost_mxn_cents = null where owner_id = v_vendor;
+      v_res := public.place_demo_order(v_items, 'MXN', 'ship3@example.invalid', '', v_addr);
+      v_order := (v_res ->> 'order_id')::uuid;
+      select shipping_cents into v_ship from public.orders where id = v_order;
+      v_expected := (case when v_price_a >= v_threshold then 0 else 9900 end) + (case when v_price_b >= v_threshold then 0 else 9900 end);
+      if v_ship <> v_expected then
+        raise exception 'FAIL: a null store cost must use the general rate (expected %, charged %)', v_expected, v_ship;
+      end if;
+      if (select sum(total_cents) from public.shipments where order_id = v_order) <> (select total_cents from public.orders where id = v_order) then
+        raise exception 'FAIL: shipment totals do not add up (null cost)';
+      end if;
+      perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+    end if;
+  end;
+
+  -- 21. Approving an application copies the seller type, city and state to the new store ----
+  declare
+    v_user uuid;
+    v_app uuid;
+    v_biz uuid;
+  begin
+    select p.id into v_user from public.profiles p
+     where p.role = 'customer'
+       and not exists (select 1 from public.businesses b where b.owner_id = p.id)
+       and not exists (select 1 from public.seller_applications a where a.user_id = p.id and a.status = 'pending')
+     limit 1;
+    if v_user is not null then
+      insert into public.seller_applications (user_id, business_name, description, document_path, seller_type, city, state, bank_account_last4)
+      values (v_user, 'Check Store', 'x', v_user::text || '/doc.pdf', 'individual', 'Oaxaca', 'Oaxaca', '1234')
+      returning id into v_app;
+      begin
+        insert into public.seller_applications (user_id, business_name, document_path, bank_account_last4)
+        values (v_user, 'Bad', v_user::text || '/doc.pdf', '12345678');
+        raise exception 'FAIL: a full account number was accepted';
+      exception when check_violation or unique_violation then null;
+      end;
+      perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+      v_biz := public.approve_seller_application(v_app, 'check-store-approval');
+      if not exists (select 1 from public.businesses where id = v_biz
+                      and seller_type = 'individual' and city = 'Oaxaca' and state = 'Oaxaca') then
+        raise exception 'FAIL: the approved store did not get the seller type, city and state';
+      end if;
+      if (select role from public.profiles where id = v_user) <> 'vendor' then
+        raise exception 'FAIL: the applicant did not become a vendor';
+      end if;
+    end if;
+  end;
+
+  -- 22. Store coupons: private to their store, only discount that store's part, usage limit, refund gives the use back ----
+  declare
+    v_u1 uuid := gen_random_uuid();
+    v_u2 uuid := gen_random_uuid();
+    v_b1 uuid;
+    v_b2 uuid;
+    v_c1 uuid;
+    v_seen int;
+    v_a uuid;
+    v_b uuid;
+    v_vendor uuid;
+    v_biz uuid;
+    v_price_a int;
+    v_price_b int;
+    v_res jsonb;
+    v_order uuid;
+    v_token uuid;
+    v_items jsonb;
+    v_ship record;
+    v_addr jsonb := jsonb_build_object('name', 'T', 'address', jsonb_build_object('line1', 'Calle 1', 'city', 'CDMX', 'state', 'CDMX', 'postal_code', '06000', 'country', 'MX'));
+  begin
+    -- row level security: two stores, each sees and edits only its own coupons
+    insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+      (v_u1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'c1@example.invalid', '{}', now(), now()),
+      (v_u2, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'c2@example.invalid', '{}', now(), now());
+    insert into public.businesses (owner_id, slug, name) values (v_u1, 'chk-coupons-1', 'Chk 1') returning id into v_b1;
+    insert into public.businesses (owner_id, slug, name) values (v_u2, 'chk-coupons-2', 'Chk 2') returning id into v_b2;
+
+    perform set_config('request.jwt.claims', json_build_object('sub', v_u1, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    insert into public.business_coupons (business_id, code, discount_type, discount_value) values (v_b1, 'chk-own', 'percentage', 10) returning id into v_c1;
+    begin
+      insert into public.business_coupons (business_id, code, discount_type, discount_value) values (v_b2, 'CHKOTHER', 'percentage', 10);
+      raise exception 'FAIL: a seller created a coupon for another store';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      update public.business_coupons set times_used = 99 where id = v_c1;
+      raise exception 'FAIL: a seller edited the usage counter of a coupon';
+    exception when insufficient_privilege then null;
+    end;
+    reset role;
+    if (select code from public.business_coupons where id = v_c1) <> 'CHK-OWN' then
+      raise exception 'FAIL: coupon codes must be stored in upper case';
+    end if;
+
+    perform set_config('request.jwt.claims', json_build_object('sub', v_u2, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    select count(*) into v_seen from public.business_coupons;
+    update public.business_coupons set is_active = false where id = v_c1;
+    delete from public.business_coupons where id = v_c1;
+    reset role;
+    if v_seen <> 0 then raise exception 'FAIL: a seller can see another store''s coupons'; end if;
+    if not exists (select 1 from public.business_coupons where id = v_c1 and is_active) then
+      raise exception 'FAIL: a seller changed or deleted another store''s coupon';
+    end if;
+
+    perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+    execute 'set local role anon';
+    begin
+      perform count(*) from public.business_coupons;
+      raise exception 'FAIL: a visitor can read store coupons';
+    exception when insufficient_privilege then null;
+    end;
+    reset role;
+
+    -- a code cannot be both a platform code and a store coupon
+    insert into public.promo_codes (code, discount_type, discount_value) values ('CHKGLOBAL', 'percentage', 10);
+    begin
+      insert into public.business_coupons (business_id, code, discount_type, discount_value) values (v_b1, 'CHKGLOBAL', 'percentage', 5);
+      raise exception 'FAIL: a store coupon reused a platform code';
+    exception when raise_exception then
+      if sqlerrm not like 'That code is already%' then raise exception 'FAIL: unexpected error %', sqlerrm; end if;
+    end;
+
+    -- orders: a store coupon discounts only its own store; platform codes keep working
+    select pv.id, coalesce(pv.price_override_mxn_cents, p.base_price_mxn_cents), p.vendor_id, b.id into v_a, v_price_a, v_vendor, v_biz
+      from public.product_variants pv join public.products p on p.id = pv.product_id
+      join public.businesses b on b.owner_id = p.vendor_id
+     where pv.stock_quantity > 5 and p.status = 'active' and p.vendor_id is not null limit 1;
+    select pv.id, coalesce(pv.price_override_mxn_cents, p.base_price_mxn_cents) into v_b, v_price_b
+      from public.product_variants pv join public.products p on p.id = pv.product_id
+     where pv.stock_quantity > 5 and p.status = 'active' and p.vendor_id is null limit 1;
+    if v_a is not null and v_b is not null then
+      v_items := jsonb_build_array(jsonb_build_object('variant_id', v_a, 'quantity', 1), jsonb_build_object('variant_id', v_b, 'quantity', 1));
+      insert into public.business_coupons (business_id, code, discount_type, discount_value, usage_limit)
+        values (v_biz, 'CHKSTORE', 'percentage', 10, 1) returning id into v_c1;
+      perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+
+      v_res := public.place_demo_order(v_items, 'MXN', 'cp1@example.invalid', 'chkstore', v_addr);
+      v_order := (v_res ->> 'order_id')::uuid;
+      v_token := (v_res ->> 'token')::uuid;
+      if (select discount_cents from public.orders where id = v_order) <> round(v_price_a * 10 / 100.0)::int then
+        raise exception 'FAIL: the store coupon must discount only the store subtotal (expected %, got %)',
+          round(v_price_a * 10 / 100.0)::int, (select discount_cents from public.orders where id = v_order);
+      end if;
+      if (select sum(discount_cents) from public.shipments where order_id = v_order and vendor_id = v_vendor) <> (select discount_cents from public.orders where id = v_order)
+         or (select sum(discount_cents) from public.shipments where order_id = v_order and vendor_id is null) <> 0 then
+        raise exception 'FAIL: the store coupon discount must sit in the store package';
+      end if;
+      if (select sum(total_cents) from public.shipments where order_id = v_order) <> (select total_cents from public.orders where id = v_order) then
+        raise exception 'FAIL: shipment totals do not add up with a store coupon';
+      end if;
+      if (select times_used from public.business_coupons where id = v_c1) <> 1 then raise exception 'FAIL: the coupon use was not counted'; end if;
+
+      -- the limit is respected
+      v_res := public.place_demo_order(v_items, 'MXN', 'cp2@example.invalid', 'CHKSTORE', v_addr);
+      if (select discount_cents from public.orders where id = (v_res ->> 'order_id')::uuid) <> 0 then
+        raise exception 'FAIL: a coupon over its usage limit gave a discount';
+      end if;
+
+      -- a platform code still discounts the whole cart and counts on promo_codes
+      v_res := public.place_demo_order(v_items, 'MXN', 'cp3@example.invalid', 'CHKGLOBAL', v_addr);
+      if (select discount_cents from public.orders where id = (v_res ->> 'order_id')::uuid) <> round((v_price_a + v_price_b) * 10 / 100.0)::int then
+        raise exception 'FAIL: the platform code no longer discounts the whole cart';
+      end if;
+      if (select times_used from public.promo_codes where code = 'CHKGLOBAL') <> 1 then
+        raise exception 'FAIL: the platform code use was not counted';
+      end if;
+
+      -- cancelling the whole order gives the store coupon use back
+      for v_ship in select id from public.shipments where order_id = v_order loop
+        perform public.cancel_shipment(v_ship.id, v_token);
+      end loop;
+      if (select times_used from public.business_coupons where id = v_c1) <> 0 then
+        raise exception 'FAIL: cancelling the whole order did not give the store coupon use back';
+      end if;
+      perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+    end if;
+  end;
+
+  -- 23. Saved cart: one per user, quantity capped to stock, private to its owner ----
+  declare
+    v_u1 uuid := gen_random_uuid();
+    v_u2 uuid := gen_random_uuid();
+    v_var uuid;
+    v_stock int;
+    v_qty int;
+    v_n int;
+  begin
+    select pv.id, pv.stock_quantity into v_var, v_stock
+      from public.product_variants pv join public.products p on p.id = pv.product_id
+     where pv.stock_quantity > 0 and p.status = 'active' limit 1;
+    if v_var is not null then
+      insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+        (v_u1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'k1@example.invalid', '{}', now(), now()),
+        (v_u2, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'k2@example.invalid', '{}', now(), now());
+
+      perform set_config('request.jwt.claims', json_build_object('sub', v_u1, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      perform public.save_my_cart(jsonb_build_array(jsonb_build_object('variant_id', v_var, 'quantity', v_stock + 5)));
+      perform public.save_my_cart(jsonb_build_array(jsonb_build_object('variant_id', v_var, 'quantity', v_stock + 5)));
+      select count(*) into v_n from public.carts where user_id = v_u1;
+      if v_n <> 1 then raise exception 'FAIL: a user must have exactly one cart (got %)', v_n; end if;
+      select ci.quantity into v_qty from public.cart_items ci join public.carts c on c.id = ci.cart_id where c.user_id = v_u1;
+      if v_qty <> v_stock then raise exception 'FAIL: the saved quantity must be capped to the stock (% vs %)', v_qty, v_stock; end if;
+      reset role;
+
+      perform set_config('request.jwt.claims', json_build_object('sub', v_u2, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      select count(*) into v_n from public.carts;
+      if v_n <> 0 then raise exception 'FAIL: a user can see another user''s cart'; end if;
+      select count(*) into v_n from public.cart_items;
+      if v_n <> 0 then raise exception 'FAIL: a user can see another user''s cart lines'; end if;
+      begin
+        insert into public.carts (user_id) values (v_u1);
+        raise exception 'FAIL: a user created a cart in someone else''s name';
+      exception when insufficient_privilege or unique_violation then null;
+      end;
+      reset role;
+
+      perform set_config('request.jwt.claims', json_build_object('sub', v_u1, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      perform public.save_my_cart('[]'::jsonb);
+      select count(*) into v_n from public.cart_items;
+      reset role;
+      if v_n <> 0 then raise exception 'FAIL: saving an empty cart must clear it'; end if;
+
+      perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+      execute 'set local role anon';
+      begin
+        perform public.save_my_cart('[]'::jsonb);
+        raise exception 'FAIL: a visitor saved a cart';
+      exception when insufficient_privilege then null;
+      end;
+      reset role;
+      perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+    end if;
+  end;
+
   raise notice 'ALL CHECKS PASSED';
 end $$;
 

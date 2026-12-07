@@ -38,7 +38,10 @@ export default async function AdminApplicationsPage({
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "Platform" : "Plataforma"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+      </div>
 
       <h2 className="mt-6 text-lg font-semibold">
         {t.pending} ({pending.length})
@@ -50,7 +53,7 @@ export default async function AdminApplicationsPage({
           {pending.map((application) => {
             const documentUrl = documentUrls.get(application.id);
             return (
-              <li key={application.id} className="rounded-lg border p-4 text-sm">
+              <li key={application.id} className="rounded-2xl border bg-card p-5 text-sm">
                 <p className="text-base font-semibold">{application.business_name}</p>
                 <p className="mt-1 text-muted-foreground">
                   {t.applicant}: {application.profiles?.full_name ?? "—"}
@@ -85,7 +88,7 @@ export default async function AdminApplicationsPage({
       {reviewed.length > 0 ? (
         <>
           <h2 className="mt-10 text-lg font-semibold">{t.history}</h2>
-          <ul className="mt-3 max-w-2xl divide-y rounded-lg border">
+          <ul className="mt-3 max-w-2xl divide-y rounded-2xl border bg-card">
             {reviewed.map((application) => (
               <li key={application.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
                 <span>

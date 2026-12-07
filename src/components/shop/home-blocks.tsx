@@ -140,6 +140,7 @@ import {
   Tag,
   type LucideIcon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -205,14 +206,12 @@ export type HomeStore = {
   rating: { avg: number; count: number } | null;
 };
 
-export const storeTypeLabel = (store: Pick<HomeStore, "seller_type" | "verified_at">) => {
-  const individual = store.seller_type === "individual";
-  const type = individual ? "Particular" : "Profesional";
-  const verified = store.verified_at ? (individual ? "Identidad verificada" : "Datos verificados") : null;
-  return verified ? `${type} · ${verified}` : type;
-};
-
 export function StoreCard({ store }: { store: HomeStore }) {
+  const t = useTranslations("storeCard");
+  const individual = store.seller_type === "individual";
+  const type = individual ? t("individual") : t("professional");
+  const verified = store.verified_at ? (individual ? t("identityVerified") : t("dataVerified")) : null;
+  const typeLabel = verified ? `${type} · ${verified}` : type;
   const initials = store.name
     .split(" ")
     .slice(0, 2)
@@ -229,15 +228,15 @@ export function StoreCard({ store }: { store: HomeStore }) {
         </div>
         <div className="min-w-0">
           <p className="font-semibold text-brand-strong">{store.name}</p>
-          <p className="text-xs text-muted-foreground">{storeTypeLabel(store)}</p>
+          <p className="text-xs text-muted-foreground">{typeLabel}</p>
           <p className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
             {store.rating ? (
               <>
                 <Star className="size-3 fill-current" />
-                {store.rating.avg.toFixed(1).replace(".", ",")} · {store.rating.count} opiniones
+                {store.rating.avg.toFixed(1).replace(".", ",")} · {t("reviews", { count: store.rating.count })}
               </>
             ) : (
-              "Sin opiniones todavía"
+              t("noReviews")
             )}
             {location ? ` · ${location}` : ""}
           </p>
@@ -252,7 +251,7 @@ export function StoreCard({ store }: { store: HomeStore }) {
         href={`/negocio/${store.slug}`}
         className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-brand-strong hover:underline"
       >
-        Visitar tienda
+        {t("visitStore")}
         <ArrowRight className="size-4" />
       </Link>
     </div>

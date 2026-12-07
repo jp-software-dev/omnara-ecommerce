@@ -83,7 +83,7 @@ export function ImagesManager({
   const sorted = [...images].sort((a, b) => a.position - b.position);
 
   return (
-    <section className="mt-10 max-w-xl">
+    <section className="mt-8 max-w-3xl rounded-2xl border bg-card p-6 md:p-8">
       <h2 className="text-lg font-semibold">{t.title}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{t.hint}</p>
 
@@ -92,7 +92,7 @@ export function ImagesManager({
       ) : (
         <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {sorted.map((image, index) => (
-            <li key={image.id} className="overflow-hidden rounded-lg border">
+            <li key={image.id} className="overflow-hidden rounded-xl border">
               <div className="relative aspect-square bg-muted">
                 <Image
                   src={image.url}

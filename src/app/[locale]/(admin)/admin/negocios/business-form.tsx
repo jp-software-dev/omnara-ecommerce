@@ -84,7 +84,7 @@ export function BusinessForm({ locale, users }: { locale: string; users: User[] 
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-lg border p-5">
+    <form onSubmit={handleSubmit} className="rounded-2xl border bg-card p-6">
       <FieldGroup>
         <Field>
           <FieldLabel>{t.owner}</FieldLabel>

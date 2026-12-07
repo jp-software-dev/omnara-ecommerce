@@ -1490,6 +1490,25 @@ export async function validatePromoCode(
   return data as PromoCodeValidation;
 }
 
+/**
+ * Like validatePromoCode, but also accepts a store coupon, which only discounts the part of the cart
+ * that belongs to its store. `lines` is the cart as MXN amounts per seller (null = Omnara's own store).
+ */
+export async function validateCoupon(
+  rawCode: string,
+  lines: { vendorId: string | null; amountMxnCents: number }[]
+): Promise<PromoCodeValidation | { valid: false; reason: "wrong_store" }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("validate_coupon", {
+    p_code: rawCode,
+    p_lines: lines.map((line) => ({ vendor_id: line.vendorId, amount_mxn: Math.round(line.amountMxnCents) })),
+  });
+  if (error || !data || typeof data !== "object" || Array.isArray(data)) {
+    return { valid: false, reason: "not_found" };
+  }
+  return data as PromoCodeValidation;
+}
+
 export async function getOrderDetail(orderId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -1506,10 +1525,6 @@ export async function getOrderDetail(orderId: string) {
 
 export type OrderDetail = NonNullable<Awaited<ReturnType<typeof getOrderDetail>>>;
 export type ContactMessage = Database["public"]["Tables"]["contact_messages"]["Row"];
-
-// Columns that describe a store: shown on its page, in the seller blocks and in the lists.
-const BUSINESS_PROFILE_COLUMNS =
-  "tagline, seller_type, verified_at, city, state, is_official, shipping_cost_mxn_cents, shipping_prep_days_min, shipping_prep_days_max, return_window_days, return_shipping_paid_by";
 
 async function getActiveBusinessesCore(client: SupabaseClient<Database>) {
   const supabase = client;

@@ -70,15 +70,18 @@ export default async function PayoutsPage({ params }: { params: Promise<{ locale
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{en ? "Seller payouts" : "Pagos a vendedores"}</h1>
-      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "Finance" : "Finanzas"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{en ? "Seller payouts" : "Pagos a vendedores"}</h1>
+      </div>
+      <p className="mt-2 max-w-2xl text-muted-foreground">
         {en
           ? `Omnara keeps a ${bps / 100}% commission on each shipped item. Payouts are SIMULATED (educational demo): they only record the ledger entry, no money moves. Items with an open or refunded return are not included.`
           : `Omnara se queda con una comisión de ${bps / 100}% por cada artículo enviado. Los pagos son SIMULADOS (demostración educativa): solo registran el movimiento, no se mueve dinero. No se incluyen artículos con una devolución abierta o reembolsada.`}
       </p>
 
-      <h2 className="mt-8 text-lg font-medium">{en ? "Owed now" : "Por pagar ahora"}</h2>
-      <ul className="mt-3 max-w-3xl divide-y rounded-lg border">
+      <h2 className="mt-8 text-lg font-semibold">{en ? "Owed now" : "Por pagar ahora"}</h2>
+      <ul className="mt-3 max-w-3xl divide-y rounded-2xl border bg-card">
         {rows.map(({ id, balance }) => (
           <li key={id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
             <div>
@@ -108,13 +111,13 @@ export default async function PayoutsPage({ params }: { params: Promise<{ locale
 
       {role === "vendor" && held.length > 0 ? (
         <>
-          <h2 className="mt-8 text-lg font-medium">{en ? "Waiting to be paid" : "En espera de pago"}</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          <h2 className="mt-8 text-lg font-semibold">{en ? "Waiting to be paid" : "En espera de pago"}</h2>
+          <p className="mt-2 max-w-2xl text-muted-foreground">
             {en
               ? "Sold items become payable when the customer confirms the delivery, as long as there is no open return."
               : "Los artículos vendidos pasan a ser pagables cuando el cliente confirma la entrega, siempre que no haya una devolución abierta."}
           </p>
-          <ul className="mt-3 max-w-3xl divide-y rounded-lg border text-sm">
+          <ul className="mt-3 max-w-3xl divide-y rounded-2xl border bg-card text-sm">
             {held.map((item) => (
               <li key={item.id} className="p-4">
                 <p className="font-medium">
@@ -139,11 +142,11 @@ export default async function PayoutsPage({ params }: { params: Promise<{ locale
         </>
       ) : null}
 
-      <h2 className="mt-8 text-lg font-medium">{en ? "History" : "Historial"}</h2>
+      <h2 className="mt-8 text-lg font-semibold">{en ? "History" : "Historial"}</h2>
       {(payouts ?? []).length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">{en ? "No payouts yet." : "Todavía no hay pagos."}</p>
       ) : (
-        <ul className="mt-3 max-w-3xl divide-y rounded-lg border">
+        <ul className="mt-3 max-w-3xl divide-y rounded-2xl border bg-card">
           {(payouts ?? []).map((payout) => (
             <li key={payout.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
               <div>

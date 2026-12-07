@@ -64,7 +64,10 @@ export default async function AdminAuditLogPage({
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{en ? "Audit log" : "Bitácora de cambios"}</h1>
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "Platform" : "Plataforma"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{en ? "Audit log" : "Bitácora de cambios"}</h1>
+      </div>
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
         {en
           ? "Changes made by administrators. It only shows which fields changed, and it can't be edited or deleted."
@@ -90,11 +93,11 @@ export default async function AdminAuditLogPage({
       </nav>
 
       {entries.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">
+        <p className="mt-6 rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">
           {en ? "Nothing has been recorded yet." : "Todavía no hay cambios registrados."}
         </p>
       ) : (
-        <ul className="mt-6 max-w-4xl divide-y rounded-lg border text-sm">
+        <ul className="mt-6 max-w-4xl divide-y rounded-2xl border bg-card text-sm">
           {entries.map((entry) => (
             <li key={entry.id} className="px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">

@@ -35,12 +35,15 @@ export default async function AdminCalendarPage({ params }: { params: Promise<{ 
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "Platform" : "Plataforma"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+      </div>
       <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{t.intro}</p>
 
       {calendar ? (
         <section className="mt-8">
-          <h2 className="text-lg font-medium">{t.hours}</h2>
+          <h2 className="text-lg font-semibold">{t.hours}</h2>
           <p className="mb-3 text-xs text-muted-foreground">
             {t.zone}: {calendar.timezone}
           </p>
@@ -52,9 +55,9 @@ export default async function AdminCalendarPage({ params }: { params: Promise<{ 
       ) : null}
 
       <section className="mt-10">
-        <h2 className="text-lg font-medium">{t.steps}</h2>
+        <h2 className="text-lg font-semibold">{t.steps}</h2>
         <p className="mb-3 max-w-3xl text-xs text-muted-foreground">{t.promise}</p>
-        <ul className="max-w-3xl divide-y rounded-lg border">
+        <ul className="max-w-3xl divide-y rounded-2xl border bg-card">
           {sortedRules.map((rule) => (
             <StepRuleRow
               key={rule.status}
@@ -71,7 +74,7 @@ export default async function AdminCalendarPage({ params }: { params: Promise<{ 
       </section>
 
       <section className="mt-10 pb-10">
-        <h2 className="mb-3 text-lg font-medium">{t.holidays}</h2>
+        <h2 className="mb-3 text-lg font-semibold">{t.holidays}</h2>
         <HolidayManager locale={locale} holidays={holidays ?? []} />
       </section>
     </main>

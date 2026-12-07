@@ -14,6 +14,7 @@ export default async function SearchPage({
   const products = q ? await getCachedSearchProducts(q) : [];
 
   const t = {
+    eyebrow: locale === "en" ? "Search" : "Búsqueda",
     title: locale === "en" ? "Search results" : "Resultados de búsqueda",
     empty:
       locale === "en"
@@ -23,19 +24,20 @@ export default async function SearchPage({
   };
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 md:py-10">
+      <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{t.eyebrow}</p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight">
         {t.title}
         {q ? <span className="text-muted-foreground"> — &ldquo;{q}&rdquo;</span> : null}
       </h1>
 
       {products.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center gap-3 text-center">
+        <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border bg-card p-10 text-center">
           <SearchX className="size-10 text-muted-foreground" />
           <p className="text-muted-foreground">{q ? t.empty : t.prompt}</p>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} locale={locale} />
           ))}

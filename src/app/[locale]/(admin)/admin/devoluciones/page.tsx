@@ -23,8 +23,11 @@ export default async function AdminReturnsPage({ params }: { params: Promise<{ l
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{en ? "Returns" : "Devoluciones"}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "After-sales" : "Posventa"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{en ? "Returns" : "Devoluciones"}</h1>
+      </div>
+      <p className="mt-2 text-muted-foreground">
         {role === "admin"
           ? en
             ? "Disputes and approved returns waiting for a refund come first."
@@ -35,11 +38,11 @@ export default async function AdminReturnsPage({ params }: { params: Promise<{ l
       </p>
 
       {sorted.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">
+        <p className="mt-6 rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">
           {en ? "There are no returns yet." : "Todavía no hay devoluciones."}
         </p>
       ) : (
-        <ul className="mt-6 max-w-3xl divide-y rounded-lg border">
+        <ul className="mt-6 max-w-3xl divide-y rounded-2xl border bg-card">
           {sorted.map((item) => (
             <li key={item.id}>
               <Link
