@@ -91,14 +91,14 @@ export function VariantsManager({
   }
 
   return (
-    <section className="mt-10 max-w-xl">
+    <section className="mt-8 max-w-3xl rounded-2xl border bg-card p-6 md:p-8">
       <h2 className="text-lg font-semibold">{t.title}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{t.hint}</p>
 
       {variants.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">{t.empty}</p>
       ) : (
-        <ul className="mt-3 divide-y rounded-lg border">
+        <ul className="mt-3 divide-y rounded-xl border">
           {variants.map((variant) => (
             <li key={variant.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
               <span>{[variant.sku, variant.size, variant.color].filter(Boolean).join(" · ")}</span>
@@ -121,7 +121,7 @@ export function VariantsManager({
         </ul>
       )}
 
-      <form onSubmit={handleAdd} className="mt-4 grid grid-cols-2 gap-3 rounded-lg border p-4">
+      <form onSubmit={handleAdd} className="mt-4 grid grid-cols-2 gap-3 rounded-xl border bg-muted/30 p-4">
         <Field>
           <FieldLabel htmlFor="v-sku">{t.sku}</FieldLabel>
           <Input id="v-sku" value={sku} onChange={(e) => setSku(e.target.value)} required />

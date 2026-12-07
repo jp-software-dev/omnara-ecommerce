@@ -122,3 +122,30 @@ export function SalesChart({ points, labels }: { points: number[]; labels: strin
     </div>
   );
 }
+/** Card that holds an admin table: Nexo card look, horizontal scroll on small screens. */
+export function TableCard({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={cn("overflow-hidden rounded-2xl border bg-card", className)}>{children}</div>;
+}
+
+/** Empty state for admin lists: centred icon and message inside a card. */
+export function EmptyState({
+  icon,
+  children,
+  className,
+}: {
+  icon?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col items-center gap-3 rounded-2xl border bg-card p-10 text-center text-muted-foreground",
+        className
+      )}
+    >
+      {icon}
+      <div className="text-sm">{children}</div>
+    </div>
+  );
+}

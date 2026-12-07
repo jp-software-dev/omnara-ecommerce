@@ -26,7 +26,8 @@ export default async function EditProductPage({
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{pickLocale(product.name, locale)}</h1>
+      <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{locale === "en" ? "Catalog" : "Catálogo"}</p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight">{pickLocale(product.name, locale)}</h1>
 
       <div className="mt-6">
         <ProductForm
@@ -55,7 +56,7 @@ export default async function EditProductPage({
 
       <Link
         href="/admin/inventario"
-        className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
+        className="mt-6 inline-block text-sm font-medium text-brand-strong underline underline-offset-4"
       >
         {locale === "en" ? "Manage stock" : "Gestionar inventario"}
       </Link>
