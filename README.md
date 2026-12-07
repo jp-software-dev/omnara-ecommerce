@@ -280,7 +280,7 @@ Sending itself still needs `RESEND_API_KEY`, `EMAIL_FROM` and `SUPABASE_SERVICE_
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript type check |
 | `npm test` | Unit tests (Vitest) |
-| `npm run e2e` | End-to-end tests (Playwright, with the installed Chrome): smoke tests, the axe accessibility scan of the public pages and the saved-cart test. They never place an order. Not part of the CI: the app needs the Supabase variables to start. The saved-cart test signs in with the customer test account from `.env.test-accounts` (a local, git-ignored file) and is skipped when that file is missing |
+| `npm run e2e` | End-to-end tests (Playwright, with the installed Chrome): smoke tests, the axe accessibility scan of the public pages and the saved-cart test and the sign-in test of the three roles (customer, seller, admin: login, role-gated areas, logout, wrong password). They never place an order. Not part of the CI: the app needs the Supabase variables to start. The saved-cart and sign-in tests use the test accounts from `.env.test-accounts` (a local, git-ignored file) and are skipped when that file is missing or the server is not local |
 
 > **Database:** the full schema is versioned as SQL in `supabase/migrations` (original tables, RLS and policies, plus every later change); apply the files in filename order to an empty Supabase project. The demo catalogue data and the migrations of the other apps that share this Supabase project are not included — see `supabase/migrations/README.md`.
 
