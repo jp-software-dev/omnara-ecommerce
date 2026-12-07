@@ -45,7 +45,7 @@ export function ContactForm({ locale }: { locale: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6">
+    <form onSubmit={handleSubmit} className="relative mt-6 rounded-2xl border bg-card p-6 md:p-8">
       <FieldGroup>
         {/* Honeypot: invisible to people and screen readers, tempting for bots. */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -88,7 +88,7 @@ export function ContactForm({ locale }: { locale: string }) {
             onChange={(e) => setMessage(e.target.value)}
             placeholder={t.messagePlaceholder}
             required
-            className="min-h-32 w-full rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="min-h-32 w-full rounded-xl border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
         </Field>
         <Button type="submit" disabled={loading}>
