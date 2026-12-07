@@ -3,58 +3,80 @@ import { sortByPriority } from "@/lib/finance";
 import { getAppSettings } from "@/lib/supabase/queries";
 import type { Json } from "@/lib/supabase/types";
 
-// RLS already scopes these to "own products" for a vendor and "all" for an
-// admin (see products_public_read_active / orders_select_own_vendor_admin),
-// so no manual role filtering is needed here.
+async function getAdminQueryContext() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+  if (userError) throw userError;
+  if (!user) throw new Error("Authentication required.");
+
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+  if (profileError) throw profileError;
+  if (profile.role !== "admin" && profile.role !== "vendor") {
+    throw new Error("Administrator or seller role required.");
+  }
+
+  return { supabase, userId: user.id, isVendor: profile.role === "vendor" };
+}
 
 export async function getAdminProducts() {
-  const supabase = await createClient();
-  const { data, error } = await supabase
+  const { supabase, userId, isVendor } = await getAdminQueryContext();
+  let query = supabase
     .from("products")
     .select(
       "id, slug, name, base_price_mxn_cents, status, category_id, vendor_id, product_images(url, position), product_variants(id, sku, size, color, stock_quantity, low_stock_threshold)"
-    )
-    .order("created_at", { ascending: false });
+    );
+  if (isVendor) query = query.eq("vendor_id", userId);
+  const { data, error } = await query.order("created_at", { ascending: false });
 
   if (error) throw error;
   return data;
 }
 
 export async function getAdminProduct(id: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
+  const { supabase, userId, isVendor } = await getAdminQueryContext();
+  let query = supabase
     .from("products")
     .select(
       "id, slug, name, description_short, description_long, base_price_mxn_cents, status, category_id, vendor_id, attributes, product_images(id, url, position), product_variants(id, sku, size, color, stock_quantity, low_stock_threshold, price_override_mxn_cents)"
     )
-    .eq("id", id)
-    .single();
+    .eq("id", id);
+  if (isVendor) query = query.eq("vendor_id", userId);
+  const { data, error } = await query.single();
 
   if (error) throw error;
   return data;
 }
 
 export async function getLowStockVariants() {
-  const supabase = await createClient();
-  const { data, error } = await supabase
+  const { supabase, userId, isVendor } = await getAdminQueryContext();
+  let query = supabase
     .from("product_variants")
     .select(
-      "id, sku, size, color, stock_quantity, low_stock_threshold, product_id, products(name, slug, vendor_id)"
-    )
-    .order("stock_quantity", { ascending: true });
+      "id, sku, size, color, stock_quantity, low_stock_threshold, product_id, products!inner(name, slug, vendor_id)"
+    );
+  if (isVendor) query = query.eq("products.vendor_id", userId);
+  const { data, error } = await query.order("stock_quantity", { ascending: true });
 
   if (error) throw error;
   return data.filter((variant) => variant.stock_quantity <= variant.low_stock_threshold);
 }
 
 export async function getAllVariantsForInventory() {
-  const supabase = await createClient();
-  const { data, error } = await supabase
+  const { supabase, userId, isVendor } = await getAdminQueryContext();
+  let query = supabase
     .from("product_variants")
     .select(
-      "id, sku, size, color, stock_quantity, low_stock_threshold, product_id, products(name, slug)"
-    )
-    .order("stock_quantity", { ascending: true });
+      "id, sku, size, color, stock_quantity, low_stock_threshold, product_id, products!inner(name, slug, vendor_id)"
+    );
+  if (isVendor) query = query.eq("products.vendor_id", userId);
+  const { data, error } = await query.order("stock_quantity", { ascending: true });
 
   if (error) throw error;
   return data;
