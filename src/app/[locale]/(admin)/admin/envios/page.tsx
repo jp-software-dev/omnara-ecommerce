@@ -68,7 +68,10 @@ export default async function AdminShipmentsPage({
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "Platform" : "Plataforma"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+      </div>
       <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{t.intro}</p>
 
       <nav aria-label={t.filter} className="mt-4 flex flex-wrap gap-1.5">
@@ -84,9 +87,9 @@ export default async function AdminShipmentsPage({
       </nav>
 
       {rows.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">{t.empty}</p>
+        <p className="mt-6 rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">{t.empty}</p>
       ) : (
-        <ul className="mt-6 max-w-5xl divide-y rounded-lg border text-sm">
+        <ul className="mt-6 max-w-5xl divide-y rounded-2xl border bg-card text-sm">
           {rows.map((row) => {
             const closed = row.status === "completed" || row.status === "cancelled";
             const eta = etas.get(row.id);
