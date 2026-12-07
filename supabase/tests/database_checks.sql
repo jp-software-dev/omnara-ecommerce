@@ -990,6 +990,137 @@ begin
     end if;
   end;
 
+  -- 22. Store coupons: private to their store, only discount that store's part, usage limit, refund gives the use back ----
+  declare
+    v_u1 uuid := gen_random_uuid();
+    v_u2 uuid := gen_random_uuid();
+    v_b1 uuid;
+    v_b2 uuid;
+    v_c1 uuid;
+    v_seen int;
+    v_a uuid;
+    v_b uuid;
+    v_vendor uuid;
+    v_biz uuid;
+    v_price_a int;
+    v_price_b int;
+    v_res jsonb;
+    v_order uuid;
+    v_token uuid;
+    v_items jsonb;
+    v_ship record;
+    v_addr jsonb := jsonb_build_object('name', 'T', 'address', jsonb_build_object('line1', 'Calle 1', 'city', 'CDMX', 'state', 'CDMX', 'postal_code', '06000', 'country', 'MX'));
+  begin
+    -- row level security: two stores, each sees and edits only its own coupons
+    insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+      (v_u1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'c1@example.invalid', '{}', now(), now()),
+      (v_u2, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'c2@example.invalid', '{}', now(), now());
+    insert into public.businesses (owner_id, slug, name) values (v_u1, 'chk-coupons-1', 'Chk 1') returning id into v_b1;
+    insert into public.businesses (owner_id, slug, name) values (v_u2, 'chk-coupons-2', 'Chk 2') returning id into v_b2;
+
+    perform set_config('request.jwt.claims', json_build_object('sub', v_u1, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    insert into public.business_coupons (business_id, code, discount_type, discount_value) values (v_b1, 'chk-own', 'percentage', 10) returning id into v_c1;
+    begin
+      insert into public.business_coupons (business_id, code, discount_type, discount_value) values (v_b2, 'CHKOTHER', 'percentage', 10);
+      raise exception 'FAIL: a seller created a coupon for another store';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      update public.business_coupons set times_used = 99 where id = v_c1;
+      raise exception 'FAIL: a seller edited the usage counter of a coupon';
+    exception when insufficient_privilege then null;
+    end;
+    reset role;
+    if (select code from public.business_coupons where id = v_c1) <> 'CHK-OWN' then
+      raise exception 'FAIL: coupon codes must be stored in upper case';
+    end if;
+
+    perform set_config('request.jwt.claims', json_build_object('sub', v_u2, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    select count(*) into v_seen from public.business_coupons;
+    update public.business_coupons set is_active = false where id = v_c1;
+    delete from public.business_coupons where id = v_c1;
+    reset role;
+    if v_seen <> 0 then raise exception 'FAIL: a seller can see another store''s coupons'; end if;
+    if not exists (select 1 from public.business_coupons where id = v_c1 and is_active) then
+      raise exception 'FAIL: a seller changed or deleted another store''s coupon';
+    end if;
+
+    perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+    execute 'set local role anon';
+    begin
+      perform count(*) from public.business_coupons;
+      raise exception 'FAIL: a visitor can read store coupons';
+    exception when insufficient_privilege then null;
+    end;
+    reset role;
+
+    -- a code cannot be both a platform code and a store coupon
+    insert into public.promo_codes (code, discount_type, discount_value) values ('CHKGLOBAL', 'percentage', 10);
+    begin
+      insert into public.business_coupons (business_id, code, discount_type, discount_value) values (v_b1, 'CHKGLOBAL', 'percentage', 5);
+      raise exception 'FAIL: a store coupon reused a platform code';
+    exception when raise_exception then
+      if sqlerrm not like 'That code is already%' then raise exception 'FAIL: unexpected error %', sqlerrm; end if;
+    end;
+
+    -- orders: a store coupon discounts only its own store; platform codes keep working
+    select pv.id, coalesce(pv.price_override_mxn_cents, p.base_price_mxn_cents), p.vendor_id, b.id into v_a, v_price_a, v_vendor, v_biz
+      from public.product_variants pv join public.products p on p.id = pv.product_id
+      join public.businesses b on b.owner_id = p.vendor_id
+     where pv.stock_quantity > 5 and p.status = 'active' and p.vendor_id is not null limit 1;
+    select pv.id, coalesce(pv.price_override_mxn_cents, p.base_price_mxn_cents) into v_b, v_price_b
+      from public.product_variants pv join public.products p on p.id = pv.product_id
+     where pv.stock_quantity > 5 and p.status = 'active' and p.vendor_id is null limit 1;
+    if v_a is not null and v_b is not null then
+      v_items := jsonb_build_array(jsonb_build_object('variant_id', v_a, 'quantity', 1), jsonb_build_object('variant_id', v_b, 'quantity', 1));
+      insert into public.business_coupons (business_id, code, discount_type, discount_value, usage_limit)
+        values (v_biz, 'CHKSTORE', 'percentage', 10, 1) returning id into v_c1;
+      perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+
+      v_res := public.place_demo_order(v_items, 'MXN', 'cp1@example.invalid', 'chkstore', v_addr);
+      v_order := (v_res ->> 'order_id')::uuid;
+      v_token := (v_res ->> 'token')::uuid;
+      if (select discount_cents from public.orders where id = v_order) <> round(v_price_a * 10 / 100.0)::int then
+        raise exception 'FAIL: the store coupon must discount only the store subtotal (expected %, got %)',
+          round(v_price_a * 10 / 100.0)::int, (select discount_cents from public.orders where id = v_order);
+      end if;
+      if (select sum(discount_cents) from public.shipments where order_id = v_order and vendor_id = v_vendor) <> (select discount_cents from public.orders where id = v_order)
+         or (select sum(discount_cents) from public.shipments where order_id = v_order and vendor_id is null) <> 0 then
+        raise exception 'FAIL: the store coupon discount must sit in the store package';
+      end if;
+      if (select sum(total_cents) from public.shipments where order_id = v_order) <> (select total_cents from public.orders where id = v_order) then
+        raise exception 'FAIL: shipment totals do not add up with a store coupon';
+      end if;
+      if (select times_used from public.business_coupons where id = v_c1) <> 1 then raise exception 'FAIL: the coupon use was not counted'; end if;
+
+      -- the limit is respected
+      v_res := public.place_demo_order(v_items, 'MXN', 'cp2@example.invalid', 'CHKSTORE', v_addr);
+      if (select discount_cents from public.orders where id = (v_res ->> 'order_id')::uuid) <> 0 then
+        raise exception 'FAIL: a coupon over its usage limit gave a discount';
+      end if;
+
+      -- a platform code still discounts the whole cart and counts on promo_codes
+      v_res := public.place_demo_order(v_items, 'MXN', 'cp3@example.invalid', 'CHKGLOBAL', v_addr);
+      if (select discount_cents from public.orders where id = (v_res ->> 'order_id')::uuid) <> round((v_price_a + v_price_b) * 10 / 100.0)::int then
+        raise exception 'FAIL: the platform code no longer discounts the whole cart';
+      end if;
+      if (select times_used from public.promo_codes where code = 'CHKGLOBAL') <> 1 then
+        raise exception 'FAIL: the platform code use was not counted';
+      end if;
+
+      -- cancelling the whole order gives the store coupon use back
+      for v_ship in select id from public.shipments where order_id = v_order loop
+        perform public.cancel_shipment(v_ship.id, v_token);
+      end loop;
+      if (select times_used from public.business_coupons where id = v_c1) <> 0 then
+        raise exception 'FAIL: cancelling the whole order did not give the store coupon use back';
+      end if;
+      perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+    end if;
+  end;
+
   raise notice 'ALL CHECKS PASSED';
 end $$;
 
