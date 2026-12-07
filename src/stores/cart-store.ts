@@ -10,13 +10,25 @@ export type CartItem = {
   size: string | null;
   color: string | null;
   unitPriceMxnCents: number;
-  /** The seller (null: sold by Omnara). Old saved carts do not have it and count as Omnara. */
+  /** El vendedor (null: lo vende Omnara). Los carritos viejos no lo traen y cuentan como Omnara. */
   vendorId?: string | null;
   quantity: number;
   stockQuantity: number;
   /** Quién vende el producto; sirve para agrupar el carrito por tienda. */
   sellerName?: string;
   sellerSlug?: string | null;
+  /** Ej. "Profesional · Datos verificados". */
+  sellerLabel?: string;
+  /** "new" o "used". */
+  condition?: string;
+};
+
+/** Cómo está hoy una variante en la tienda (lo usa `syncWith`). */
+export type CurrentVariant = {
+  variantId: string;
+  priceMxnCents: number;
+  stockQuantity: number;
+  available: boolean;
 };
 
 type CartState = {
@@ -25,8 +37,8 @@ type CartState = {
   removeItem: (variantId: string) => void;
   updateQuantity: (variantId: string, quantity: number) => void;
   clear: () => void;
-  /** Brings saved lines in line with the shop: new price, less stock, or the line removed. */
-  syncWith: (current: { variantId: string; priceMxnCents: number; stockQuantity: number; available: boolean }[]) => void;
+  /** Pone las líneas guardadas al día con la tienda: precio nuevo, menos stock o la línea se quita. */
+  syncWith: (current: CurrentVariant[]) => void;
 };
 
 const STORAGE_KEY = "omnara-cart";
