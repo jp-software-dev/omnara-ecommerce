@@ -65,7 +65,7 @@ export function PromoCodeForm({ locale }: { locale: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-lg border p-5">
+    <form onSubmit={handleSubmit} className="rounded-2xl border bg-card p-6">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="promo-code">{t.code}</FieldLabel>
