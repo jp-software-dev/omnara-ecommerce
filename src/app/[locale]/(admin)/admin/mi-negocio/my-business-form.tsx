@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -13,6 +14,7 @@ import { updateMyBusinessProfile } from "./actions";
 export type MyBusinessInitial = {
   name: string;
   tagline: string;
+  website: string;
   description: string;
   logoUrl: string;
   bannerUrl: string;
@@ -40,6 +42,7 @@ export function MyBusinessForm({
 
   const [name, setName] = useState(initial.name);
   const [tagline, setTagline] = useState(initial.tagline);
+  const [website, setWebsite] = useState(initial.website);
   const [description, setDescription] = useState(initial.description);
   const [logoUrl, setLogoUrl] = useState(initial.logoUrl);
   const [bannerUrl, setBannerUrl] = useState(initial.bannerUrl);
@@ -56,6 +59,11 @@ export function MyBusinessForm({
     identity: L("Identidad de la tienda", "Store identity"),
     name: L("Nombre del negocio", "Business name"),
     tagline: L("Lema", "Tagline"),
+    website: L("Sitio web", "Website"),
+    websiteHint: L(
+      "Opcional. Se muestra como enlace en el perfil público de tu tienda. Solo direcciones http o https.",
+      "Optional. Shown as a link on your store's public profile. Only http or https addresses."
+    ),
     taglineHint: L(
       "Una frase corta que aparece bajo el nombre de tu tienda.",
       "A short line shown under your store name."
@@ -92,6 +100,7 @@ export function MyBusinessForm({
       await updateMyBusinessProfile({
         name,
         tagline,
+        website,
         description,
         logoUrl,
         bannerUrl,
@@ -138,6 +147,19 @@ export function MyBusinessForm({
               maxLength={120}
             />
             <p className="text-xs text-muted-foreground">{t.taglineHint}</p>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="my-business-website">{t.website}</FieldLabel>
+            <Input
+              id="my-business-website"
+              inputMode="url"
+              autoComplete="url"
+              placeholder="https://mitienda.com"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              maxLength={300}
+            />
+            <p className="text-xs text-muted-foreground">{t.websiteHint}</p>
           </Field>
           <Field>
             <FieldLabel htmlFor="my-business-description">{t.description}</FieldLabel>
@@ -213,42 +235,42 @@ export function MyBusinessForm({
       <section className="space-y-4 border-t pt-8">
         <h2 className="text-lg font-semibold">{t.policies}</h2>
         <FieldGroup>
+          <p className="text-sm text-muted-foreground">
+            {L(
+              "Por ahora Omnara envía todos los pedidos dentro de las 24 horas posteriores al pago; los días de preparación no cambian ese plazo.",
+              "For now Omnara ships every order within 24 hours of payment; the preparation days do not change that deadline."
+            )}
+          </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field>
               <FieldLabel htmlFor="my-business-prep-min">{t.prepMin}</FieldLabel>
-              <Input
+              <NumericInput
+                kind="integer"
                 id="my-business-prep-min"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={60}
+                maxLength={2}
                 value={prepDaysMin}
-                onChange={(e) => setPrepDaysMin(e.target.value)}
+                onValueChange={setPrepDaysMin}
               />
             </Field>
             <Field>
               <FieldLabel htmlFor="my-business-prep-max">{t.prepMax}</FieldLabel>
-              <Input
+              <NumericInput
+                kind="integer"
                 id="my-business-prep-max"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={60}
+                maxLength={2}
                 value={prepDaysMax}
-                onChange={(e) => setPrepDaysMax(e.target.value)}
+                onValueChange={setPrepDaysMax}
               />
             </Field>
           </div>
           <Field>
             <FieldLabel htmlFor="my-business-return-window">{t.returnWindow}</FieldLabel>
-            <Input
+            <NumericInput
+              kind="integer"
               id="my-business-return-window"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={90}
+              maxLength={2}
               value={returnWindowDays}
-              onChange={(e) => setReturnWindowDays(e.target.value)}
+              onValueChange={setReturnWindowDays}
               className="sm:max-w-48"
             />
             <p className="text-xs text-muted-foreground">{t.returnHint}</p>

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidPhone } from "@/lib/numeric-input";
 
 // Shared by the address book (client + server) and checkout. The limits mirror the
 // database checks (supabase/migrations/…_saved_addresses.sql), which are the real
@@ -16,7 +17,12 @@ export const addressSchema = z
       .trim()
       .min(2, "Escribe el nombre de quien recibe.")
       .max(60, "El nombre es demasiado largo (máximo 60)."),
-    phone: z.string().trim().max(20, "El teléfono es demasiado largo (máximo 20).").optional(),
+    phone: z
+      .string()
+      .trim()
+      .max(20, "El teléfono es demasiado largo (máximo 20).")
+      .refine((value) => value === "" || isValidPhone(value), "El teléfono solo puede llevar números (de 10 a 15 dígitos) y los signos + - ( ).")
+      .optional(),
     line1: z
       .string()
       .trim()

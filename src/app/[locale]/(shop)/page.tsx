@@ -311,7 +311,7 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   const t = await getTranslations("landing");
-  const { showcases, featuredProducts, newArrivals, bestSellers, deals, stores } = await getHomeData();
+  const { showcases, featuredProducts, newArrivals, bestSellers, deals, stores, usedCount } = await getHomeData();
 
   const bestIds = new Set(bestSellers.map((product) => product.id));
   const dealList = (deals.length > 0 ? deals : featuredProducts).slice(0, 4);
@@ -483,7 +483,8 @@ export default async function HomePage({
         </section>
       ) : null}
 
-      {/* 6. Segunda mano */}
+      {/* 6. Segunda mano: solo si ya hay productos usados publicados */}
+      {usedCount > 0 ? (
       <section className="grid overflow-hidden rounded-3xl bg-brand-soft md:grid-cols-[1.1fr_1fr]">
         <ImagePlaceholder className="min-h-56 md:min-h-72" />
         <div className="flex flex-col justify-center gap-3 p-8 md:p-10">
@@ -503,6 +504,7 @@ export default async function HomePage({
           </Link>
         </div>
       </section>
+      ) : null}
 
       {/* 7. Recién llegados */}
       {arrivals.length > 0 ? (

@@ -1142,23 +1142,25 @@ export async function getFeaturedBusinesses(limit = 3, client?: SupabaseClient<D
 export const getHomeData = unstable_cache(
   async () => {
     const client = createPublicClient();
-    const [showcases, featured, arrivals, best, dealProducts, stores] = await Promise.all([
+    const [showcases, featured, arrivals, best, dealProducts, stores, usedResult] = await Promise.all([
       getCategoryShowcases(client),
       getFeaturedProducts(8, client),
       getNewArrivals(8, client),
       getBestSellers(8, client),
       getDealProducts(8, client),
       getFeaturedBusinesses(3, client),
+      client.from("products").select("id", { count: "exact", head: true }).eq("status", "active").eq("item_condition", "used"),
     ]);
+    const usedCount = usedResult.count ?? 0;
     const [featuredProducts, newArrivals, bestSellers, deals] = await Promise.all([
       withProductRatings(client, featured),
       withProductRatings(client, arrivals),
       withProductRatings(client, best),
       withProductRatings(client, dealProducts),
     ]);
-    return { showcases, featuredProducts, newArrivals, bestSellers, deals, stores };
+    return { showcases, featuredProducts, newArrivals, bestSellers, deals, stores, usedCount };
   },
-  ["home-data-v2"],
+  ["home-data-v3"],
   { revalidate: 60, tags: ["catalog"] }
 );
 
@@ -1543,7 +1545,7 @@ async function getBusinessBySlugCore(client: SupabaseClient<Database>, slug: str
   const { data, error } = await supabase
     .from("businesses")
     .select(
-      "id, owner_id, slug, name, description, logo_url, banner_url, tagline, seller_type, verified_at, city, state, is_official, shipping_cost_mxn_cents, shipping_prep_days_min, shipping_prep_days_max, return_window_days, return_shipping_paid_by"
+      "id, owner_id, slug, name, description, logo_url, banner_url, tagline, seller_type, verified_at, city, state, is_official, website_url, shipping_cost_mxn_cents, shipping_prep_days_min, shipping_prep_days_max, return_window_days, return_shipping_paid_by"
     )
     .eq("slug", slug)
     .eq("is_active", true)
@@ -1596,7 +1598,7 @@ export async function getMyBusiness() {
   const { data, error } = await supabase
     .from("businesses")
     .select(
-      "id, slug, name, description, logo_url, banner_url, is_active, tagline, seller_type, verified_at, city, state, is_official, shipping_cost_mxn_cents, shipping_prep_days_min, shipping_prep_days_max, return_window_days, return_shipping_paid_by"
+      "id, slug, name, description, logo_url, banner_url, is_active, tagline, seller_type, verified_at, city, state, is_official, website_url, shipping_cost_mxn_cents, shipping_prep_days_min, shipping_prep_days_max, return_window_days, return_shipping_paid_by"
     )
     .eq("owner_id", user.id)
     .maybeSingle();
@@ -1954,7 +1956,7 @@ export const getCachedActiveBusinesses = cachedPublic("active-businesses-v2", ge
 
 export const getBusinessBySlug: WithoutClient<typeof getBusinessBySlugCore> = async (...args) =>
   getBusinessBySlugCore(await createClient(), ...args);
-export const getCachedBusinessBySlug = cachedPublic("business-by-slug-v2", getBusinessBySlugCore);
+export const getCachedBusinessBySlug = cachedPublic("business-by-slug-v3", getBusinessBySlugCore);
 
 export const getProductsByBusiness: WithoutClient<typeof getProductsByBusinessCore> = async (...args) =>
   getProductsByBusinessCore(await createClient(), ...args);

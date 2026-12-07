@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { DemoBanner } from "@/components/shop/demo-banner";
 import { CheckoutStepper } from "@/components/shop/checkout-stepper";
@@ -532,7 +533,7 @@ export default function CheckoutPage({
                     <Input aria-label={t.state} placeholder={t.state} maxLength={50} value={demoAddr.state} onChange={(e) => setDemoAddr({ ...demoAddr, state: e.target.value })} />
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <Input aria-label={t.postal} placeholder={t.postal} maxLength={10} value={demoAddr.postalCode} onChange={(e) => setDemoAddr({ ...demoAddr, postalCode: e.target.value })} />
+                    <NumericInput kind="integer" aria-label={t.postal} placeholder={t.postal} maxLength={5} value={demoAddr.postalCode} onValueChange={(value) => setDemoAddr({ ...demoAddr, postalCode: value })} />
                     <select
                       aria-label="País"
                       value={demoAddr.country}

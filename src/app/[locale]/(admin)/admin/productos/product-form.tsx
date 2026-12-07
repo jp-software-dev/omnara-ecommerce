@@ -5,6 +5,7 @@ import { useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import {
   Select,
@@ -171,13 +172,12 @@ export function ProductForm({
         ) : null}
         <Field>
           <FieldLabel htmlFor="price">{t.price}</FieldLabel>
-          <Input
+          <NumericInput
+            kind="decimal"
             id="price"
-            type="number"
-            step="0.01"
-            min="0"
+            maxLength={10}
             value={price}
-            onChange={(event) => setPrice(event.target.value)}
+            onValueChange={setPrice}
             required
           />
         </Field>

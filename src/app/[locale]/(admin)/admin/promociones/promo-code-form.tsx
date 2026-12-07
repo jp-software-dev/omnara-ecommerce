@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import {
   Select,
@@ -93,35 +94,34 @@ export function PromoCodeForm({ locale, store = false }: { locale: string; store
         </Field>
         <Field>
           <FieldLabel htmlFor="promo-value">{t.value}</FieldLabel>
-          <Input
+          <NumericInput
+            kind="decimal"
+            decimals={discountType === "percentage" ? 0 : 2}
             id="promo-value"
-            type="number"
-            min="0"
-            step={discountType === "percentage" ? "1" : "0.01"}
+            maxLength={10}
             value={discountValue}
-            onChange={(e) => setDiscountValue(e.target.value)}
+            onValueChange={setDiscountValue}
             required
           />
         </Field>
         <Field>
           <FieldLabel htmlFor="promo-min-order">{t.minOrder}</FieldLabel>
-          <Input
+          <NumericInput
+            kind="decimal"
             id="promo-min-order"
-            type="number"
-            min="0"
-            step="0.01"
+            maxLength={10}
             value={minOrder}
-            onChange={(e) => setMinOrder(e.target.value)}
+            onValueChange={setMinOrder}
           />
         </Field>
         <Field>
           <FieldLabel htmlFor="promo-usage-limit">{t.usageLimit}</FieldLabel>
-          <Input
+          <NumericInput
+            kind="integer"
             id="promo-usage-limit"
-            type="number"
-            min="1"
+            maxLength={7}
             value={usageLimit}
-            onChange={(e) => setUsageLimit(e.target.value)}
+            onValueChange={setUsageLimit}
           />
         </Field>
         <Button type="submit" disabled={loading}>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Input } from "@/components/ui/input";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { adjustStock } from "../actions";
 
 export function StockInput({
@@ -34,13 +34,14 @@ export function StockInput({
   }
 
   return (
-    <Input
-      type="number"
-      min="0"
+    <NumericInput
+      kind="integer"
+      aria-label="Stock"
+      maxLength={6}
       className="w-20"
       value={value}
       disabled={saving}
-      onChange={(event) => setValue(event.target.value)}
+      onValueChange={setValue}
       onBlur={handleBlur}
     />
   );

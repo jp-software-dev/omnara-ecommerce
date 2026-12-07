@@ -203,3 +203,30 @@ describe("seller application validation", () => {
     expect(sellerApplicationSchema.safeParse({ ...base, sellerType: "individual" }).success).toBe(true);
   });
 });
+
+describe("phone numbers accept no letters", () => {
+  const step1 = {
+    sellerType: "individual",
+    businessName: "Mi tienda",
+    description: "",
+    country: "MX",
+    city: "Toluca",
+    state: "Estado de México",
+    requestedSlug: "mi-tienda",
+    documentPath: "u/doc.pdf",
+  };
+  it("rejects a phone with letters or the wrong size in the seller application", () => {
+    expect(sellerApplicationStep1.safeParse({ ...step1, phone: "722abc4567" }).success).toBe(false);
+    expect(sellerApplicationStep1.safeParse({ ...step1, phone: "123" }).success).toBe(false);
+  });
+  it("accepts an empty phone or a well-formed one", () => {
+    expect(sellerApplicationStep1.safeParse({ ...step1, phone: "" }).success).toBe(true);
+    expect(sellerApplicationStep1.safeParse({ ...step1, phone: "+52 722 123 4567" }).success).toBe(true);
+  });
+  it("rejects letters in the phone of a saved address", () => {
+    const address = { recipientName: "Ana", line1: "Calle 1 #2", city: "Toluca", state: "Estado de México", postalCode: "50000", country: "MX" };
+    expect(addressSchema.safeParse({ ...address, phone: "7221234567" }).success).toBe(true);
+    expect(addressSchema.safeParse({ ...address, phone: "72212x4567" }).success).toBe(false);
+    expect(addressSchema.safeParse({ ...address, phone: "" }).success).toBe(true);
+  });
+});
