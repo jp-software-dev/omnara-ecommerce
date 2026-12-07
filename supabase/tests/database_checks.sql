@@ -1180,6 +1180,55 @@ begin
     end if;
   end;
 
+  -- 24. A seller edits their own business (with a website link) and inventory, and nobody else's ----
+  declare
+    v_vendor uuid;
+    v_biz uuid;
+    v_other_biz uuid;
+    v_var uuid;
+    v_other_var uuid;
+    v_n int;
+  begin
+    select p.id into v_vendor from public.profiles p where p.role = 'vendor' and exists (select 1 from public.businesses b where b.owner_id = p.id) limit 1;
+    if v_vendor is not null then
+      select id into v_biz from public.businesses where owner_id = v_vendor;
+      select id into v_other_biz from public.businesses where owner_id <> v_vendor limit 1;
+      select pv.id into v_var from public.product_variants pv join public.products p on p.id = pv.product_id where p.vendor_id = v_vendor limit 1;
+      select pv.id into v_other_var from public.product_variants pv join public.products p on p.id = pv.product_id where p.vendor_id is distinct from v_vendor limit 1;
+
+      perform set_config('request.jwt.claims', json_build_object('sub', v_vendor, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+
+      update public.businesses set tagline = 'prueba', website_url = 'https://mitienda.com/' where id = v_biz;
+      get diagnostics v_n = row_count;
+      if v_n <> 1 or (select website_url from public.businesses where id = v_biz) <> 'https://mitienda.com/' then
+        raise exception 'FAIL: the seller could not edit their own business and website';
+      end if;
+      begin
+        update public.businesses set website_url = 'javascript:alert(1)' where id = v_biz;
+        raise exception 'FAIL: a link that is not a web address was accepted';
+      exception when check_violation then null;
+      end;
+      if v_other_biz is not null then
+        update public.businesses set tagline = 'otra' where id = v_other_biz;
+        get diagnostics v_n = row_count;
+        if v_n <> 0 then raise exception 'FAIL: a seller edited another seller''s business'; end if;
+      end if;
+      if v_var is not null then
+        update public.product_variants set stock_quantity = stock_quantity + 1 where id = v_var;
+        get diagnostics v_n = row_count;
+        if v_n <> 1 then raise exception 'FAIL: the seller could not change the stock of their own variant'; end if;
+      end if;
+      if v_other_var is not null then
+        update public.product_variants set stock_quantity = stock_quantity + 1 where id = v_other_var;
+        get diagnostics v_n = row_count;
+        if v_n <> 0 then raise exception 'FAIL: a seller changed the stock of another seller''s variant'; end if;
+      end if;
+      reset role;
+      perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+    end if;
+  end;
+
   raise notice 'ALL CHECKS PASSED';
 end $$;
 
