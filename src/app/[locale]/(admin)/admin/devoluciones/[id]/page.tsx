@@ -66,7 +66,10 @@ export default async function AdminReturnDetailPage({
         <ArrowLeft className="size-4" />
         {en ? "Back to returns" : "Volver a devoluciones"}
       </Link>
-      <h1 className="mt-4 mb-6 text-2xl font-semibold tracking-tight">{en ? "Return" : "Devolución"}</h1>
+      <div className="mt-4 mb-6">
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "After-sales" : "Posventa"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{en ? "Return" : "Devolución"}</h1>
+      </div>
       <div className="max-w-2xl">
         <ReturnDetail data={data} locale={locale} actions={actions} />
       </div>

@@ -2,9 +2,14 @@ import { describe, expect, it } from "vitest";
 import { addressSchema } from "@/lib/addresses";
 import {
   businessCreateSchema,
+  businessUpdateSchema,
   parseOrThrow,
   productSchema,
   promoSchema,
+  sellerApplicationSchema,
+  sellerApplicationStep1,
+  sellerApplicationStep2,
+  sellerApplicationStep3,
 } from "@/lib/validation";
 
 const product = {
@@ -62,6 +67,41 @@ describe("business validation", () => {
   });
 });
 
+describe("admin business update validation", () => {
+  const update = {
+    name: "Café",
+    description: "",
+    logoUrl: "",
+    bannerUrl: "",
+    isActive: true,
+    tagline: "Café de especialidad",
+    city: "Puebla",
+    state: "Puebla",
+    sellerType: "individual",
+    verified: true,
+    isOfficial: false,
+  };
+
+  it("accepts the verification, official-store and profile fields", () => {
+    const parsed = parseOrThrow(businessUpdateSchema, { ...update, tagline: "  Lema  " });
+    expect(parsed.tagline).toBe("Lema");
+    expect(parsed.sellerType).toBe("individual");
+    expect(parsed.verified).toBe(true);
+  });
+
+  it("rejects an unknown seller type and non-boolean marks", () => {
+    rejects(businessUpdateSchema, { ...update, sellerType: "company" }, /tipo de vendedor/);
+    rejects(businessUpdateSchema, { ...update, verified: "yes" }, /verificación/);
+    rejects(businessUpdateSchema, { ...update, isOfficial: 1 }, /tienda oficial/);
+  });
+
+  it("limits the tagline, city and state", () => {
+    rejects(businessUpdateSchema, { ...update, tagline: "l".repeat(121) }, /máximo 120/);
+    rejects(businessUpdateSchema, { ...update, city: "c".repeat(61) }, /ciudad/);
+    rejects(businessUpdateSchema, { ...update, state: "e".repeat(61) }, /estado/);
+  });
+});
+
 describe("promo code validation", () => {
   const promo = { code: "bienvenido10", discountType: "percentage" as const, discountValue: 10, minOrderCents: 0, usageLimit: null };
 
@@ -107,5 +147,59 @@ describe("address validation", () => {
     expect(addressSchema.safeParse({ ...address, country: "ES" }).success).toBe(false);
     expect(addressSchema.safeParse({ ...address, recipientName: "n".repeat(61) }).success).toBe(false);
     expect(addressSchema.safeParse({ ...address, line1: "ab" }).success).toBe(false);
+  });
+});
+
+describe("seller application validation", () => {
+  const step1 = {
+    sellerType: "professional",
+    businessName: "Taller Bruma",
+    description: "",
+    phone: "",
+    country: "MX",
+    city: "Oaxaca",
+    state: "Oaxaca",
+    requestedSlug: "taller-bruma",
+    documentPath: "u/doc.pdf",
+  };
+  const step2 = {
+    legalName: "Taller Bruma SA de CV",
+    taxId: "tbr010101ab1",
+    representativeName: "Ana Ruiz",
+    fiscalAddress: "Calle 1 #2, Oaxaca",
+    bankHolder: "Taller Bruma",
+    bankAccountLast4: "1234",
+  };
+
+  it("accepts a complete application and normalizes the tax id", () => {
+    const parsed = sellerApplicationSchema.parse({ ...step1, ...step2, acceptedTerms: true });
+    expect(parsed.taxId).toBe("TBR010101AB1");
+  });
+  it("step 1 needs the type, a city, a state, Mexico and a document", () => {
+    expect(sellerApplicationStep1.safeParse(step1).success).toBe(true);
+    expect(sellerApplicationStep1.safeParse({ ...step1, sellerType: "x" }).success).toBe(false);
+    expect(sellerApplicationStep1.safeParse({ ...step1, city: "" }).success).toBe(false);
+    expect(sellerApplicationStep1.safeParse({ ...step1, country: "US" }).success).toBe(false);
+    expect(sellerApplicationStep1.safeParse({ ...step1, documentPath: "" }).success).toBe(false);
+    expect(sellerApplicationStep1.safeParse({ ...step1, requestedSlug: "Mi Tienda" }).success).toBe(false);
+    expect(sellerApplicationStep1.safeParse({ ...step1, requestedSlug: "" }).success).toBe(true);
+  });
+  it("only the last 4 digits of the bank account are accepted", () => {
+    expect(sellerApplicationStep2.safeParse(step2).success).toBe(true);
+    for (const bad of ["123", "12345", "abcd", "1234567890123456", "12 4"]) {
+      expect(sellerApplicationStep2.safeParse({ ...step2, bankAccountLast4: bad }).success).toBe(false);
+    }
+  });
+  it("rejects a malformed tax id", () => {
+    expect(sellerApplicationStep2.safeParse({ ...step2, taxId: "ABC" }).success).toBe(false);
+  });
+  it("the terms must be accepted", () => {
+    expect(sellerApplicationStep3.safeParse({ acceptedTerms: true }).success).toBe(true);
+    expect(sellerApplicationStep3.safeParse({ acceptedTerms: false }).success).toBe(false);
+  });
+  it("a professional seller needs a representative, an individual does not", () => {
+    const base = { ...step1, ...step2, acceptedTerms: true, representativeName: "" };
+    expect(sellerApplicationSchema.safeParse(base).success).toBe(false);
+    expect(sellerApplicationSchema.safeParse({ ...base, sellerType: "individual" }).success).toBe(true);
   });
 });

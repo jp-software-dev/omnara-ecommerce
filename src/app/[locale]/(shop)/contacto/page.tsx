@@ -16,9 +16,12 @@ export default async function ContactPage({
   };
 
   return (
-    <main className="mx-auto w-full max-w-lg flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
-      <p className="mt-1 text-muted-foreground">{t.subtitle}</p>
+    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 md:py-10">
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{locale === "en" ? "Contact" : "Contacto"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+      </div>
+      <p className="mt-2 text-muted-foreground">{t.subtitle}</p>
       <ContactForm locale={locale} />
     </main>
   );

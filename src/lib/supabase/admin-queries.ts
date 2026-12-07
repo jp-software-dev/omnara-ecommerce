@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { sortByPriority } from "@/lib/finance";
 import { getAppSettings } from "@/lib/supabase/queries";
 import type { Json } from "@/lib/supabase/types";
 
@@ -196,7 +197,7 @@ export async function getBusinesses() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("businesses")
-    .select("id, slug, name, description, logo_url, banner_url, is_active, created_at, owner_id, profiles(full_name)")
+    .select("id, slug, name, description, logo_url, banner_url, is_active, created_at, owner_id, profiles!businesses_owner_id_fkey(full_name)")
     .order("created_at", { ascending: false });
 
   if (error) throw error;
@@ -207,7 +208,9 @@ export async function getBusinessById(id: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("businesses")
-    .select("id, slug, name, description, logo_url, banner_url, is_active, owner_id, profiles(full_name)")
+    .select(
+      "id, slug, name, description, logo_url, banner_url, is_active, owner_id, tagline, city, state, seller_type, verified_at, is_official, profiles!businesses_owner_id_fkey(full_name)"
+    )
     .eq("id", id)
     .maybeSingle();
 
@@ -319,4 +322,77 @@ export async function getDataRequests() {
     .limit(100);
   if (error) throw error;
   return [...data].sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"));
+}
+
+export type SellerBalance = {
+  gross_mxn_cents: number;
+  commission_mxn_cents: number;
+  net_mxn_cents: number;
+  commission_bps: number;
+  items: number;
+};
+
+/** Saldo del vendedor en sesión (null si la consulta falla). */
+export async function getMySellerBalance(): Promise<SellerBalance | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("seller_balance", {});
+  if (error) return null;
+  return (data ?? null) as SellerBalance | null;
+}
+
+/** Ventas brutas por día (MXN, centavos) de los últimos `days` días del vendedor en sesión. */
+export async function getMySalesByDay(days = 7) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("seller_sales_by_day", { p_days: days });
+  if (error) return [];
+  return (data ?? []).map((row) => ({ day: row.day, cents: Number(row.gross_mxn_cents) }));
+}
+
+/** Solicitudes de vendedor pendientes, las más antiguas primero (RLS: solo el administrador las ve). */
+export async function getPendingSellerApplications(limit = 5) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("seller_applications")
+    .select("id, business_name, seller_type, created_at, document_path")
+    .eq("status", "pending")
+    .order("created_at", { ascending: true })
+    .limit(limit);
+  if (error) return [];
+  return data ?? [];
+}
+
+/** Devoluciones abiertas, con prioridad alta primero y luego por fecha límite de respuesta. */
+export async function getPriorityReturns(limit = 3) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("return_requests")
+    .select("id, reason, priority, status, response_due_at, created_at")
+    .in("status", ["requested", "escalated"])
+    .order("response_due_at", { ascending: true, nullsFirst: false })
+    .limit(50);
+  if (error) return [];
+  return sortByPriority(data ?? []).slice(0, limit);
+}
+
+/** Últimas liquidaciones (RLS: el administrador ve todas). */
+export async function getRecentPayouts(limit = 4) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("seller_payouts")
+    .select("id, reference, gross_mxn_cents, commission_mxn_cents, net_mxn_cents, status, created_at")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) return [];
+  return data ?? [];
+}
+
+/** Store coupons the signed-in user may see: a seller's own, every store's for an admin (RLS). */
+export async function getStoreCoupons() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("business_coupons")
+    .select("id, code, discount_type, discount_value, min_order_cents, usage_limit, times_used, is_active, businesses(name)")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
 }

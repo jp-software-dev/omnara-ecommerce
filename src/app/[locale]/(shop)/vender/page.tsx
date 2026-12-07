@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/server";
@@ -8,8 +9,7 @@ import { ApplicationForm } from "./application-form";
 
 export default async function SellPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const en = locale === "en";
-  const L = (esText: string, enText: string) => (en ? enText : esText);
+  const tr = await getTranslations({ locale, namespace: "venderPage" });
 
   const supabase = await createClient();
   const {
@@ -34,49 +34,34 @@ export default async function SellPage({ params }: { params: Promise<{ locale: s
   const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 
   const t = {
-    eyebrow: L("Empieza a vender", "Start selling"),
-    title: L("Dale forma a tu tienda", "Shape your store"),
-    intro: L(
-      "Abre tu propio negocio dentro del marketplace. Cuéntanos de qué se trata y adjunta una identificación; el equipo de Omnara revisa cada solicitud.",
-      "Open your own business inside the marketplace. Tell us about it and attach an ID; the Omnara team reviews every application."
-    ),
-    loginPrompt: L("Inicia sesión para enviar tu solicitud.", "Sign in to apply."),
-    login: L("Inicia sesión", "Sign in"),
-    alreadySeller: L("Ya vendes en Omnara.", "You already sell on Omnara."),
-    panel: L("Ir a tu panel", "Go to your panel"),
-    pendingTitle: L("Solicitud enviada · Pendiente de aprobación", "Application sent · Pending approval"),
-    pending: L(
-      "Tu solicitud está en revisión. Activaremos tu negocio cuando sea aprobada.",
-      "Your application is under review. We will enable your business once it is approved."
-    ),
-    rejected: L("Tu última solicitud no fue aprobada.", "Your last application was not approved."),
-    reason: L("Motivo", "Reason"),
-    again: L("Puedes enviar una nueva:", "You can send a new one:"),
-    formTitle: L("Datos de tu solicitud", "Your application details"),
-    flowTitle: L("De tu cuenta a tu tienda", "From your account to your store"),
+    eyebrow: tr("startSelling"),
+    title: tr("shapeYourStore"),
+    intro: tr("openYourOwnBusinessInside"),
+    loginPrompt: tr("signInToApply"),
+    login: tr("signIn"),
+    alreadySeller: tr("youAlreadySellOnOmnara"),
+    panel: tr("goToYourPanel"),
+    pendingTitle: tr("applicationSentPendingApproval"),
+    pending: tr("yourApplicationIsUnderReview"),
+    rejected: tr("yourLastApplicationWasNot"),
+    reason: tr("reason"),
+    again: tr("youCanSendANew"),
+    formTitle: tr("yourApplicationDetails"),
+    flowTitle: tr("fromYourAccountToYour"),
     flow: [
-      L("Envía tu solicitud", "Send your application"),
-      L("Revisamos tu identidad", "We review your identity"),
-      L("Activamos tu negocio", "We enable your business"),
+      tr("sendYourApplication"),
+      tr("weReviewYourIdentity"),
+      tr("weEnableYourBusiness"),
     ],
-    flowNote: L(
-      "La aprobación es necesaria antes de publicar y vender.",
-      "Approval is required before you can publish and sell."
-    ),
-    feeTitle: L("Comisiones claras", "Clear commissions"),
-    feeText: L(
-      "Sobre el importe del producto vendido. El envío no entra en esta base.",
-      "On the amount of the product sold. Shipping is not part of this base."
-    ),
-    feeExample: L(
-      `Venta de $100 → comisión de $${num(fee)} → neto de $${num(100 - fee)}`,
-      `Sale of $100 → commission of $${num(fee)} → net of $${num(100 - fee)}`
-    ),
-    handyTitle: L("Ten a mano", "Have at hand"),
+    flowNote: tr("approvalIsRequiredBeforeYou"),
+    feeTitle: tr("clearCommissions"),
+    feeText: tr("onTheAmountOfThe"),
+    feeExample: tr("saleOf100CommissionOf", {p0: num(fee), p1: num(100 - fee)}),
+    handyTitle: tr("haveAtHand"),
     handy: [
-      L("Una identificación oficial", "An official ID"),
-      L("Nombre y descripción de tu negocio", "Your business name and description"),
-      L("Un teléfono de contacto", "A contact phone number"),
+      tr("anOfficialId"),
+      tr("yourBusinessNameAndDescription"),
+      tr("aContactPhoneNumber"),
     ],
   };
 
@@ -90,9 +75,9 @@ export default async function SellPage({ params }: { params: Promise<{ locale: s
         <CheckoutStepper
           step={step}
           labels={[
-            L("Tipo y cuenta", "Type & account"),
-            L("Verificación y tienda", "Verification & store"),
-            L("Revisión y solicitud", "Review & application"),
+            tr("typeAccount"),
+            tr("verificationStore"),
+            tr("reviewApplication"),
           ]}
         />
       </div>

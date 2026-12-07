@@ -9,9 +9,9 @@ const PERIODS = [7, 30, 90] as const;
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-lg border p-4">
+    <div className="rounded-2xl border bg-card p-5">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1 text-2xl font-semibold">{value}</p>
+      <p className="mt-3 text-2xl font-semibold tracking-tight">{value}</p>
       {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
@@ -90,7 +90,10 @@ export default async function FulfillmentPage({
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "Operations" : "Operación"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+      </div>
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t.intro}</p>
 
       <nav className="mt-4 flex flex-wrap items-center gap-1.5" aria-label={t.period}>
@@ -106,11 +109,11 @@ export default async function FulfillmentPage({
       </nav>
 
       {!report ? (
-        <p className="mt-6 text-sm text-muted-foreground">{t.empty}</p>
+        <p className="mt-6 rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">{t.empty}</p>
       ) : (
         <>
           <section className="mt-8">
-            <h2 className="text-lg font-medium">{t.funnel}</h2>
+            <h2 className="text-lg font-semibold">{t.funnel}</h2>
             <ol className="mt-3 grid max-w-2xl gap-2">
               {[report.funnel.shipments, report.funnel.shipped, report.funnel.delivered, report.funnel.completed, report.funnel.reviewed].map(
                 (value, index, all) => {
@@ -139,7 +142,7 @@ export default async function FulfillmentPage({
           </section>
 
           <section className="mt-8">
-            <h2 className="text-lg font-medium">{t.times}</h2>
+            <h2 className="text-lg font-semibold">{t.times}</h2>
             <div className="mt-3 grid max-w-4xl grid-cols-2 gap-3 lg:grid-cols-6">
               <Stat label={t.prepare} value={hours(report.timing.avg_prepare_hours)} />
               <Stat label={t.transit} value={hours(report.timing.avg_transit_hours)} />
@@ -155,13 +158,13 @@ export default async function FulfillmentPage({
           </section>
 
           <section className="mt-8">
-            <h2 className="text-lg font-medium">{t.returns}</h2>
+            <h2 className="text-lg font-semibold">{t.returns}</h2>
             {report.returns.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">{t.noReturns}</p>
             ) : (
-              <ul className="mt-3 max-w-md divide-y rounded-lg border text-sm">
+              <ul className="mt-3 max-w-md divide-y rounded-2xl border bg-card text-sm">
                 {report.returns.map((item) => (
-                  <li key={item.reason} className="flex justify-between px-4 py-2">
+                  <li key={item.reason} className="flex justify-between px-4 py-3">
                     <span>{reasonLabel(item.reason, locale)}</span>
                     <span className="font-medium">{item.count}</span>
                   </li>
@@ -172,32 +175,32 @@ export default async function FulfillmentPage({
 
           {report.vendors.length > 0 ? (
             <section className="mt-8">
-              <h2 className="text-lg font-medium">{t.sellers}</h2>
-              <div className="mt-3 max-w-4xl overflow-x-auto rounded-lg border">
+              <h2 className="text-lg font-semibold">{t.sellers}</h2>
+              <div className="mt-3 max-w-4xl overflow-x-auto rounded-2xl border bg-card">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/50 text-left">
                     <tr>
-                      <th className="px-3 py-2">{t.seller}</th>
-                      <th className="px-3 py-2">{t.shipments}</th>
-                      <th className="px-3 py-2">{t.ontimeCol}</th>
-                      <th className="px-3 py-2">{t.transitCol}</th>
-                      <th className="px-3 py-2">{t.cancelled}</th>
-                      <th className="px-3 py-2">{t.returnsCol}</th>
-                      <th className="px-3 py-2">{t.rating}</th>
-                      <th className="px-3 py-2">{t.shipRatingCol}</th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">{t.seller}</th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">{t.shipments}</th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">{t.ontimeCol}</th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">{t.transitCol}</th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">{t.cancelled}</th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">{t.returnsCol}</th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">{t.rating}</th>
+                      <th className="px-4 py-3 font-medium text-muted-foreground">{t.shipRatingCol}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.vendors.map((vendor) => (
                       <tr key={vendor.vendor_id ?? "platform"} className="border-t">
-                        <td className="px-3 py-2 font-medium">{vendor.name}</td>
-                        <td className="px-3 py-2">{vendor.shipments}</td>
-                        <td className="px-3 py-2">{pct(vendor.on_time_pct ?? null)}</td>
-                        <td className="px-3 py-2">{vendor.avg_transit_hours ?? "—"}</td>
-                        <td className="px-3 py-2">{vendor.cancelled}</td>
-                        <td className="px-3 py-2">{vendor.returns}</td>
-                        <td className="px-3 py-2">{vendor.avg_rating != null ? Number(vendor.avg_rating).toFixed(1) : "—"}</td>
-                        <td className="px-3 py-2">{vendor.shipping_rating != null ? Number(vendor.shipping_rating).toFixed(1) : "—"}</td>
+                        <td className="px-4 py-3 font-medium">{vendor.name}</td>
+                        <td className="px-4 py-3">{vendor.shipments}</td>
+                        <td className="px-4 py-3">{pct(vendor.on_time_pct ?? null)}</td>
+                        <td className="px-4 py-3">{vendor.avg_transit_hours ?? "—"}</td>
+                        <td className="px-4 py-3">{vendor.cancelled}</td>
+                        <td className="px-4 py-3">{vendor.returns}</td>
+                        <td className="px-4 py-3">{vendor.avg_rating != null ? Number(vendor.avg_rating).toFixed(1) : "—"}</td>
+                        <td className="px-4 py-3">{vendor.shipping_rating != null ? Number(vendor.shipping_rating).toFixed(1) : "—"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -207,7 +210,7 @@ export default async function FulfillmentPage({
           ) : null}
 
           <section className="mt-8">
-            <h2 className="text-lg font-medium">{t.payouts}</h2>
+            <h2 className="text-lg font-semibold">{t.payouts}</h2>
             <div className="mt-3 grid max-w-2xl grid-cols-3 gap-3">
               <Stat label={t.count} value={String(report.payouts.payouts)} />
               <Stat label={t.paid} value={formatPrice(report.payouts.gross_mxn_cents, "MXN", locale)} />
@@ -216,7 +219,7 @@ export default async function FulfillmentPage({
           </section>
 
           <section className="mt-8 pb-10">
-            <h2 className="text-lg font-medium">{t.export}</h2>
+            <h2 className="text-lg font-semibold">{t.export}</h2>
             <p className="mt-2 flex flex-wrap gap-4 text-sm">
               {([
                 ["resumen", t.csvSummary],

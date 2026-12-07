@@ -83,11 +83,14 @@ export default async function HelpPage({
   };
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 md:py-10">
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "Help center" : "Centro de ayuda"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+      </div>
 
-      <h2 className="mt-8 mb-2 text-lg font-semibold">{t.faqTitle}</h2>
-      <Accordion multiple>
+      <h2 className="mt-8 mb-3 text-xl font-semibold">{t.faqTitle}</h2>
+      <Accordion multiple className="rounded-2xl border bg-card px-5">
         {faq.map((item, index) => (
           <AccordionItem key={index} value={`faq-${index}`}>
             <AccordionTrigger>{item.q}</AccordionTrigger>
@@ -96,10 +99,10 @@ export default async function HelpPage({
         ))}
       </Accordion>
 
-      <h2 id="envios" className="mt-10 mb-2 text-lg font-semibold scroll-mt-20">
+      <h2 id="envios" className="mt-10 mb-3 text-xl font-semibold scroll-mt-20">
         {t.shippingTitle}
       </h2>
-      <Accordion multiple>
+      <Accordion multiple className="rounded-2xl border bg-card px-5">
         {shipping.map((item, index) => (
           <AccordionItem key={index} value={`shipping-${index}`}>
             <AccordionTrigger>{item.q}</AccordionTrigger>
@@ -108,9 +111,9 @@ export default async function HelpPage({
         ))}
       </Accordion>
 
-      <p className="mt-10 text-sm text-muted-foreground">
+      <p className="mt-10 rounded-2xl border bg-brand-soft p-5 text-sm text-muted-foreground">
         {t.stillNeedHelp}{" "}
-        <Link href="/contacto" className="font-medium underline underline-offset-4">
+        <Link href="/contacto" className="font-semibold text-brand-strong underline underline-offset-4">
           {t.contactUs}
         </Link>
       </p>

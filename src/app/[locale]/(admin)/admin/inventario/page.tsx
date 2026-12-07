@@ -32,8 +32,11 @@ export default async function AdminInventoryPage({
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <div className="flex items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <div className="flex flex-wrap items-end gap-3">
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{locale === "en" ? "Catalog" : "Catálogo"}</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+        </div>
         {lowStockCount > 0 ? (
           <Badge variant="destructive" className="gap-1">
             <AlertTriangle className="size-3" />
@@ -42,7 +45,7 @@ export default async function AdminInventoryPage({
         ) : null}
       </div>
 
-      <div className="mt-6 rounded-lg border">
+      <div className="mt-6 rounded-2xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow>

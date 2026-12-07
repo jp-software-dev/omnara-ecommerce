@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ShoppingBag } from "lucide-react";
+import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { startCartSync } from "@/lib/cart-sync";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cartItemCount, switchCartOwner, useCartStore } from "@/stores/cart-store";
 
 export function CartButton({ label, userId }: { label: string; userId: string | null }) {
+  const locale = useLocale();
   const items = useCartStore((state) => state.items);
   const count = cartItemCount(items);
   const [bump, setBump] = useState(false);
@@ -22,7 +25,9 @@ export function CartButton({ label, userId }: { label: string; userId: string | 
       // sin acceso al almacenamiento: no hay nada que limpiar
     }
     switchCartOwner(userId ?? "guest");
-  }, [userId]);
+    // Con sesión, el carrito también se guarda en la base (y se fusiona con el de invitado).
+    return userId ? startCartSync(userId, locale) : undefined;
+  }, [userId, locale]);
 
   useEffect(() => {
     if (count !== prevCount.current) {

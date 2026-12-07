@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Field } from "@/components/ui/field";
 import { postReturnMessage } from "@/app/[locale]/(account)/cuenta/devoluciones/actions";
 
 const ALLOWED: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -45,25 +46,30 @@ export function ReturnMessageForm({ returnId, locale }: { returnId: string; loca
   }
 
   return (
-    <form onSubmit={submit} className="mt-3 grid gap-2">
+    <form onSubmit={submit} className="mt-3 grid gap-3 rounded-2xl border bg-card p-4">
       <Textarea
+        className="rounded-xl"
         value={body}
         maxLength={1000}
         placeholder={en ? "Write a message" : "Escribe un mensaje"}
         aria-label={en ? "Message" : "Mensaje"}
         onChange={(event) => setBody(event.target.value)}
       />
-      <label className="grid gap-1 text-xs text-muted-foreground">
-        {en ? "Attach a photo (optional, JPG/PNG/WebP, up to 3 MB)" : "Adjuntar una foto (opcional, JPG/PNG/WebP, hasta 3 MB)"}
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          disabled={pending}
-          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-          className="text-sm text-foreground"
-        />
-      </label>
-      <Button type="submit" size="sm" className="justify-self-start" disabled={pending || !body.trim()}>
+      <Field>
+        <label className="grid gap-2">
+          <span className="text-xs text-muted-foreground">
+            {en ? "Attach a photo (optional, JPG/PNG/WebP, up to 3 MB)" : "Adjuntar una foto (opcional, JPG/PNG/WebP, hasta 3 MB)"}
+          </span>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={pending}
+            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            className="text-sm text-muted-foreground file:mr-3 file:h-9 file:rounded-lg file:border-0 file:bg-brand-soft file:px-3 file:text-sm file:font-semibold file:text-brand-strong"
+          />
+        </label>
+      </Field>
+      <Button type="submit" className="justify-self-start" disabled={pending || !body.trim()}>
         {en ? "Send" : "Enviar"}
       </Button>
     </form>

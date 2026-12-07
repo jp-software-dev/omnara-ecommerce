@@ -137,7 +137,7 @@ export function ProductForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-xl">
+    <form onSubmit={handleSubmit} className="max-w-3xl rounded-2xl border bg-card p-6 md:p-8">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="nameEs">{t.nameEs}</FieldLabel>
@@ -249,7 +249,7 @@ export function ProductForm({
             </SelectContent>
           </Select>
         </Field>
-        <Button type="submit" disabled={loading}>
+        <Button type="submit" size="lg" className="h-11" disabled={loading}>
           {loading ? t.saving : t.save}
         </Button>
       </FieldGroup>

@@ -45,7 +45,10 @@ export default async function AdminLayout({
     { href: "/admin/pagos", label: L("Pagos", "Payouts"), icon: "payouts" },
     { href: "/admin/analitica", label: L("Analítica", "Analytics"), icon: "analytics" },
     ...(role === "vendor"
-      ? [{ href: "/admin/mi-negocio", label: L("Mi negocio", "My business"), icon: "business" } as AdminNavItem]
+      ? [
+          { href: "/admin/promociones", label: L("Cupones", "Coupons"), icon: "promos" } as AdminNavItem,
+          { href: "/admin/mi-negocio", label: L("Mi negocio", "My business"), icon: "business" } as AdminNavItem,
+        ]
       : []),
   ];
 

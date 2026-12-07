@@ -272,6 +272,7 @@ import {
   PackageCheck,
   ShieldCheck,
 } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getHomeData } from "@/lib/supabase/queries";
 import { pickLocale } from "@/lib/format";
@@ -292,16 +293,16 @@ const btnOutline =
   "inline-flex h-11 items-center justify-center gap-2 rounded-lg border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted";
 
 const trust = [
-  { icon: BadgeCheck, text: "Conoce a cada vendedor" },
-  { icon: CreditCard, text: "Un pago para toda tu compra" },
-  { icon: PackageCheck, text: "Envíos separados, seguimiento claro" },
-];
+  { icon: BadgeCheck, key: "trustSeller" },
+  { icon: CreditCard, key: "trustPay" },
+  { icon: PackageCheck, key: "trustShipping" },
+] as const;
 
 const steps = [
-  { n: "01", title: "Elige con información", text: "Revisa el estado del producto, la identidad del vendedor y sus políticas." },
-  { n: "02", title: "Paga una sola vez", text: "Añade productos de distintas tiendas y revisa el total antes de pagar." },
-  { n: "03", title: "Sigue cada envío", text: "Cada vendedor prepara su paquete. Verás plazos y seguimiento por separado." },
-];
+  { n: "01", title: "step1Title", text: "step1Text" },
+  { n: "02", title: "step2Title", text: "step2Text" },
+  { n: "03", title: "step3Title", text: "step3Text" },
+] as const;
 
 export default async function HomePage({
   params,
@@ -309,6 +310,7 @@ export default async function HomePage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const t = await getTranslations("landing");
   const { showcases, featuredProducts, newArrivals, bestSellers, deals, stores } = await getHomeData();
 
   const bestIds = new Set(bestSellers.map((product) => product.id));
@@ -316,7 +318,7 @@ export default async function HomePage({
   const arrivals = newArrivals.slice(0, 4);
   const heroCategory = showcases.find((category) => category.imageUrl) ?? showcases[0];
   const heroStore = stores[0];
-  const badgeFor = (id: string) => (bestIds.has(id) ? "Más vendido" : undefined);
+  const badgeFor = (id: string) => (bestIds.has(id) ? t("bestSeller") : undefined);
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-16 px-4 pt-6 pb-16">
@@ -324,28 +326,27 @@ export default async function HomePage({
       <section className="grid overflow-hidden rounded-3xl bg-neutral-950 text-white md:grid-cols-[1fr_1.05fr] dark:bg-card">
         <div className="flex flex-col justify-center gap-6 p-8 md:p-12">
           <span className="w-fit rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand-strong">
-            Tiendas y personas. Más posibilidades.
+            {t("heroTag")}
           </span>
           <h1 className="text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
-            Lo que buscas,
+            {t("heroTitleLine1")}
             <br />
-            con quien lo tiene.
+            {t("heroTitleLine2")}
           </h1>
           <p className="max-w-md text-base text-white/70">
-            Descubre productos nuevos y de segunda mano. Compara, conoce al vendedor y compra todo
-            en un mismo lugar.
+            {t("heroText")}
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/buscar" className={btnPrimary}>
               <ArrowRight className="size-4" />
-              Explorar productos
+              {t("exploreProducts")}
             </Link>
             <Link href="/negocios" className={btnLight}>
-              Conocer las tiendas
+              {t("meetStores")}
             </Link>
           </div>
           <p className="text-xs text-white/50">
-            Identidad visible · Pago único · Seguimiento por tienda
+            {t("heroFootnote")}
           </p>
         </div>
 
@@ -370,13 +371,13 @@ export default async function HomePage({
               className="absolute right-4 bottom-4 left-4 rounded-xl bg-card p-4 text-card-foreground shadow-lg sm:right-auto sm:w-80"
             >
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                {heroStore.name} · {heroStore.seller_type === "individual" ? "Particular" : "Profesional"}
+                {heroStore.name} · {heroStore.seller_type === "individual" ? t("individual") : t("professional")}
               </p>
               <p className="mt-1 font-heading text-lg font-semibold">
                 {heroStore.tagline ?? heroStore.name}
               </p>
               <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-brand-strong">
-                Visitar tienda
+                {t("visitStore")}
                 <ArrowRight className="size-4" />
               </p>
             </Link>
@@ -386,13 +387,13 @@ export default async function HomePage({
               className="absolute right-4 bottom-4 left-4 rounded-xl bg-card p-4 text-card-foreground shadow-lg sm:right-auto sm:w-80"
             >
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Categoría destacada
+                {t("featuredCategory")}
               </p>
               <p className="mt-1 font-heading text-lg font-semibold">
                 {pickLocale(heroCategory.name, locale)}
               </p>
               <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-brand-strong">
-                Ver categoría
+                {t("seeCategory")}
                 <ArrowRight className="size-4" />
               </p>
             </Link>
@@ -402,10 +403,10 @@ export default async function HomePage({
 
       {/* 2. Franja de confianza */}
       <section className="-mt-8 grid gap-3 text-sm text-muted-foreground sm:grid-cols-3">
-        {trust.map(({ icon: Icon, text }) => (
-          <div key={text} className="flex items-center justify-center gap-2">
+        {trust.map(({ icon: Icon, key }) => (
+          <div key={key} className="flex items-center justify-center gap-2">
             <Icon className="size-5 text-brand-strong" />
-            {text}
+            {t(key)}
           </div>
         ))}
       </section>
@@ -414,9 +415,9 @@ export default async function HomePage({
       {showcases.length > 0 ? (
         <section>
           <SectionHeader
-            title="Encuentra tu próxima buena compra"
+            title={t("categoriesTitle")}
             href="/buscar"
-            linkLabel="Ver categorías"
+            linkLabel={t("seeCategories")}
           />
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {showcases.map((category) => {
@@ -433,7 +434,7 @@ export default async function HomePage({
                   <div>
                     <p className="text-sm font-semibold">{pickLocale(category.name, locale)}</p>
                     <p className="text-xs text-muted-foreground">
-                      {category.productCount} {category.productCount === 1 ? "producto" : "productos"}
+                      {t("productCount", { count: category.productCount })}
                     </p>
                   </div>
                 </Link>
@@ -447,10 +448,10 @@ export default async function HomePage({
       {dealList.length > 0 ? (
         <section>
           <SectionHeader
-            title="Buenas compras, sin dar vueltas"
-            subtitle="Selección por precio y disponibilidad. Condiciones visibles en cada producto."
+            title={t("dealsTitle")}
+            subtitle={t("dealsSubtitle")}
             href="/buscar"
-            linkLabel="Explorar ofertas"
+            linkLabel={t("exploreDeals")}
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {dealList.map((product) => (
@@ -469,10 +470,10 @@ export default async function HomePage({
       {stores.length > 0 ? (
         <section>
           <SectionHeader
-            title="Detrás de cada producto, una tienda"
-            subtitle="Destacadas por actividad reciente y opiniones de compradores. No son anuncios ni una garantía de calidad."
+            title={t("storesTitle")}
+            subtitle={t("storesSubtitle")}
             href="/negocios"
-            linkLabel="Todas las tiendas"
+            linkLabel={t("allStores")}
           />
           <div className="grid gap-4 md:grid-cols-3">
             {stores.map((store) => (
@@ -487,18 +488,18 @@ export default async function HomePage({
         <ImagePlaceholder className="min-h-56 md:min-h-72" />
         <div className="flex flex-col justify-center gap-3 p-8 md:p-10">
           <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">
-            Segunda mano, nuevas historias
+            {t("usedTag")}
           </p>
           <h2 className="text-3xl leading-tight font-semibold tracking-tight">
-            Una buena compra
+            {t("usedTitleLine1")}
             <br />
-            no siempre es nueva.
+            {t("usedTitleLine2")}
           </h2>
           <p className="text-muted-foreground">
-            Estado, fotos y vendedor a la vista. Descubre piezas con mucho por ofrecer.
+            {t("usedText")}
           </p>
           <Link href="/buscar" className={`${btnOutline} mt-2 w-fit`}>
-            Explorar segunda mano
+            {t("exploreUsed")}
           </Link>
         </div>
       </section>
@@ -507,10 +508,10 @@ export default async function HomePage({
       {arrivals.length > 0 ? (
         <section>
           <SectionHeader
-            title="Recién llegados a Omnara"
-            subtitle="Nuevas incorporaciones del catálogo. Stock actualizado por cada vendedor."
+            title={t("arrivalsTitle")}
+            subtitle={t("arrivalsSubtitle")}
             href="/buscar"
-            linkLabel="Ver novedades"
+            linkLabel={t("seeArrivals")}
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {arrivals.map((product) => (
@@ -527,13 +528,13 @@ export default async function HomePage({
 
       {/* 8. Cómo funciona */}
       <section>
-        <SectionHeader title="Muchas tiendas. Una forma sencilla de comprar." />
+        <SectionHeader title={t("howTitle")} />
         <div className="grid gap-4 md:grid-cols-3">
           {steps.map((step) => (
             <div key={step.n} className="rounded-2xl border bg-card p-6">
               <p className="font-heading text-2xl font-semibold text-brand-strong">{step.n}</p>
-              <h3 className="mt-3 text-lg font-semibold">{step.title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{step.text}</p>
+              <h3 className="mt-3 text-lg font-semibold">{t(step.title)}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{t(step.text)}</p>
             </div>
           ))}
         </div>
@@ -543,16 +544,15 @@ export default async function HomePage({
       <section className="flex gap-4 rounded-2xl bg-brand-soft p-6">
         <ShieldCheck className="mt-1 size-7 shrink-0 text-brand-strong" />
         <div>
-          <h3 className="text-xl font-semibold">La información importa. También después de comprar.</h3>
+          <h3 className="text-xl font-semibold">{t("infoTitle")}</h3>
           <p className="mt-1 text-muted-foreground">
-            Una compra genera un pedido principal y un subpedido por tienda. Recibirás envíos
-            separados, con sus costos y políticas de devolución antes de pagar.
+            {t("infoText")}
           </p>
           <Link
             href="/ayuda"
             className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand-strong hover:underline"
           >
-            Cómo gestionamos pagos, incidencias y devoluciones
+            {t("infoLink")}
             <ArrowRight className="size-4" />
           </Link>
         </div>
@@ -562,20 +562,19 @@ export default async function HomePage({
       <section className="flex flex-col gap-6 rounded-3xl bg-neutral-950 p-8 text-white md:flex-row md:items-center md:justify-between md:p-10 dark:bg-card">
         <div className="max-w-xl">
           <p className="text-xs font-semibold tracking-wide text-primary uppercase">
-            Para particulares y profesionales
+            {t("sellTag")}
           </p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight">Tu próxima venta empieza aquí.</h2>
+          <h2 className="mt-2 text-3xl font-semibold tracking-tight">{t("sellTitle")}</h2>
           <p className="mt-2 text-white/70">
-            Usa tu misma cuenta para comprar y vender. Crea tu tienda, verifica tus datos y gestiona
-            todo desde Seller Hub.
+            {t("sellText")}
           </p>
         </div>
         <div className="flex flex-col items-center gap-2">
           <Link href="/vender" className={btnPrimary}>
-            Empezar a vender
+            {t("sellCta")}
           </Link>
           <p className="max-w-[14rem] text-center text-xs text-white/50">
-            Consulta requisitos y comisiones antes de registrarte.
+            {t("sellNote")}
           </p>
         </div>
       </section>
@@ -583,14 +582,14 @@ export default async function HomePage({
       {/* 11. Ayuda */}
       <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold">¿Tienes alguna duda?</h2>
+          <h2 className="text-xl font-semibold">{t("helpTitle")}</h2>
           <p className="text-sm text-muted-foreground">
-            Encuentra respuestas sobre comprar, vender y gestionar tus pedidos.
+            {t("helpText")}
           </p>
         </div>
         <Link href="/ayuda" className={btnOutline}>
           <MessageCircle className="size-4" />
-          Ir al centro de ayuda
+          {t("helpCta")}
         </Link>
       </section>
     </main>

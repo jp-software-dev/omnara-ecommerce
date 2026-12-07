@@ -26,17 +26,20 @@ export default async function AdminReviewsPage({ params }: { params: Promise<{ l
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{t.hint}</p>
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "Platform" : "Plataforma"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+      </div>
+      <p className="mt-2 text-muted-foreground">{t.hint}</p>
 
       {reviews.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">{t.empty}</p>
+        <p className="mt-6 rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">{t.empty}</p>
       ) : (
         <ul className="mt-6 grid max-w-3xl gap-3">
           {reviews.map((review) => (
             <li
               key={review.id}
-              className={`rounded-lg border p-4 text-sm ${review.is_hidden ? "opacity-60" : ""}`}
+              className={`rounded-2xl border bg-card p-5 text-sm ${review.is_hidden ? "opacity-60" : ""}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>

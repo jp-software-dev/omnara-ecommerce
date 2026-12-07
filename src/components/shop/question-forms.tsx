@@ -31,15 +31,16 @@ export function AskQuestionForm({ productId, locale }: { productId: string; loca
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 grid gap-2">
+    <form onSubmit={submit} className="mt-4 grid gap-3 rounded-2xl border bg-card p-4">
       <Textarea
+        className="min-h-20 rounded-xl"
         value={question}
         maxLength={500}
         aria-label={en ? "Your question" : "Tu pregunta"}
         placeholder={en ? "Ask the seller about this product" : "Pregúntale al vendedor sobre este producto"}
         onChange={(event) => setQuestion(event.target.value)}
       />
-      <Button type="submit" size="sm" className="justify-self-start" disabled={pending || question.trim().length < 5}>
+      <Button type="submit" className="justify-self-start" disabled={pending || question.trim().length < 5}>
         {en ? "Ask" : "Preguntar"}
       </Button>
     </form>
@@ -84,8 +85,9 @@ export function AnswerQuestionForm({
   }
 
   return (
-    <form onSubmit={submit} className="mt-2 grid gap-2">
+    <form onSubmit={submit} className="mt-2 grid gap-3 rounded-xl border bg-muted/30 p-3">
       <Textarea
+        className="rounded-xl bg-background"
         value={answer}
         maxLength={1000}
         aria-label={en ? "Your answer" : "Tu respuesta"}

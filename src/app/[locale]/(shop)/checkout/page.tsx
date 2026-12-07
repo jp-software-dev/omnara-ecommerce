@@ -24,7 +24,13 @@ import {
   type CartItem,
 } from "@/stores/cart-store";
 import { useCurrencyStore } from "@/stores/currency-store";
-import { createCheckoutSession, getCheckoutContext, previewPromoCode } from "./actions";
+import {
+  createCheckoutSession,
+  getCheckoutContext,
+  getStoreShippingInfo,
+  previewPromoCode,
+  type StoreShippingInfo,
+} from "./actions";
 
 const OFFICIAL_KEY = "__omnara";
 
@@ -37,7 +43,7 @@ const initialsOf = (name: string) =>
     .join("")
     .toUpperCase();
 
-type Group = { key: string; name: string; items: CartItem[] };
+type Group = { key: string; name: string; vendorId: string | null; items: CartItem[] };
 
 export default function CheckoutPage({
   params,
@@ -92,6 +98,16 @@ export default function CheckoutPage({
     });
   }, []);
 
+  // Each store's own shipping cost and estimated delivery window (calculated on the server).
+  const [storeInfo, setStoreInfo] = useState<Record<string, StoreShippingInfo>>({});
+  const vendorKey = [...new Set(items.map((item) => item.vendorId ?? ""))].sort().join(",");
+  useEffect(() => {
+    if (!vendorKey && items.length === 0) return;
+    const ids = vendorKey.split(",").map((id) => id || null);
+    getStoreShippingInfo(ids).then(setStoreInfo);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the vendor set is what matters
+  }, [vendorKey]);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
@@ -104,7 +120,10 @@ export default function CheckoutPage({
       : computeShippingBySeller(
           items.map((item) => ({ sellerId: item.vendorId, amountCents: item.unitPriceMxnCents * item.quantity })),
           freeShippingThresholdMxnCents,
-          FLAT_SHIPPING_MXN_CENTS
+          FLAT_SHIPPING_MXN_CENTS,
+          Object.fromEntries(
+            Object.entries(storeInfo).map(([id, info]) => [id, info.costMxnCents])
+          )
         );
   const shippingMxnCents = shippingQuote?.totalCents ?? FLAT_SHIPPING_MXN_CENTS;
   const discountMxnCents = appliedPromo?.discountMxnCents ?? 0;
@@ -128,7 +147,7 @@ export default function CheckoutPage({
       if (existing) {
         existing.items.push(item);
       } else {
-        map.set(key, { key, name: item.sellerName ?? officialName, items: [item] });
+        map.set(key, { key, name: item.sellerName ?? officialName, vendorId: item.vendorId ?? null, items: [item] });
       }
     }
     return [...map.values()];
@@ -140,6 +159,27 @@ export default function CheckoutPage({
   const packagesLabel =
     groups.length === 1 ? L("paquete", "package") : L("paquetes", "packages");
   const storesLabel = groups.length === 1 ? L("tienda", "store") : L("tiendas", "stores");
+  const shortDate = (iso: string) =>
+    new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-MX", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      timeZone: "America/Mexico_City",
+    }).format(new Date(iso));
+  const etaFor = (group: Group) => {
+    const info = storeInfo[group.vendorId ?? "platform"];
+    if (!info) return L("Calculando la entrega…", "Estimating delivery…");
+    const from = shortDate(info.earliestIso);
+    const to = shortDate(info.latestIso);
+    return from === to
+      ? L(`Entrega estimada: ${from}`, `Estimated delivery: ${from}`)
+      : L(`Entrega estimada: ${from} – ${to}`, `Estimated delivery: ${from} – ${to}`);
+  };
+  const shippingFor = (group: Group) => {
+    const cents = shippingQuote?.perSeller.find((p) => p.sellerId === group.vendorId)?.shippingCents;
+    if (cents === undefined) return "";
+    return cents === 0 ? L("Envío gratis", "Free shipping") : L(`Envío ${display(cents)}`, `Shipping ${display(cents)}`);
+  };
   const shippingText = shippingMxnCents === 0 ? L("gratis", "free") : display(shippingMxnCents);
 
   const demoComplete = Boolean(
@@ -206,7 +246,6 @@ export default function CheckoutPage({
     ),
     standard: L("Envío estándar", "Standard shipping"),
     // Fecha estimada falsa hasta calcularla por tienda
-    eta: L("Entrega estimada: 3–5 días hábiles", "Estimated delivery: 3–5 business days"),
     empty: L("Tu carrito está vacío.", "Your bag is empty."),
     browse: L("Ver productos", "Browse products"),
   };
@@ -227,7 +266,10 @@ export default function CheckoutPage({
     if (!promoInput.trim()) return;
     setPromoChecking(true);
     try {
-      const result = await previewPromoCode(promoInput.trim(), subtotal);
+      const result = await previewPromoCode(
+        promoInput.trim(),
+        items.map((item) => ({ vendorId: item.vendorId ?? null, amountMxnCents: item.unitPriceMxnCents * item.quantity }))
+      );
       if (result.valid) {
         setAppliedPromo({ code: promoInput.trim().toUpperCase(), discountMxnCents: result.discountCents });
         toast.success(t.promoApplied);
@@ -527,7 +569,9 @@ export default function CheckoutPage({
                       </span>
                       <div>
                         <p className="font-semibold">{t.standard}</p>
-                        <p className="text-sm text-muted-foreground">{t.eta}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {etaFor(group)} · {shippingFor(group)}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -631,7 +675,9 @@ export default function CheckoutPage({
                     </ul>
                     <div className="mx-4 mb-4 flex items-center justify-between gap-3 rounded-xl bg-background px-4 py-3 text-sm">
                       <span>{t.standard}</span>
-                      <span className="text-muted-foreground">{t.eta}</span>
+                      <span className="text-muted-foreground">
+                        {etaFor(group)} · {shippingFor(group)}
+                      </span>
                     </div>
                   </div>
                 ))}

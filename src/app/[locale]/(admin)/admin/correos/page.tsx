@@ -44,12 +44,15 @@ export default async function AdminEmailsPage({ params }: { params: Promise<{ lo
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "Platform" : "Plataforma"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+      </div>
       <p className={`mt-2 max-w-2xl text-sm ${configured ? "text-muted-foreground" : "text-destructive"}`}>
         {configured ? t.on : t.off}
       </p>
 
-      <section className="mt-4 max-w-2xl rounded-lg border p-4 text-sm">
+      <section className="mt-4 max-w-2xl rounded-2xl border bg-card p-5 text-sm">
         <h2 className="font-medium">{t.schedule}</h2>
         <p
           className={`mt-1 ${
@@ -67,7 +70,7 @@ export default async function AdminEmailsPage({ params }: { params: Promise<{ lo
 
       <div className="mt-6 grid max-w-md grid-cols-3 gap-3">
         {(["pending", "sent", "failed"] as const).map((status) => (
-          <div key={status} className="rounded-lg border p-4">
+          <div key={status} className="rounded-2xl border bg-card p-5">
             <p className="text-sm text-muted-foreground">{t[status]}</p>
             <p className="mt-1 text-2xl font-semibold">{counts.get(status) ?? 0}</p>
           </div>
@@ -81,9 +84,9 @@ export default async function AdminEmailsPage({ params }: { params: Promise<{ lo
       {failed > 0 ? <p className="mt-2 max-w-2xl text-xs text-muted-foreground">{t.failedHelp}</p> : null}
 
       {rows.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">{t.empty}</p>
+        <p className="mt-6 rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">{t.empty}</p>
       ) : (
-        <ul className="mt-6 max-w-3xl divide-y rounded-lg border text-sm">
+        <ul className="mt-6 max-w-3xl divide-y rounded-2xl border bg-card text-sm">
           {rows.map((row) => (
             <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
               <span>

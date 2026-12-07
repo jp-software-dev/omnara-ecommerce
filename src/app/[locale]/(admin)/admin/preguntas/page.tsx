@@ -16,8 +16,11 @@ export default async function AdminQuestionsPage({ params }: { params: Promise<{
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{en ? "Questions" : "Preguntas"}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "Customers" : "Clientes"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{en ? "Questions" : "Preguntas"}</h1>
+      </div>
+      <p className="mt-2 text-muted-foreground">
         {role === "admin"
           ? en
             ? "Questions from every product. Hiding one removes it from the store without deleting it."
@@ -31,13 +34,13 @@ export default async function AdminQuestionsPage({ params }: { params: Promise<{
       </p>
 
       {questions.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">
+        <p className="mt-6 rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">
           {en ? "There are no questions yet." : "Todavía no hay preguntas."}
         </p>
       ) : (
         <ul className="mt-6 grid max-w-3xl gap-3">
           {questions.map((item) => (
-            <li key={item.id} className={`rounded-lg border p-4 text-sm ${item.is_hidden ? "opacity-60" : ""}`}>
+            <li key={item.id} className={`rounded-2xl border bg-card p-4 text-sm ${item.is_hidden ? "opacity-60" : ""}`}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-medium">{item.question}</p>

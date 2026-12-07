@@ -1,14 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export function SampleTag({ label = "Ejemplo" }: { label?: string }) {
-  return (
-    <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-      {label}
-    </span>
-  );
-}
-
 export function PageHeader({
   eyebrow,
   title,
@@ -36,12 +28,10 @@ export function KpiCard({
   label,
   value,
   note,
-  sample,
 }: {
   label: string;
   value: string | number;
   note?: string;
-  sample?: boolean;
 }) {
   return (
     <div className="rounded-2xl border bg-card p-5">
@@ -49,7 +39,6 @@ export function KpiCard({
       <p className="mt-3 text-3xl font-semibold tracking-tight">{value}</p>
       <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
         {note}
-        {sample ? <SampleTag /> : null}
       </p>
     </div>
   );
@@ -59,14 +48,12 @@ export function Panel({
   title,
   subtitle,
   action,
-  sample,
   className,
   children,
 }: {
   title: string;
   subtitle?: string;
   action?: ReactNode;
-  sample?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -76,7 +63,6 @@ export function Panel({
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold">
             {title}
-            {sample ? <SampleTag /> : null}
           </h2>
           {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
         </div>
@@ -119,6 +105,33 @@ export function SalesChart({ points, labels }: { points: number[]; labels: strin
           <span key={label}>{label}</span>
         ))}
       </div>
+    </div>
+  );
+}
+/** Card that holds an admin table: Nexo card look, horizontal scroll on small screens. */
+export function TableCard({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={cn("overflow-hidden rounded-2xl border bg-card", className)}>{children}</div>;
+}
+
+/** Empty state for admin lists: centred icon and message inside a card. */
+export function EmptyState({
+  icon,
+  children,
+  className,
+}: {
+  icon?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col items-center gap-3 rounded-2xl border bg-card p-10 text-center text-muted-foreground",
+        className
+      )}
+    >
+      {icon}
+      <div className="text-sm">{children}</div>
     </div>
   );
 }

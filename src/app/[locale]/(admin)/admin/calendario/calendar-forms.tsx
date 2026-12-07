@@ -173,7 +173,7 @@ export function HolidayManager({
           {en ? "Add" : "Agregar"}
         </Button>
       </div>
-      <ul className="divide-y rounded-lg border text-sm">
+      <ul className="divide-y rounded-2xl border bg-card text-sm">
         {holidays.map((holiday) => (
           <li key={holiday.day} className="flex items-center justify-between gap-3 px-4 py-2">
             <span>

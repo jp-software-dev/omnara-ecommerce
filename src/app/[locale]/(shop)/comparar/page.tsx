@@ -47,10 +47,13 @@ export default async function ComparePage({
 
   if (products.length < 2) {
     return (
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-        <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
-        <p className="mt-3 text-muted-foreground">{products.length === 0 ? t.empty : t.one}</p>
-        <Link href="/" className="mt-4 inline-block text-sm font-medium underline underline-offset-4">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 md:py-10">
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "Compare" : "Comparador"}</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+        </div>
+        <p className="mt-6 rounded-2xl border bg-card p-8 text-center text-muted-foreground">{products.length === 0 ? t.empty : t.one}</p>
+        <Link href="/" className="mt-4 inline-block text-sm font-semibold text-brand-strong underline underline-offset-4">
           {t.browse}
         </Link>
       </main>
@@ -94,7 +97,7 @@ export default async function ComparePage({
       label: t.soldBy,
       render: (p) =>
         p.business ? (
-          <Link href={`/negocio/${p.business.slug}`} className="underline underline-offset-4">
+          <Link href={`/negocio/${p.business.slug}`} className="text-brand-strong underline underline-offset-4">
             {p.business.name}
           </Link>
         ) : (
@@ -145,14 +148,17 @@ export default async function ComparePage({
   ];
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 md:py-10">
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "Compare" : "Comparador"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+      </div>
 
-      <div className="mt-6 overflow-x-auto rounded-xl border">
+      <div className="mt-6 overflow-x-auto rounded-2xl border bg-card">
         <table className="w-full min-w-[640px] border-collapse text-sm">
           <thead>
             <tr className="border-b align-top">
-              <th scope="col" className="sticky left-0 w-36 bg-background p-3 text-left font-medium text-muted-foreground">
+              <th scope="col" className="sticky left-0 w-36 bg-card p-3 text-left font-medium text-muted-foreground">
                 <span className="sr-only">{t.title}</span>
               </th>
               {products.map((p) => {
@@ -190,7 +196,7 @@ export default async function ComparePage({
               <tr key={row.label} className="border-b last:border-0">
                 <th
                   scope="row"
-                  className="sticky left-0 bg-background p-3 text-left align-top font-medium text-muted-foreground"
+                  className="sticky left-0 bg-card p-3 text-left align-top font-medium text-muted-foreground"
                 >
                   {index === rows.length - attributeKeys.length && attributeKeys.length > 0 ? (
                     <span className="block text-xs uppercase tracking-wide">{t.specs}</span>

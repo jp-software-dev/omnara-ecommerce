@@ -23,21 +23,24 @@ export default async function AdminMessagesPage({
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{locale === "en" ? "Platform" : "Plataforma"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+      </div>
 
       {messages.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">{t.empty}</p>
+        <p className="mt-6 rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">{t.empty}</p>
       ) : (
         <ul className="mt-6 flex flex-col gap-4">
           {messages.map((message) => (
-            <li key={message.id} className="rounded-lg border p-4">
+            <li key={message.id} className="rounded-2xl border bg-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-medium">
                     {message.name} <span className="text-muted-foreground">· {message.email}</span>
                   </p>
                   {message.subject ? <p className="text-sm font-medium">{message.subject}</p> : null}
-                  <p className="mt-1 text-sm text-muted-foreground">{message.message}</p>
+                  <p className="mt-2 text-muted-foreground">{message.message}</p>
                   <p className="mt-2 text-xs text-muted-foreground">
                     {new Date(message.created_at).toLocaleString(locale === "en" ? "en-US" : "es-MX")}
                   </p>
