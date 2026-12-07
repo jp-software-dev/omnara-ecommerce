@@ -875,6 +875,29 @@ begin
     end if;
   end;
 
+  -- 19. Sales by day: one row per day (7 by default, 1 to 90), private to the seller and admins ----
+  declare
+    v_n integer;
+  begin
+    perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+    select count(*) into v_n from public.seller_sales_by_day(v_admin);
+    if v_n <> 7 then raise exception 'FAIL: expected 7 days by default, got %', v_n; end if;
+    select count(*) into v_n from public.seller_sales_by_day(v_admin, 500);
+    if v_n <> 90 then raise exception 'FAIL: days were not capped at 90, got %', v_n; end if;
+    select count(*) into v_n from public.seller_sales_by_day(v_admin, 0);
+    if v_n <> 1 then raise exception 'FAIL: days were not raised to 1, got %', v_n; end if;
+
+    perform set_config('request.jwt.claims',
+      json_build_object('sub', '00000000-0000-0000-0000-0000000000aa', 'role', 'authenticated')::text, true);
+    begin
+      perform * from public.seller_sales_by_day(v_admin, 7);
+      raise exception 'FAIL: a non-admin read another seller''s sales';
+    exception when others then
+      if sqlerrm <> 'Not allowed' then raise exception 'FAIL: unexpected error %', sqlerrm; end if;
+    end;
+    perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+  end;
+
   raise notice 'ALL CHECKS PASSED';
 end $$;
 
