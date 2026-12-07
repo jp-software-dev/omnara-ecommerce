@@ -724,6 +724,157 @@ begin
     if sqlerrm <> 'Not allowed' then raise exception 'FAIL: unexpected error %', sqlerrm; end if;
   end;
 
+  perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+
+  -- 15. Store verification: a seller cannot verify itself, change its type or go official ----
+  declare
+    v_seller uuid := gen_random_uuid();
+    v_biz uuid;
+    v_row public.businesses%rowtype;
+  begin
+    insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+      (v_seller, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'v15@example.invalid', '{}', now(), now());
+    update public.profiles set role = 'vendor' where id = v_seller;
+    insert into public.businesses (owner_id, slug, name)
+    values (v_seller, 'check-15-' || substr(v_seller::text, 1, 8), 'Check 15')
+    returning id into v_biz;
+
+    perform set_config('request.jwt.claims', json_build_object('sub', v_seller, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    update public.businesses
+       set verified_at = now(), is_official = true, seller_type = 'individual', tagline = 'Mi lema'
+     where id = v_biz;
+    reset role;
+    select * into v_row from public.businesses where id = v_biz;
+    if v_row.verified_at is not null or v_row.is_official or v_row.seller_type <> 'professional' then
+      raise exception 'FAIL: a seller changed an admin-only store field';
+    end if;
+    if v_row.tagline is distinct from 'Mi lema' then
+      raise exception 'FAIL: a seller must be able to change their own tagline';
+    end if;
+
+    perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+    execute 'set local role authenticated';
+    update public.businesses
+       set verified_at = now(), is_official = true, seller_type = 'individual'
+     where id = v_biz;
+    reset role;
+    select * into v_row from public.businesses where id = v_biz;
+    if v_row.verified_at is null or not v_row.is_official or v_row.seller_type <> 'individual' then
+      raise exception 'FAIL: an admin must be able to verify a store, mark it official and set its type';
+    end if;
+  end;
+
+  -- 16. Following stores: once per customer, only in one's own name, private list, public count ----
+  declare
+    v_u1 uuid := gen_random_uuid();
+    v_u2 uuid := gen_random_uuid();
+    v_biz uuid;
+    v_seen int;
+    v_count int;
+  begin
+    select id into v_biz from public.businesses limit 1;
+    if v_biz is null then
+      raise notice 'SKIP: no stores, follow checks skipped';
+    else
+      insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+        (v_u1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'f1@example.invalid', '{}', now(), now()),
+        (v_u2, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'f2@example.invalid', '{}', now(), now());
+      v_count := public.business_followers_count(v_biz);
+
+      perform set_config('request.jwt.claims', json_build_object('sub', v_u1, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      insert into public.business_follows (user_id, business_id) values (v_u1, v_biz);
+      begin
+        insert into public.business_follows (user_id, business_id) values (v_u1, v_biz);
+        raise exception 'FAIL: a customer followed the same store twice';
+      exception when unique_violation then null;
+      end;
+      begin
+        insert into public.business_follows (user_id, business_id) values (v_u2, v_biz);
+        raise exception 'FAIL: a customer followed a store in someone else''s name';
+      exception when insufficient_privilege then null;
+      end;
+      reset role;
+
+      perform set_config('request.jwt.claims', json_build_object('sub', v_u2, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      select count(*) into v_seen from public.business_follows where business_id = v_biz;
+      reset role;
+      if v_seen <> 0 then
+        raise exception 'FAIL: a customer can see who else follows a store';
+      end if;
+
+      perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+      execute 'set local role anon';
+      v_seen := public.business_followers_count(v_biz);
+      reset role;
+      if v_seen <> v_count + 1 then
+        raise exception 'FAIL: the public follower count is wrong (expected %, got %)', v_count + 1, v_seen;
+      end if;
+      perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+    end if;
+  end;
+
+  -- 17. Product ratings count only reviews that are not hidden ----
+  declare
+    v_prod uuid;
+    v_r1 uuid := gen_random_uuid();
+    v_r2 uuid := gen_random_uuid();
+    v_before int;
+    v_after int;
+  begin
+    select id into v_prod from public.products where status = 'active' limit 1;
+    if v_prod is null then
+      raise notice 'SKIP: no products, rating checks skipped';
+    else
+      insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+        (v_r1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'r1@example.invalid', '{}', now(), now()),
+        (v_r2, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'r2@example.invalid', '{}', now(), now());
+      select coalesce((select review_count from public.product_ratings where product_id = v_prod), 0) into v_before;
+      -- a new review is always visible; an admin (the current user) hides one afterwards
+      insert into public.reviews (product_id, user_id, rating) values
+        (v_prod, v_r1, 5),
+        (v_prod, v_r2, 1);
+      update public.reviews set is_hidden = true where product_id = v_prod and user_id = v_r2;
+      select coalesce((select review_count from public.product_ratings where product_id = v_prod), 0) into v_after;
+      if v_after <> v_before + 1 then
+        raise exception 'FAIL: product_ratings must count only visible reviews (% -> %)', v_before, v_after;
+      end if;
+    end if;
+  end;
+
+  -- 18. Check constraints: offer price above the price, return window 0 to 90 days ----
+  declare
+    v_prod uuid;
+    v_biz uuid;
+  begin
+    select id into v_prod from public.products limit 1;
+    select id into v_biz from public.businesses limit 1;
+    if v_prod is not null then
+      begin
+        update public.products set compare_at_price_mxn_cents = base_price_mxn_cents where id = v_prod;
+        raise exception 'FAIL: a reference price equal to the price was accepted';
+      exception when check_violation then null;
+      end;
+      update public.products set compare_at_price_mxn_cents = base_price_mxn_cents + 1 where id = v_prod;
+      update public.products set compare_at_price_mxn_cents = null where id = v_prod;
+    end if;
+    if v_biz is not null then
+      begin
+        update public.businesses set return_window_days = 91 where id = v_biz;
+        raise exception 'FAIL: a 91-day return window was accepted';
+      exception when check_violation then null;
+      end;
+      begin
+        update public.businesses set return_window_days = -1 where id = v_biz;
+        raise exception 'FAIL: a negative return window was accepted';
+      exception when check_violation then null;
+      end;
+      update public.businesses set return_window_days = 90 where id = v_biz;
+    end if;
+  end;
+
   raise notice 'ALL CHECKS PASSED';
 end $$;
 
