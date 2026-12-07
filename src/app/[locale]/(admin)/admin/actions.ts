@@ -566,6 +566,51 @@ export async function createPromoCode(rawInput: {
   revalidatePath("/[locale]/(admin)/admin/promociones", "page");
 }
 
+// Store coupons: a seller creates them for their own store (RLS lets nobody else touch them) and
+// they only discount that store's part of an order.
+export async function createStoreCoupon(rawInput: {
+  code: string;
+  discountType: "percentage" | "fixed";
+  discountValue: number;
+  minOrderCents: number;
+  usageLimit: number | null;
+}) {
+  const input = parseOrThrow(promoSchema, rawInput);
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Debes iniciar sesión.");
+  const { data: business } = await supabase
+    .from("businesses")
+    .select("id")
+    .eq("owner_id", user.id)
+    .maybeSingle();
+  if (!business) throw new Error("Solo una tienda puede crear cupones.");
+
+  const { error } = await supabase.from("business_coupons").insert({
+    business_id: business.id,
+    code: input.code.trim().toUpperCase(),
+    discount_type: input.discountType,
+    discount_value: input.discountValue,
+    min_order_cents: input.minOrderCents,
+    usage_limit: input.usageLimit,
+  });
+  if (error) {
+    if (error.code === "23505") throw new Error("Ya existe un cupón con ese código.");
+    if (error.message.includes("already")) throw new Error("Ese código ya existe como código de la plataforma.");
+    throw error;
+  }
+  revalidatePath("/[locale]/(admin)/admin/promociones", "page");
+}
+
+export async function setStoreCouponActive(id: string, isActive: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("business_coupons").update({ is_active: isActive }).eq("id", id);
+  if (error) throw error;
+  revalidatePath("/[locale]/(admin)/admin/promociones", "page");
+}
+
 const USER_ROLES = ["admin", "vendor", "customer"] as const;
 
 export async function updateUserRole(userId: string, role: string) {

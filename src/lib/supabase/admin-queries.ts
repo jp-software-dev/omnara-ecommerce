@@ -385,3 +385,14 @@ export async function getRecentPayouts(limit = 4) {
   if (error) return [];
   return data ?? [];
 }
+
+/** Store coupons the signed-in user may see: a seller's own, every store's for an admin (RLS). */
+export async function getStoreCoupons() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("business_coupons")
+    .select("id, code, discount_type, discount_value, min_order_cents, usage_limit, times_used, is_active, businesses(name)")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}

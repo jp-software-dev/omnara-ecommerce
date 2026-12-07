@@ -1490,6 +1490,25 @@ export async function validatePromoCode(
   return data as PromoCodeValidation;
 }
 
+/**
+ * Like validatePromoCode, but also accepts a store coupon, which only discounts the part of the cart
+ * that belongs to its store. `lines` is the cart as MXN amounts per seller (null = Omnara's own store).
+ */
+export async function validateCoupon(
+  rawCode: string,
+  lines: { vendorId: string | null; amountMxnCents: number }[]
+): Promise<PromoCodeValidation | { valid: false; reason: "wrong_store" }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("validate_coupon", {
+    p_code: rawCode,
+    p_lines: lines.map((line) => ({ vendor_id: line.vendorId, amount_mxn: Math.round(line.amountMxnCents) })),
+  });
+  if (error || !data || typeof data !== "object" || Array.isArray(data)) {
+    return { valid: false, reason: "not_found" };
+  }
+  return data as PromoCodeValidation;
+}
+
 export async function getOrderDetail(orderId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase

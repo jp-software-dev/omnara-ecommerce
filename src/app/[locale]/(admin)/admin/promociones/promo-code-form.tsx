@@ -13,9 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createPromoCode } from "../actions";
+import { createPromoCode, createStoreCoupon } from "../actions";
 
-export function PromoCodeForm({ locale }: { locale: string }) {
+export function PromoCodeForm({ locale, store = false }: { locale: string; store?: boolean }) {
   const router = useRouter();
   const [code, setCode] = useState("");
   const [discountType, setDiscountType] = useState<"percentage" | "fixed">("percentage");
@@ -32,16 +32,16 @@ export function PromoCodeForm({ locale }: { locale: string }) {
     value: discountType === "percentage" ? (locale === "en" ? "Percent off" : "% de descuento") : (locale === "en" ? "Amount off (MXN)" : "Monto de descuento (MXN)"),
     minOrder: locale === "en" ? "Minimum order (MXN)" : "Pedido mínimo (MXN)",
     usageLimit: locale === "en" ? "Usage limit (optional)" : "Límite de usos (opcional)",
-    create: locale === "en" ? "Create code" : "Crear código",
+    create: store ? (locale === "en" ? "Create coupon" : "Crear cupón") : locale === "en" ? "Create code" : "Crear código",
     creating: locale === "en" ? "Creating..." : "Creando...",
-    success: locale === "en" ? "Promo code created." : "Código promocional creado.",
+    success: store ? (locale === "en" ? "Coupon created." : "Cupón creado.") : locale === "en" ? "Promo code created." : "Código promocional creado.",
   };
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setLoading(true);
     try {
-      await createPromoCode({
+      await (store ? createStoreCoupon : createPromoCode)({
         code,
         discountType,
         // Convention: discount_value is a 0-100 percentage for "percentage",

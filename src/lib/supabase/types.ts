@@ -138,6 +138,63 @@ export type Database = {
         }
         Relationships: []
       }
+      business_coupons: {
+        Row: {
+          business_id: string
+          code: string
+          created_at: string
+          discount_type: string
+          discount_value: number
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          min_order_cents: number
+          times_used: number
+          usage_limit: number | null
+        }
+        Insert: {
+          business_id: string
+          code: string
+          created_at?: string
+          discount_type: string
+          discount_value: number
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          min_order_cents?: number
+          times_used?: number
+          usage_limit?: number | null
+        }
+        Update: {
+          business_id?: string
+          code?: string
+          created_at?: string
+          discount_type?: string
+          discount_value?: number
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          min_order_cents?: number
+          times_used?: number
+          usage_limit?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_coupons_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_ratings"
+            referencedColumns: ["business_id"]
+          },
+          {
+            foreignKeyName: "business_coupons_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_follows: {
         Row: {
           business_id: string
@@ -697,6 +754,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          store_coupon_id: string | null
           billing_address_id: string | null
           created_at: string
           currency: string
@@ -719,6 +777,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          store_coupon_id?: string | null
           billing_address_id?: string | null
           created_at?: string
           currency?: string
@@ -741,6 +800,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          store_coupon_id?: string | null
           billing_address_id?: string | null
           created_at?: string
           currency?: string
@@ -1612,6 +1672,10 @@ export type Database = {
       }
       shipments: {
         Row: {
+          discount_cents: number
+          shipping_cents: number
+          subtotal_cents: number
+          total_cents: number
           carrier: string | null
           completed_at: string | null
           created_at: string
@@ -1631,6 +1695,10 @@ export type Database = {
           vendor_id: string | null
         }
         Insert: {
+          discount_cents?: number
+          shipping_cents?: number
+          subtotal_cents?: number
+          total_cents?: number
           carrier?: string | null
           completed_at?: string | null
           created_at?: string
@@ -1650,6 +1718,10 @@ export type Database = {
           vendor_id?: string | null
         }
         Update: {
+          discount_cents?: number
+          shipping_cents?: number
+          subtotal_cents?: number
+          total_cents?: number
           carrier?: string | null
           completed_at?: string | null
           created_at?: string
@@ -1975,6 +2047,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      validate_coupon: { Args: { p_code: string; p_lines: Json }; Returns: Json }
       validate_promo_code: {
         Args: { p_code: string; p_subtotal_mxn_cents: number }
         Returns: Json

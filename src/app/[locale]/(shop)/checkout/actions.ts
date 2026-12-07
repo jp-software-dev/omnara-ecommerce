@@ -11,6 +11,7 @@ import {
   getMyAddresses,
   getVariantsForCheckout,
   validatePromoCode,
+  validateCoupon,
 } from "@/lib/supabase/queries";
 import { addressSchema, type AddressInput } from "@/lib/addresses";
 import { pickLocale, convertToUsd } from "@/lib/format";
@@ -88,8 +89,11 @@ export async function getStoreShippingInfo(
   return result;
 }
 
-export async function previewPromoCode(code: string, subtotalMxnCents: number) {
-  return validatePromoCode(code, subtotalMxnCents);
+export async function previewPromoCode(
+  code: string,
+  lines: { vendorId: string | null; amountMxnCents: number }[]
+) {
+  return validateCoupon(code, lines);
 }
 
 export async function createCheckoutSession({

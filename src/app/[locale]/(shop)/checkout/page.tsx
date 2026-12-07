@@ -266,7 +266,10 @@ export default function CheckoutPage({
     if (!promoInput.trim()) return;
     setPromoChecking(true);
     try {
-      const result = await previewPromoCode(promoInput.trim(), subtotal);
+      const result = await previewPromoCode(
+        promoInput.trim(),
+        items.map((item) => ({ vendorId: item.vendorId ?? null, amountMxnCents: item.unitPriceMxnCents * item.quantity }))
+      );
       if (result.valid) {
         setAppliedPromo({ code: promoInput.trim().toUpperCase(), discountMxnCents: result.discountCents });
         toast.success(t.promoApplied);
