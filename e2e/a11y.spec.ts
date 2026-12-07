@@ -11,6 +11,11 @@ const PAGES = [
   "/es/login",
   "/es/ayuda",
   "/es/terminos",
+  // Public pages of the Nexo redesign
+  "/es/negocio/cafe-estudiantil",
+  "/es/vender",
+  "/es/signup",
+  "/es/recuperar",
 ];
 
 for (const path of PAGES) {

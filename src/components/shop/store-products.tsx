@@ -187,7 +187,7 @@ export function StoreProducts({
               setPage(1);
             }}
           >
-            <SelectTrigger className="h-11 w-full sm:w-60">
+            <SelectTrigger className="h-11 w-full sm:w-60" aria-label={`${text.prefix}: ${text[sort]}`}>
               <SelectValue>
                 {(value: SortOption) => `${text.prefix}: ${text[value]}`}
               </SelectValue>
