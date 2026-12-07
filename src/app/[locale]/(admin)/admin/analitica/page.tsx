@@ -36,26 +36,29 @@ export default async function AdminAnalyticsPage({
 
   return (
     <main className="flex-1 p-6 md:p-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{t.scope}</p>
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{locale === "en" ? "Metrics" : "Métricas"}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>
+      </div>
+      <p className="mt-2 text-muted-foreground">{t.scope}</p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border p-5">
+        <div className="rounded-2xl border bg-card p-5">
           <p className="text-sm text-muted-foreground">{t.revenue30d}</p>
-          <p className="mt-1 text-2xl font-semibold">{formatPrice(totalRevenueCents, "MXN", locale)}</p>
+          <p className="mt-3 text-3xl font-semibold tracking-tight">{formatPrice(totalRevenueCents, "MXN", locale)}</p>
         </div>
-        <div className="rounded-lg border p-5">
+        <div className="rounded-2xl border bg-card p-5">
           <p className="text-sm text-muted-foreground">{t.orders30d}</p>
-          <p className="mt-1 text-2xl font-semibold">{paidOrders}</p>
+          <p className="mt-3 text-3xl font-semibold tracking-tight">{paidOrders}</p>
         </div>
-        <div className="rounded-lg border p-5">
+        <div className="rounded-2xl border bg-card p-5">
           <p className="text-sm text-muted-foreground">{t.avgOrder}</p>
-          <p className="mt-1 text-2xl font-semibold">{formatPrice(avgOrderCents, "MXN", locale)}</p>
+          <p className="mt-3 text-3xl font-semibold tracking-tight">{formatPrice(avgOrderCents, "MXN", locale)}</p>
         </div>
       </div>
 
-      <div className="mt-6 rounded-lg border p-5">
-        <p className="mb-4 text-sm font-medium">{t.revenueChart}</p>
+      <div className="mt-6 rounded-2xl border bg-card p-6">
+        <p className="mb-4 text-xl font-semibold">{t.revenueChart}</p>
         {totalRevenueCents > 0 ? (
           <SimpleBarChart
             data={revenueByDay.map((d) => ({ label: d.day, value: d.totalCents }))}
@@ -66,8 +69,8 @@ export default async function AdminAnalyticsPage({
         )}
       </div>
 
-      <div className="mt-6 rounded-lg border p-5">
-        <p className="mb-4 text-sm font-medium">{t.topProducts}</p>
+      <div className="mt-6 rounded-2xl border bg-card p-6">
+        <p className="mb-4 text-xl font-semibold">{t.topProducts}</p>
         {topProducts.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t.noData}</p>
         ) : (
