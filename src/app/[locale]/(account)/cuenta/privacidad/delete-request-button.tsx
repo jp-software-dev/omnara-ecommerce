@@ -29,7 +29,7 @@ export function DeleteRequestButton({ locale }: { locale: string }) {
   }
 
   return (
-    <Button type="button" variant="destructive" size="sm" disabled={pending} onClick={request}>
+    <Button type="button" variant="destructive" size="lg" className="h-11" disabled={pending} onClick={request}>
       {en ? "Request account deletion" : "Solicitar eliminar mi cuenta"}
     </Button>
   );

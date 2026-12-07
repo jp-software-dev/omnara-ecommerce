@@ -84,7 +84,7 @@ export function ApplicationForm({ locale }: { locale: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-lg rounded-lg border p-5">
+    <form onSubmit={handleSubmit} className="max-w-2xl rounded-2xl border bg-card p-6 md:p-8">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="app-name">{t.name}</FieldLabel>
@@ -117,11 +117,11 @@ export function ApplicationForm({ locale }: { locale: string }) {
             type="file"
             accept={DOC_TYPES.join(",")}
             required
-            className="text-sm file:mr-3 file:rounded-md file:border file:bg-muted file:px-3 file:py-1.5 file:text-sm"
+            className="text-sm text-muted-foreground file:mr-3 file:h-9 file:rounded-lg file:border-0 file:bg-brand-soft file:px-3 file:text-sm file:font-semibold file:text-brand-strong"
           />
           <p className="text-xs text-muted-foreground">{t.documentHint}</p>
         </Field>
-        <Button type="submit" disabled={loading}>
+        <Button type="submit" size="lg" className="h-11" disabled={loading}>
           {loading ? t.sending : t.submit}
         </Button>
       </FieldGroup>
