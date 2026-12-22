@@ -1215,6 +1215,8 @@ begin
         if v_n <> 0 then raise exception 'FAIL: a seller edited another seller''s business'; end if;
       end if;
       if v_var is not null then
+        select count(*) into v_n from public.product_variants where id = v_var;
+        if v_n <> 1 then raise exception 'FAIL: a seller could not read their own stock'; end if;
         update public.product_variants set stock_quantity = stock_quantity + 1 where id = v_var;
         get diagnostics v_n = row_count;
         if v_n <> 1 then raise exception 'FAIL: the seller could not change the stock of their own variant'; end if;
