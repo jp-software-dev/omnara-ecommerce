@@ -33,12 +33,11 @@ export async function Header({ locale }: { locale: string }) {
   const displayName =
     (meta?.full_name ?? meta?.name)?.split(" ")[0] ?? user?.email?.split("@")[0] ?? null;
 
-  // Ofertas, Segunda mano y Tienda oficial apuntan a /buscar hasta que existan sus páginas.
   const navItems = [
-    { href: "/buscar", label: es ? "Ofertas" : "Deals" },
+    { href: "/buscar?filtro=ofertas", label: es ? "Ofertas" : "Deals" },
     { href: "/negocios", label: es ? "Tiendas" : "Stores" },
-    { href: "/buscar", label: es ? "Segunda mano" : "Second-hand" },
-    { href: "/buscar", label: es ? "Tienda oficial" : "Official store" },
+    { href: "/buscar?filtro=usado", label: es ? "Segunda mano" : "Second-hand" },
+    { href: "/buscar?filtro=oficial", label: es ? "Tienda oficial" : "Official store" },
   ];
 
   const navLink =
@@ -80,7 +79,7 @@ export async function Header({ locale }: { locale: string }) {
         </Sheet>
 
         <Link href="/" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground" aria-hidden>
             <ShoppingBag className="size-4" />
           </div>
           {t("brand")}
@@ -139,7 +138,7 @@ export async function Header({ locale }: { locale: string }) {
           ))}
           <Link
             href="/vender"
-            className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-brand-strong hover:underline"
+            className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-link hover:underline"
           >
             {es ? "Vender en" : "Sell on"} {t("brand")}
             <ArrowRight className="size-4" />

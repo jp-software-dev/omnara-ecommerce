@@ -1,40 +1,81 @@
 import { SearchX } from "lucide-react";
 import { ProductCard } from "@/components/shop/product-card";
+import { Link } from "@/i18n/navigation";
+import { CATALOG_FILTERS, matchesCatalogFilter, parseCatalogFilter } from "@/lib/catalog-filter";
 import { getCachedSearchProducts } from "@/lib/supabase/queries";
+import { cn } from "@/lib/utils";
 
 export default async function SearchPage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; filtro?: string }>;
 }) {
   const { locale } = await params;
-  const { q = "" } = await searchParams;
-  const products = q ? await getCachedSearchProducts(q) : [];
+  const { q = "", filtro } = await searchParams;
+  const filter = parseCatalogFilter(filtro);
+  const products = (await getCachedSearchProducts(q)).filter((product) =>
+    matchesCatalogFilter(product, filter)
+  );
 
-  const t = {
-    eyebrow: locale === "en" ? "Search" : "Búsqueda",
-    title: locale === "en" ? "Search results" : "Resultados de búsqueda",
-    empty:
-      locale === "en"
-        ? `No products found for "${q}".`
-        : `No encontramos productos para "${q}".`,
-    prompt: locale === "en" ? "Search for something above." : "Busca algo usando la barra de arriba.",
+  const en = locale === "en";
+  const labels = {
+    ofertas: en ? "Deals" : "Ofertas",
+    usado: en ? "Second-hand" : "Segunda mano",
+    oficial: en ? "Official store" : "Tienda oficial",
+  };
+  const title = q
+    ? en ? "Search results" : "Resultados de búsqueda"
+    : filter ? labels[filter] : en ? "All products" : "Todos los productos";
+  const empty = q
+    ? en ? `No products found for "${q}".` : `No encontramos productos para "${q}".`
+    : en ? "There are no products here yet." : "Todavía no hay productos en esta sección.";
+
+  const chips = [
+    { key: null, label: en ? "All" : "Todo" },
+    ...CATALOG_FILTERS.map((key) => ({ key, label: labels[key] })),
+  ];
+  const chipHref = (key: string | null) => {
+    const query = new URLSearchParams();
+    if (q) query.set("q", q);
+    if (key) query.set("filtro", key);
+    const text = query.toString();
+    return text ? `/buscar?${text}` : "/buscar";
   };
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 md:py-10">
-      <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{t.eyebrow}</p>
+      <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">
+        {en ? "Catalog" : "Catálogo"}
+      </p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">
-        {t.title}
+        {title}
         {q ? <span className="text-muted-foreground"> — &ldquo;{q}&rdquo;</span> : null}
       </h1>
+
+      <nav aria-label={en ? "Filters" : "Filtros"} className="mt-5 flex flex-wrap gap-2">
+        {chips.map((chip) => (
+          <Link
+            key={chip.label}
+            href={chipHref(chip.key)}
+            aria-current={filter === chip.key ? "page" : undefined}
+            className={cn(
+              "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+              filter === chip.key
+                ? "border-brand bg-brand text-brand-foreground"
+                : "bg-card hover:bg-brand-soft"
+            )}
+          >
+            {chip.label}
+          </Link>
+        ))}
+      </nav>
 
       {products.length === 0 ? (
         <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border bg-card p-10 text-center">
           <SearchX className="size-10 text-muted-foreground" />
-          <p className="text-muted-foreground">{q ? t.empty : t.prompt}</p>
+          <p className="text-muted-foreground">{empty}</p>
         </div>
       ) : (
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">

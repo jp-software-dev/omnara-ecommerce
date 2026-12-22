@@ -40,7 +40,7 @@ export function CompareToggle({
       aria-pressed={active}
       className={cn(
         "inline-flex items-center gap-1 rounded-full border bg-background/90 px-2.5 py-1 text-xs font-medium backdrop-blur transition-colors hover:bg-background",
-        active && "border-primary text-primary",
+        active && "border-primary text-link",
         className
       )}
     >

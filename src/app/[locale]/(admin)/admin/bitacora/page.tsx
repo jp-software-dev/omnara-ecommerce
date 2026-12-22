@@ -77,7 +77,7 @@ export default async function AdminAuditLogPage({
       <nav className="mt-4 flex flex-wrap gap-2 text-sm" aria-label={en ? "Filter" : "Filtrar"}>
         <Link
           href="/admin/bitacora"
-          className={`rounded-full border px-3 py-1 ${table ? "" : "border-primary text-primary"}`}
+          className={`rounded-full border px-3 py-1 ${table ? "" : "border-primary text-link"}`}
         >
           {en ? "All" : "Todo"}
         </Link>
@@ -85,7 +85,7 @@ export default async function AdminAuditLogPage({
           <Link
             key={key}
             href={`/admin/bitacora?t=${key}`}
-            className={`rounded-full border px-3 py-1 ${table === key ? "border-primary text-primary" : ""}`}
+            className={`rounded-full border px-3 py-1 ${table === key ? "border-primary text-link" : ""}`}
           >
             {label[en ? "en" : "es"]}
           </Link>

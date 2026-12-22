@@ -28,7 +28,7 @@ export function Providers({
   }, [usdExchangeRate]);
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+    <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light">
       {children}
       <Toaster />
     </ThemeProvider>
