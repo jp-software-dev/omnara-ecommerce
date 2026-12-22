@@ -288,7 +288,7 @@ import {
 const btnPrimary =
   "inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90";
 const btnLight =
-  "inline-flex h-11 items-center justify-center rounded-lg bg-white px-5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-white/90";
+  "inline-flex h-11 items-center justify-center rounded-lg bg-white px-5 text-sm font-semibold text-link transition-colors hover:bg-white/90";
 const btnOutline =
   "inline-flex h-11 items-center justify-center gap-2 rounded-lg border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted";
 
@@ -323,7 +323,7 @@ export default async function HomePage({
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-16 px-4 pt-6 pb-16">
       {/* 1. Hero */}
-      <section className="grid overflow-hidden rounded-3xl bg-neutral-950 text-white md:grid-cols-[1fr_1.05fr] dark:bg-card">
+      <section className="grid overflow-hidden rounded-3xl bg-brand text-brand-foreground md:grid-cols-[1fr_1.05fr]">
         <div className="flex flex-col justify-center gap-6 p-8 md:p-12">
           <span className="w-fit rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand-strong">
             {t("heroTag")}
@@ -333,7 +333,7 @@ export default async function HomePage({
             <br />
             {t("heroTitleLine2")}
           </h1>
-          <p className="max-w-md text-base text-white/70">
+          <p className="max-w-md text-base text-white/85">
             {t("heroText")}
           </p>
           <div className="flex flex-wrap gap-3">
@@ -345,7 +345,7 @@ export default async function HomePage({
               {t("meetStores")}
             </Link>
           </div>
-          <p className="text-xs text-white/50">
+          <p className="text-xs text-white/80">
             {t("heroFootnote")}
           </p>
         </div>
@@ -370,13 +370,13 @@ export default async function HomePage({
               href={`/negocio/${heroStore.slug}`}
               className="absolute right-4 bottom-4 left-4 rounded-xl bg-card p-4 text-card-foreground shadow-lg sm:right-auto sm:w-80"
             >
-              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              <p className="text-xs font-medium tracking-wide text-brand-strong uppercase">
                 {heroStore.name} · {heroStore.seller_type === "individual" ? t("individual") : t("professional")}
               </p>
               <p className="mt-1 font-heading text-lg font-semibold">
                 {heroStore.tagline ?? heroStore.name}
               </p>
-              <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-brand-strong">
+              <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-link">
                 {t("visitStore")}
                 <ArrowRight className="size-4" />
               </p>
@@ -392,7 +392,7 @@ export default async function HomePage({
               <p className="mt-1 font-heading text-lg font-semibold">
                 {pickLocale(heroCategory.name, locale)}
               </p>
-              <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-brand-strong">
+              <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-link">
                 {t("seeCategory")}
                 <ArrowRight className="size-4" />
               </p>
@@ -450,7 +450,7 @@ export default async function HomePage({
           <SectionHeader
             title={t("dealsTitle")}
             subtitle={t("dealsSubtitle")}
-            href="/buscar"
+            href="/buscar?filtro=ofertas"
             linkLabel={t("exploreDeals")}
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -499,7 +499,7 @@ export default async function HomePage({
           <p className="text-muted-foreground">
             {t("usedText")}
           </p>
-          <Link href="/buscar" className={`${btnOutline} mt-2 w-fit`}>
+          <Link href="/buscar?filtro=usado" className={`${btnOutline} mt-2 w-fit`}>
             {t("exploreUsed")}
           </Link>
         </div>
@@ -534,7 +534,7 @@ export default async function HomePage({
         <div className="grid gap-4 md:grid-cols-3">
           {steps.map((step) => (
             <div key={step.n} className="rounded-2xl border bg-card p-6">
-              <p className="font-heading text-2xl font-semibold text-brand-strong">{step.n}</p>
+              <p className="font-heading text-2xl font-semibold text-link">{step.n}</p>
               <h3 className="mt-3 text-lg font-semibold">{t(step.title)}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{t(step.text)}</p>
             </div>
@@ -543,7 +543,7 @@ export default async function HomePage({
       </section>
 
       {/* 9. Información importa */}
-      <section className="flex gap-4 rounded-2xl bg-brand-soft p-6">
+      <section className="flex gap-4 rounded-2xl bg-info-soft p-6">
         <ShieldCheck className="mt-1 size-7 shrink-0 text-brand-strong" />
         <div>
           <h3 className="text-xl font-semibold">{t("infoTitle")}</h3>
@@ -552,7 +552,7 @@ export default async function HomePage({
           </p>
           <Link
             href="/ayuda"
-            className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand-strong hover:underline"
+            className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-link hover:underline"
           >
             {t("infoLink")}
             <ArrowRight className="size-4" />
@@ -561,13 +561,13 @@ export default async function HomePage({
       </section>
 
       {/* 10. Vender */}
-      <section className="flex flex-col gap-6 rounded-3xl bg-neutral-950 p-8 text-white md:flex-row md:items-center md:justify-between md:p-10 dark:bg-card">
+      <section className="flex flex-col gap-6 rounded-3xl bg-brand p-8 text-brand-foreground md:flex-row md:items-center md:justify-between md:p-10">
         <div className="max-w-xl">
-          <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+          <p className="text-xs font-semibold tracking-wide text-white/85 uppercase">
             {t("sellTag")}
           </p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight">{t("sellTitle")}</h2>
-          <p className="mt-2 text-white/70">
+          <p className="mt-2 text-white/85">
             {t("sellText")}
           </p>
         </div>
@@ -575,7 +575,7 @@ export default async function HomePage({
           <Link href="/vender" className={btnPrimary}>
             {t("sellCta")}
           </Link>
-          <p className="max-w-[14rem] text-center text-xs text-white/50">
+          <p className="max-w-[14rem] text-center text-xs text-white/80">
             {t("sellNote")}
           </p>
         </div>

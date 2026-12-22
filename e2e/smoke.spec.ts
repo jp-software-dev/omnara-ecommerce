@@ -59,3 +59,12 @@ test("the public business pages load", async ({ page }) => {
   await page.goto("/es/negocios");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
+
+test("the catalog and its filters list products instead of an empty search", async ({ page }) => {
+  await page.goto("/es/buscar");
+  await expect(page.getByRole("heading", { name: "Todos los productos" })).toBeVisible();
+  await expect(page.locator('main a[href*="/producto/"]').first()).toBeVisible();
+  await page.getByRole("navigation", { name: "Filtros" }).getByRole("link", { name: "Ofertas" }).click();
+  await expect(page).toHaveURL(/filtro=ofertas/);
+  await expect(page.getByRole("heading", { name: "Ofertas" })).toBeVisible();
+});

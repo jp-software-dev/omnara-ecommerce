@@ -92,7 +92,7 @@
 //         <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
 //         {/* Texto falso: luego viene de un campo "lema" de la tienda */}
 //         <div className="absolute inset-y-0 left-0 flex flex-col justify-center gap-2 p-6 sm:p-10">
-//           <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+//           <p className="text-xs font-semibold tracking-wide text-link uppercase">
 //             Hecho con cuidado
 //           </p>
 //           <p className="font-heading text-3xl leading-tight font-semibold text-white sm:text-4xl">
@@ -348,7 +348,7 @@ export default async function BusinessStorefrontPage({
         )}
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
         <div className="absolute inset-y-0 left-0 flex max-w-xl flex-col justify-center gap-2 p-6 sm:p-10">
-          <p className="text-xs font-semibold tracking-wide text-primary uppercase">
+          <p className="text-xs font-semibold tracking-wide text-link uppercase">
             {location || t("storeOnOmnara")}
           </p>
           <p className="font-heading text-3xl leading-tight font-semibold text-white sm:text-4xl">

@@ -171,7 +171,11 @@ export function ProductCard({
           />
         ) : null}
         {pill ? (
-          <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand-strong">
+          <span
+            className={`pointer-events-none absolute top-2 left-2 rounded-full px-2.5 py-1 text-xs font-medium ${
+              badge ? "bg-info-soft text-link" : "bg-brand-soft text-brand-strong"
+            }`}
+          >
             {pill}
           </span>
         ) : null}
@@ -189,7 +193,7 @@ export function ProductCard({
       <div className="space-y-1 px-1 pb-1">
         <p className="text-xs text-muted-foreground">{conditionLabel}</p>
         <p className="truncate leading-snug font-semibold">{pickLocale(product.name, locale)}</p>
-        <p className="truncate text-sm text-brand-strong">{seller}</p>
+        <p className="truncate text-sm text-link">{seller}</p>
         {product.rating ? (
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             <Star className="size-3 fill-current" />

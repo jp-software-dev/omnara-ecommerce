@@ -184,7 +184,7 @@ export function SectionHeader({
       {href && linkLabel ? (
         <Link
           href={href}
-          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-brand-strong hover:underline"
+          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-link hover:underline"
         >
           {linkLabel}
           <ArrowRight className="size-4" />
@@ -227,7 +227,7 @@ export function StoreCard({ store }: { store: HomeStore }) {
           {initials}
         </div>
         <div className="min-w-0">
-          <p className="font-semibold text-brand-strong">{store.name}</p>
+          <p className="font-semibold text-link">{store.name}</p>
           <p className="text-xs text-muted-foreground">{typeLabel}</p>
           <p className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
             {store.rating ? (
@@ -249,7 +249,7 @@ export function StoreCard({ store }: { store: HomeStore }) {
       ) : null}
       <Link
         href={`/negocio/${store.slug}`}
-        className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-brand-strong hover:underline"
+        className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-link hover:underline"
       >
         {t("visitStore")}
         <ArrowRight className="size-4" />
