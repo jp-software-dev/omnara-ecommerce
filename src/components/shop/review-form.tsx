@@ -81,7 +81,7 @@ export function ReviewForm({ productId, locale }: { productId: string; locale: s
       <p className="text-sm font-medium">{t.heading}</p>
       <div className="flex gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" onClick={() => setRating(n)} aria-label={`${n} stars`}>
+          <button key={n} type="button" onClick={() => setRating(n)} aria-label={`${n} ${locale === "en" ? "stars" : "estrellas"}`}>
             <Star
               className={`size-5 ${
                 n <= rating ? "fill-current text-amber-500" : "text-muted-foreground"
