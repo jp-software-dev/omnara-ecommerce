@@ -12,7 +12,7 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
   );
 }
 
-const linkClass = "text-sm text-white/60 transition-colors hover:text-white";
+const linkClass = "text-sm text-white/85 transition-colors hover:text-white";
 
 export async function Footer() {
   const t = await getTranslations("common");
@@ -22,7 +22,7 @@ export async function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-8 border-t border-white/10 bg-neutral-950 text-white/60">
+    <footer className="mt-8 bg-brand text-white/85">
       <div className="mx-auto max-w-7xl px-4 py-12">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -68,7 +68,7 @@ export async function Footer() {
           </Column>
         </div>
 
-        <p className="mt-10 border-t border-white/10 pt-6 text-xs">
+        <p className="mt-10 border-t border-white/20 pt-6 text-xs">
           © {year} {t("brand")}.{" "}
           {es
             ? "Proyecto educativo de demostración: ningún producto es real ni se vende realmente."

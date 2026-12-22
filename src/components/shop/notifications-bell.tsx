@@ -122,7 +122,7 @@ export function NotificationsBell({ locale }: { locale: string }) {
         <div className="flex items-center justify-between px-1.5 py-1">
           <DropdownMenuLabel className="p-0">{en ? "Notifications" : "Notificaciones"}</DropdownMenuLabel>
           {count > 0 ? (
-            <button type="button" onClick={() => void markAllRead()} className="text-xs text-primary underline-offset-2 hover:underline">
+            <button type="button" onClick={() => void markAllRead()} className="text-xs text-link underline-offset-2 hover:underline">
               {en ? "Mark all as read" : "Marcar todo como leído"}
             </button>
           ) : null}

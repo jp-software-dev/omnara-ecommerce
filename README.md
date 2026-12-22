@@ -36,6 +36,7 @@ Se construyó como proyecto universitario (IUEM — *Comercio Electrónico* e *I
 * **Un solo pago entre vendedores.** Un carrito puede mezclar negocios y se paga una vez, generando un solo pedido; cada vendedor ve únicamente los pedidos que contienen sus artículos.
 
 ### Experiencia de compra
+* **Catálogo completo en `/buscar`** con filtros de ofertas, segunda mano y tienda oficial.
 * **Catálogo por categorías**, búsqueda en vivo, filtros y orden, secciones de destacados, novedades y más vendidos, productos relacionados, lista de deseos, guía de tallas y selección de variante con existencias propias.
 * **Comparación de productos.** Hasta cuatro lado a lado (mejor precio resaltado, vendedor, calificación, tallas y colores disponibles, especificaciones) y un bloque *Comparar con otros negocios* en cada producto (misma categoría, otro vendedor).
 * **Carrito y pago.** Carrito persistente, compra como invitado o con sesión, códigos promocionales, cálculo de envío y recibo imprimible. Quien tiene sesión guarda una **libreta de direcciones** (`/cuenta/direcciones`) y elige una al pagar.
@@ -145,6 +146,27 @@ Omnara es un marketplace de enseñanza completo. Límites conocidos y siguientes
 * **Los tiempos de respuesta de moderación** son una decisión de política, no de código.
 * **Pruebas de navegador en CI.** Las unitarias corren en CI. Las pruebas de humo de Playwright, la revisión de accesibilidad con axe-core (`npm run e2e`) y el script de reglas de base (`supabase/tests/database_checks.sql`, que siempre se revierte) se ejecutan a demanda porque requieren un proyecto de Supabase configurado.
 
+## 🎨 Diseño
+
+La interfaz sigue la paleta azul del diseño en Figma (página *Web 1*), en modo claro y con la tipografía Inter. Los colores viven como variables en `src/app/globals.css`:
+
+| Uso | Color |
+| --- | --- |
+| Portada y pie de página | Azul marino `#102a56` |
+| Botones y enlaces | Azul `#1d4ed8` |
+| Detalles e insignias | Verde azulado `#0f766e` |
+| Fondo | Gris azulado muy claro `#f8fafc` |
+| Texto | Tinta `#0f172a` |
+
+## 🌿 Ramas
+
+| Rama | Uso |
+| --- | --- |
+| `main` | Rama principal y por defecto; es la que se publica. |
+| `development` | Rama secundaria de integración. |
+
+Cada cambio se hace en una rama propia, se integra en `development` mediante pull request y de ahí pasa a `main`.
+
 ## 🛠 Tecnologías
 
 * **Framework:** Next.js 16 (App Router), React 19
@@ -176,7 +198,7 @@ Necesitas Node.js 20 o superior y un proyecto de Supabase.
    SUPABASE_SERVICE_ROLE_KEY=
    STRIPE_SECRET_KEY=
    STRIPE_WEBHOOK_SECRET=
-   # Optional — features stay inert until they are set:
+   # Opcionales: sus funciones quedan inactivas hasta que las definas
    RESEND_API_KEY=
    EMAIL_FROM=
    CRON_SECRET=
@@ -207,7 +229,7 @@ Necesitas Node.js 20 o superior y un proyecto de Supabase.
 
 5. **Crear el primer administrador.** Regístrate en `/es/signup`, confirma el correo y cambia el rol de la cuenta en el editor SQL de Supabase:
    ```sql
-   update public.profiles set role = 'admin' where id = '<your-user-id>';
+   update public.profiles set role = 'admin' where id = '<tu-id-de-usuario>';
    ```
 
 6. **Dar de alta un vendedor.** Pide al estudiante que se registre y en `/admin/negocios` elígelo como dueño y llena los datos del negocio. Su cuenta pasa a vendedor automáticamente y puede administrar productos en `/admin/productos`.
@@ -264,7 +286,7 @@ La tarea se autentica con un secreto compartido y **no hace nada hasta que exist
 1. Genera un valor largo y aleatorio (`openssl rand -hex 32`), defínelo como `CRON_SECRET` en el entorno de la app (Vercel → Settings → Environment Variables) y vuelve a desplegar.
 2. Guarda el **mismo valor** en Supabase Vault con el nombre `omnara_cron_secret`:
    ```sql
-   select vault.create_secret('<the same value>', 'omnara_cron_secret');
+   select vault.create_secret('<el mismo valor>', 'omnara_cron_secret');
    ```
 3. Abre **Correos** como administrador: *Envío programado* debe indicar que está activo. Los correos fallidos (5 intentos) quedan como *fallidos* y se pueden volver a encolar con **Reintentar**.
 
