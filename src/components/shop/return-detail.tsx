@@ -39,6 +39,7 @@ export function ReturnDetail({
       : "Proporcional al descuento aplicado; el envío no se reembolsa.",
     decision: en ? "Decision note" : "Nota de la decisión",
     refundId: en ? "Stripe refund" : "Reembolso en Stripe",
+    simulatedRefund: en ? "Simulated refund (no money moves)" : "Reembolso simulado (no se mueve dinero)",
     thread: en ? "Conversation" : "Conversación",
     noMessages: en ? "No messages yet." : "Todavía no hay mensajes.",
   };
@@ -89,7 +90,9 @@ export function ReturnDetail({
           ) : null}
           {data.stripe_refund_id ? (
             <div className="flex justify-between gap-4">
-              <dt className="text-muted-foreground">{t.refundId}</dt>
+              <dt className="text-muted-foreground">
+                {data.stripe_refund_id.startsWith("demo-refund-") ? t.simulatedRefund : t.refundId}
+              </dt>
               <dd className="font-mono text-xs">{data.stripe_refund_id}</dd>
             </div>
           ) : null}
