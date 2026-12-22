@@ -12,7 +12,7 @@ type Review = {
 
 function Stars({ value, className = "" }: { value: number; className?: string }) {
   return (
-    <div className={`flex gap-0.5 text-primary ${className}`} aria-label={`${value} / 5`}>
+    <div role="img" className={`flex gap-0.5 text-primary ${className}`} aria-label={`${value} / 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}
