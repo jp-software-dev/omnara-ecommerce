@@ -1,4 +1,4 @@
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, XCircle } from "lucide-react";
 import { Link, redirect } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -56,6 +56,11 @@ export default async function CheckoutConfirmationPage({
       ? "Te enviaremos la confirmación por correo en cuanto esté lista."
       : "We'll email you the confirmation as soon as it's ready.",
     title: es ? "Gracias. Tu compra está en marcha." : "Thank you. Your order is on its way.",
+    cancelled: es ? "Pedido cancelado" : "Order cancelled",
+    cancelledText: es
+      ? "El reembolso es simulado: no se mueve dinero."
+      : "The refund is simulated: no money moves.",
+    cancelledTitle: es ? "Tu compra se canceló." : "Your order was cancelled.",
     pending: es
       ? "Estamos terminando de procesar tu pedido — actualiza esta página en unos segundos."
       : "We're finishing up your order — refresh this page in a few seconds.",
@@ -71,6 +76,8 @@ export default async function CheckoutConfirmationPage({
       : "If something doesn't match your order, write to us and we'll look into it.",
     helpCta: es ? "Contactar con soporte →" : "Contact support →",
   };
+
+  const cancelled = order?.status === "cancelled";
 
   if (!order) {
     return (
@@ -99,14 +106,18 @@ export default async function CheckoutConfirmationPage({
       />
 
       <div className="mt-6 flex gap-3 rounded-2xl bg-brand-soft p-5">
-        <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-brand-strong" />
+        {cancelled ? (
+          <XCircle className="mt-0.5 size-6 shrink-0 text-brand-strong" />
+        ) : (
+          <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-brand-strong" />
+        )}
         <div>
-          <p className="font-semibold text-brand-strong">{t.paid}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">{t.paidText}</p>
+          <p className="font-semibold text-brand-strong">{cancelled ? t.cancelled : t.paid}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{cancelled ? t.cancelledText : t.paidText}</p>
         </div>
       </div>
 
-      <h1 className="mt-8 text-4xl font-semibold tracking-tight">{t.title}</h1>
+      <h1 className="mt-8 text-4xl font-semibold tracking-tight">{cancelled ? t.cancelledTitle : t.title}</h1>
 
       <div className="mt-6">
         <DemoBanner locale={locale} simulated={isDemo} />
