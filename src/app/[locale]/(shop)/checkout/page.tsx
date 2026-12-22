@@ -218,6 +218,18 @@ export default function CheckoutPage({
     remove: L("Quitar", "Remove"),
     promoApplied: L("Código aplicado", "Code applied"),
     promoInvalid: L("Ese código no es válido para este pedido.", "That code isn't valid for this order."),
+    promoErrors: {
+      expired: L("Ese código ya venció.", "That code has expired."),
+      limit_reached: L("Ese código ya agotó sus usos.", "That code has no uses left."),
+      min_order: L(
+        "Tu pedido no alcanza el mínimo para ese código.",
+        "Your order doesn't reach the minimum for that code."
+      ),
+      wrong_store: L(
+        "Ese cupón es de una tienda que no está en tu carrito.",
+        "That coupon is for a store that isn't in your bag."
+      ),
+    },
     otherAddress: L(
       "Otra dirección (la escribo en la página de pago)",
       "Another address (I'll enter it on the payment page)"
@@ -276,7 +288,7 @@ export default function CheckoutPage({
         toast.success(t.promoApplied);
       } else {
         setAppliedPromo(null);
-        toast.error(t.promoInvalid);
+        toast.error(t.promoErrors[result.reason as keyof typeof t.promoErrors] ?? t.promoInvalid);
       }
     } finally {
       setPromoChecking(false);
