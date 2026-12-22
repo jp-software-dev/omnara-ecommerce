@@ -1,4 +1,4 @@
-# Omnara — Multi-Vendor Marketplace
+# Omnara — Marketplace con varios vendedores
 
 ![Next.js](https://img.shields.io/badge/next.js-%23000000.svg?style=for-the-badge&logo=next.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
@@ -7,169 +7,169 @@
 ![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2306B6D4.svg?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Vercel](https://img.shields.io/badge/vercel-%23000000.svg?style=for-the-badge&logo=vercel&logoColor=white)
 
-**Live demo:** [omnara-ecommerce.vercel.app](https://omnara-ecommerce.vercel.app)
+**Demo en vivo:** [omnara-ecommerce.vercel.app](https://omnara-ecommerce.vercel.app)
 
-**Omnara** is a marketplace in the spirit of Mercado Libre: instead of one store selling its own stock, several independent student businesses sell side by side under one catalog, one cart and one checkout. Customers browse products from every seller, pay once, follow their order and review what they bought; each business manages its own products, inventory and sales from a role-scoped panel; an administrator oversees the whole platform.
+**Omnara** es un marketplace al estilo de Mercado Libre: en lugar de una tienda que vende su propio inventario, varios negocios estudiantiles independientes venden lado a lado con un solo catálogo, un solo carrito y un solo pago. Los clientes recorren productos de todos los vendedores, pagan una vez, siguen su pedido y reseñan lo que compraron; cada negocio administra sus productos, inventario y ventas desde un panel limitado a su rol, y un administrador supervisa toda la plataforma.
 
-It was built as a university project (IUEM — *Comercio Electrónico* and *Ingeniería de Software I*) and is organized around the concepts from that course: the participants of an e-commerce operation, the platform's core functions, the payment process, the front-end / back-end split, and the advantages and challenges of selling online. Those mappings are laid out below.
+Se construyó como proyecto universitario (IUEM — *Comercio Electrónico* e *Ingeniería de Software I*) y está organizado según los conceptos de esas materias: los participantes de una operación de comercio electrónico, las funciones centrales de la plataforma, el proceso de pago, la división entre front-end y back-end, y las ventajas y retos de vender en línea. Esas correspondencias se explican más abajo.
 
-> **Educational demo project:** Omnara is a teaching project. **No product is real and nothing is actually sold**: products, prices, businesses, orders, tracking numbers, returns and refunds are sample data that simulate an online marketplace. The Stripe client refuses to start with anything but a test-mode key, so it can never process a real charge. Use the test card `4242 4242 4242 4242`, any future expiry and any CVC, and use sample data rather than real personal information.
+> **Proyecto educativo de demostración:** Omnara es un proyecto de enseñanza. **Ningún producto es real y no se vende nada**: productos, precios, negocios, pedidos, guías, devoluciones y reembolsos son datos de ejemplo que simulan un marketplace. El cliente de Stripe se niega a arrancar con una clave que no sea de modo de prueba, así que nunca puede hacer un cargo real. Usa la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC, y datos de ejemplo en lugar de información personal real.
 
-## 🌟 Highlights
+## 🌟 Lo más destacado
 
-* **Multi-seller marketplace**: sellers apply, an administrator approves them, and each gets a public storefront, a product/inventory panel and its own orders, returns and analytics.
-* **Single checkout across sellers**, paid through Stripe and confirmed by a signature-verified webhook; each seller ships and tracks **their own items**.
-* **Trust built in**: reviews only from real buyers (with a database-computed *Verified purchase* badge), seller ratings, public questions and answers, side-by-side product comparison, and a return / refund / dispute flow.
-* **Three roles** — customer, vendor, admin — enforced by Row Level Security in the database, not just in the UI.
-* **Bilingual (ES/EN) and multi-currency (MXN/USD)**, with the amount Stripe charges derived from the same exchange rate shown on screen.
-* **Security and privacy**: server-side validation, an append-only admin audit log, a rate-limited contact form, terms and privacy notice written for an educational demo, data export and deletion requests.
-* **Quality**: unit tests, CI on every pull request, end-to-end smoke tests and an automated accessibility scan (axe-core, WCAG 2.1 AA), and the SQL of every database change versioned in `supabase/migrations`.
+* **Marketplace con varios vendedores:** los negocios envían su solicitud, un administrador los aprueba y cada uno obtiene una tienda pública, un panel de productos e inventario y sus propios pedidos, devoluciones y estadísticas.
+* **Un solo pago entre vendedores**, con Stripe y confirmado por un webhook con firma verificada; cada vendedor envía y rastrea **sus propios artículos**.
+* **Confianza integrada:** reseñas solo de compradores reales (con una insignia de *compra verificada* calculada por la base de datos), calificación de vendedores, preguntas y respuestas públicas, comparación de productos y un flujo de devolución, reembolso y disputa.
+* **Tres roles** (cliente, vendedor y administrador) aplicados con Row Level Security en la base de datos, no solo en la interfaz.
+* **Bilingüe (ES/EN) y multimoneda (MXN/USD)**, y el importe que cobra Stripe sale del mismo tipo de cambio que se muestra en pantalla.
+* **Seguridad y privacidad:** validación en el servidor, bitácora administrativa de solo inserción, formulario de contacto con límite de envíos, términos y aviso de privacidad redactados para una demo educativa, y solicitudes de exportación y eliminación de datos.
+* **Calidad:** pruebas unitarias, integración continua en cada pull request, pruebas de humo de extremo a extremo, revisión automática de accesibilidad (axe-core, WCAG 2.1 AA) y el SQL de cada cambio de base versionado en `supabase/migrations`.
 
-## ✨ Features
+## ✨ Funciones
 
 ### Marketplace
-* **Seller applications.** Anyone can apply at `/vender` with their business details and an identity document (kept in a private bucket only admins can read). An admin reviews it at `/admin/solicitudes` and approves with an editable slug or rejects with a reason; approval promotes the user, creates the business and closes the application in a single transaction.
-* **Storefronts.** Each business has a public page at `/negocio/[slug]`, a directory at `/negocios`, a logo and banner it uploads itself, and a **seller rating** (the average of the visible reviews of its products).
-* **Product management.** Vendors create products, upload images (cover image, delete) and add or remove variants (SKU, size, color, price override, stock) from the product page — no SQL involved.
-* **Sold-by everywhere.** Product cards and pages say who sells each item; category pages can be **filtered by seller** and search also matches **business names**.
-* **Pause a seller.** Deactivating a business hides its storefront and removes its products from the home page, categories, search and best-sellers.
-* **One checkout across sellers.** A cart can mix businesses and is paid once, producing one order; each seller sees only the orders that contain their items.
+* **Solicitudes de vendedor.** Cualquiera puede solicitar en `/vender` con los datos de su negocio y un documento de identidad (guardado en un bucket privado que solo leen los administradores). Un administrador la revisa en `/admin/solicitudes` y la aprueba con un identificador de URL editable o la rechaza con un motivo; la aprobación cambia el rol del usuario, crea el negocio y cierra la solicitud en una sola transacción.
+* **Tiendas.** Cada negocio tiene página pública en `/negocio/[slug]`, aparece en el directorio `/negocios`, sube su propio logotipo y portada y tiene una **calificación de vendedor** (promedio de las reseñas visibles de sus productos).
+* **Gestión de productos.** Los vendedores crean productos, suben imágenes (portada y eliminación) y agregan o quitan variantes (SKU, talla, color, precio especial, existencias) desde la página del producto, sin tocar SQL.
+* **«Vendido por» en todas partes.** Las tarjetas y páginas de producto dicen quién vende cada artículo; las categorías se pueden **filtrar por vendedor** y la búsqueda también encuentra **nombres de negocios**.
+* **Pausar un vendedor.** Desactivar un negocio oculta su tienda y retira sus productos del inicio, las categorías, la búsqueda y los más vendidos.
+* **Un solo pago entre vendedores.** Un carrito puede mezclar negocios y se paga una vez, generando un solo pedido; cada vendedor ve únicamente los pedidos que contienen sus artículos.
 
-### Shopping experience
-* **Category-aware catalog**, live search, filters and sorting, featured / new / best-seller sections, related products, wishlist, size guide and variant selection with per-variant stock.
-* **Product comparison.** Up to four products side by side (best price highlighted, seller, rating, sizes and colors in stock, specifications), and a *Compare with other businesses* block on each product page (same category, different seller).
-* **Cart and checkout.** Persistent cart, guest and signed-in checkout, promo codes, shipping calculation and a printable receipt. Signed-in buyers keep an **address book** (`/cuenta/direcciones`) and pick a saved address at checkout.
-* **Orders.** Order history with a status stepper, **per-item shipping and tracking** shown on the receipt, and a star rating for each delivery.
-* **Cart alert.** If a product in the cart changed price or stock, or stopped being available since it was added, the cart and checkout show a notice before paying, and one button brings the cart up to date.
-* **Returns, refunds and disputes.** A buyer can return a shipped item within 30 days; the seller approves or rejects; a rejection can be escalated to Omnara; the admin refunds through Stripe. Buyer, seller and admin talk in a shared thread, and the refund amount is computed in the database (item price minus its share of any discount; shipping excluded).
-* **Reviews and questions.** Only buyers can review a product, and the badge is set by the database, never by the client. Anyone signed in can ask the seller a public question. Admins can hide a review or question without deleting it.
-* **Customer service.** Contact form feeding an admin inbox, and a help center.
-* **Bilingual and multi-currency.** ES/EN interface (including login and signup) and a MXN/USD switcher that recalculates every price and the amount Stripe charges.
+### Experiencia de compra
+* **Catálogo por categorías**, búsqueda en vivo, filtros y orden, secciones de destacados, novedades y más vendidos, productos relacionados, lista de deseos, guía de tallas y selección de variante con existencias propias.
+* **Comparación de productos.** Hasta cuatro lado a lado (mejor precio resaltado, vendedor, calificación, tallas y colores disponibles, especificaciones) y un bloque *Comparar con otros negocios* en cada producto (misma categoría, otro vendedor).
+* **Carrito y pago.** Carrito persistente, compra como invitado o con sesión, códigos promocionales, cálculo de envío y recibo imprimible. Quien tiene sesión guarda una **libreta de direcciones** (`/cuenta/direcciones`) y elige una al pagar.
+* **Pedidos.** Historial con indicador de estado, **envío y rastreo por artículo** en el recibo y calificación con estrellas de cada entrega.
+* **Aviso en el carrito.** Si un producto cambió de precio o existencias, o dejó de estar disponible desde que se agregó, el carrito y el pago muestran un aviso antes de pagar, y un botón actualiza el carrito.
+* **Devoluciones, reembolsos y disputas.** El comprador puede devolver un artículo enviado dentro de 30 días; el vendedor aprueba o rechaza; un rechazo se puede escalar a Omnara; el administrador reembolsa mediante Stripe. Comprador, vendedor y administrador conversan en un mismo hilo, y el importe del reembolso se calcula en la base de datos (precio del artículo menos su parte del descuento; sin el envío).
+* **Reseñas y preguntas.** Solo los compradores pueden reseñar un producto y la insignia la pone la base de datos, nunca el cliente. Cualquier usuario con sesión puede hacer una pregunta pública al vendedor. Los administradores pueden ocultar una reseña o pregunta sin borrarla.
+* **Atención al cliente.** Formulario de contacto que llega a una bandeja del administrador y un centro de ayuda.
+* **Bilingüe y multimoneda.** Interfaz en español e inglés (incluidos acceso y registro) y un selector MXN/USD que recalcula todos los precios y el importe que cobra Stripe.
 
-### Operations
-* **Inventory** per variant, low-stock alerts, automatic decrement on payment and a movement audit trail.
-* **Promotions** (percentage or fixed codes with minimum, limit and expiry) validated on the server and applied through an ephemeral Stripe coupon.
-* **Analytics** for admins and for each vendor: product sales by day, top products, paid orders and average order, computed from the seller's own items (USD sales converted to MXN at the current rate).
-* **Email notifications** (order confirmation, new sale, item shipped, return updates, disputes, seller application decisions), queued by database triggers and sent through Resend; admins can inspect the queue at `/admin/correos`.
-* **Users, roles and moderation**: user and role management, review and question moderation, and a returns inbox.
+### Operación
+* **Inventario** por variante, alertas de existencias bajas, descuento automático al pagar e historial de movimientos.
+* **Promociones** (códigos porcentuales o fijos con mínimo, límite y vigencia) validadas en el servidor y aplicadas con un cupón temporal de Stripe.
+* **Estadísticas** para administradores y para cada vendedor: ventas por día, productos principales, pedidos pagados y ticket promedio, calculados con los artículos propios del vendedor (las ventas en USD se convierten a MXN al tipo actual).
+* **Avisos por correo** (confirmación de pedido, venta nueva, artículo enviado, devoluciones, disputas, resultado de solicitudes), encolados por disparadores de la base y enviados con Resend; la cola se revisa en `/admin/correos`.
+* **Usuarios, roles y moderación:** gestión de usuarios y roles, moderación de reseñas y preguntas y bandeja de devoluciones.
 
-### Security and privacy
-* **Row Level Security everywhere**; every sensitive write (returns, applications, questions, moderation, data requests) goes through a `SECURITY DEFINER` function that checks who is calling.
-* **Server-authoritative money**: prices, shipping, discounts, refunds and currency conversion are recomputed on the server; the client only chooses *what* to buy.
-* **Signature-verified, idempotent Stripe webhook**, **test-mode lock** on the Stripe client, idempotent refunds, and a CSP plus standard security headers.
-* **Server-side validation** (zod) on products, businesses, promo codes, variants, addresses, returns, questions and the contact form.
-* **Abuse protection**: the contact form only accepts messages through a database function that validates and throttles (3 per address and 40 in total per hour) plus a honeypot field.
-* **Admin audit log** (`/admin/bitacora`): who changed which fields, written by triggers, append-only and without copying personal data.
-* **Privacy**: terms of service and privacy notice (ES/EN) that state this is an educational project with no real sales, a personal data export (`/cuenta/privacidad`) and account deletion requests handled by an admin.
-* **Least privilege and secrets hygiene**: the service-role key is used in a few narrow places; `.env*` and key formats are git-ignored.
+### Seguridad y privacidad
+* **Row Level Security en todo;** cada escritura delicada (devoluciones, solicitudes, preguntas, moderación, peticiones de datos) pasa por una función `SECURITY DEFINER` que comprueba quién llama.
+* **El servidor manda sobre el dinero:** precios, envío, descuentos, reembolsos y conversión de moneda se recalculan en el servidor; el cliente solo elige *qué* comprar.
+* **Webhook de Stripe con firma verificada e idempotente**, **candado de modo de prueba**, reembolsos idempotentes y CSP con las cabeceras de seguridad habituales.
+* **Validación en el servidor** (zod) de productos, negocios, códigos, variantes, direcciones, devoluciones, preguntas y contacto.
+* **Protección contra abuso:** el formulario de contacto solo acepta mensajes a través de una función de base de datos que valida y limita (3 por dirección y 40 en total por hora), además de un campo trampa.
+* **Bitácora de administración** (`/admin/bitacora`): quién cambió qué campos, escrita por disparadores, de solo inserción y sin copiar datos personales.
+* **Privacidad:** términos y aviso de privacidad (ES/EN) que declaran que es un proyecto educativo sin ventas reales, exportación de datos personales (`/cuenta/privacidad`) y solicitudes de eliminación de cuenta atendidas por un administrador.
+* **Privilegio mínimo y cuidado de secretos:** la clave *service-role* se usa en pocos puntos concretos; los archivos `.env*` y de claves están excluidos de git.
 
-## 🎓 Mapping to the course material
+## 🎓 Relación con el contenido de la materia
 
-### Participants of an operation
+### Participantes de una operación
 
-| Participant | In Omnara |
+| Participante | En Omnara |
 | --- | --- |
-| **Cliente** — searches and buys | Customers, guest or registered |
-| **Empresa** — offers products | Seller businesses (`vendor` role + `businesses` table) |
-| **Plataforma** — makes the operation possible | This Next.js application and its admin panel |
-| **Proveedor de pagos** — processes/authorizes payment | Stripe Checkout (test mode) |
-| **Logística** — storage, shipping, delivery | Shipping cost, address book, per-seller shipping and tracking numbers |
-| **Proveedor tecnológico** — hosting, infrastructure, software | Vercel (hosting) and Supabase (database, auth, storage) |
+| **Cliente**: busca y compra | Clientes invitados o registrados |
+| **Empresa**: ofrece productos | Negocios vendedores (rol `vendor` + tabla `businesses`) |
+| **Plataforma**: hace posible la operación | Esta aplicación Next.js y su panel de administración |
+| **Proveedor de pagos**: procesa y autoriza el pago | Stripe Checkout (modo de prueba) |
+| **Logística**: almacenamiento, envío y entrega | Costo de envío, libreta de direcciones, envío y guía por vendedor |
+| **Proveedor tecnológico**: alojamiento, infraestructura y software | Vercel (alojamiento) y Supabase (base de datos, acceso y archivos) |
 
-### Platform functions
+### Funciones de la plataforma
 
-| Function | Where it lives |
+| Función | Dónde está |
 | --- | --- |
-| Catálogo de productos | Category pages, product pages, search, storefronts |
-| Cuentas de clientes | Supabase Auth: sign-up, login, password recovery, `/cuenta` |
-| Carrito de compra | Zustand store persisted in the browser |
-| Gestión de pedidos | Orders, status, tracking, invoices, admin/vendor views |
-| Inventario | Variant stock, low-stock alerts, movement audit trail |
+| Catálogo de productos | Páginas de categoría y producto, búsqueda y tiendas |
+| Cuentas de clientes | Supabase Auth: registro, acceso, recuperación de contraseña y `/cuenta` |
+| Carrito de compra | Almacén de Zustand persistido en el navegador |
+| Gestión de pedidos | Pedidos, estados, rastreo, comprobantes y vistas de administrador y vendedor |
+| Inventario | Existencias por variante, alertas e historial de movimientos |
 | Pagos | Stripe Checkout + webhook |
-| Promociones | Promo codes (admin-managed) |
-| Reseñas y reputación | Verified reviews, seller ratings, questions, comparison |
-| Devoluciones y reembolsos | Return requests, disputes, Stripe refunds |
-| Notificaciones | Transactional emails |
-| Atención al cliente | Contact inbox, help center |
+| Promociones | Códigos promocionales (los gestiona el administrador) |
+| Reseñas y reputación | Reseñas verificadas, calificaciones, preguntas y comparación |
+| Devoluciones y reembolsos | Solicitudes, disputas y reembolsos de Stripe |
+| Notificaciones | Correos transaccionales |
+| Atención al cliente | Bandeja de contacto y centro de ayuda |
 
-### What happens when a product is added to the cart
+### Qué pasa al agregar un producto al carrito
 
-| Step in the course flow | Implementation |
+| Paso del flujo de la materia | Implementación |
 | --- | --- |
-| Customer selects the product | Variant picker on the product page |
-| Platform registers the selection | `useCartStore` (Zustand, `localStorage`) |
-| Product information is looked up | Data comes from Supabase through server queries |
-| Availability is verified | Quantity is capped to the variant's stock when adding; stock is re-checked server-side at checkout |
-| Cart is updated | Cart page: quantity stepper, remove, empty state |
-| Amount is calculated | Subtotal client-side for display; the charged amount is always recomputed on the server |
+| El cliente selecciona el producto | Selector de variante en la página del producto |
+| La plataforma registra la selección | `useCartStore` (Zustand, `localStorage`) |
+| Se consulta la información del producto | Los datos llegan de Supabase mediante consultas del servidor |
+| Se verifica la disponibilidad | La cantidad se limita a las existencias al agregar; el servidor las vuelve a revisar al pagar |
+| Se actualiza el carrito | Página del carrito: cantidad, quitar y estado vacío |
+| Se calcula el importe | Subtotal en el cliente solo para mostrar; el importe cobrado siempre se recalcula en el servidor |
 
-The key point of that slide — *information must stay synchronized between the interface, the server and the database* — is why the client never decides a price: the cart is a convenience, the server is the source of truth.
+La idea clave (*la información debe mantenerse sincronizada entre interfaz, servidor y base de datos*) es la razón por la que el cliente nunca decide un precio: el carrito es una comodidad y el servidor es la fuente de verdad.
 
-### The payment process
+### El proceso de pago
 
-`Customer data → e-commerce platform → payment gateway (Stripe) → financial institution → authorization or rejection → confirmation to the store`
+`Datos del cliente → plataforma de comercio electrónico → pasarela de pago (Stripe) → institución financiera → autorización o rechazo → confirmación a la tienda`
 
-The last step is the one the course flags as essential ("the store needs to know the outcome to continue the order"). Omnara handles it with a **signature-verified Stripe webhook** that creates the order, decrements stock and records the audit trail. The confirmation page polls briefly for the order because the webhook is asynchronous, and uses the Stripe session id as proof of ownership so guest buyers can see their receipt.
+El último paso es el que la materia marca como esencial («la tienda necesita conocer el resultado para continuar el pedido»). Omnara lo resuelve con un **webhook de Stripe con firma verificada** que crea el pedido, descuenta existencias y registra el historial. La página de confirmación consulta el pedido por un momento, porque el webhook es asíncrono, y usa el identificador de sesión de Stripe como prueba de propiedad para que un invitado vea su recibo.
 
-### Front-end and back-end
+### Front-end y back-end
 
-| Front-end = interaction | Back-end = processing |
+| Front-end = interacción | Back-end = procesamiento |
 | --- | --- |
-| Home, catalog, product pages | Next.js server components, server actions and the Stripe webhook route |
-| Cart, forms, buttons | Supabase Postgres (data, auth, storage) with RLS |
-| Seller and admin panels | Inventory, orders, users, payments |
+| Inicio, catálogo y páginas de producto | Componentes de servidor, *server actions* de Next.js y la ruta del webhook de Stripe |
+| Carrito, formularios y botones | Postgres de Supabase (datos, acceso y archivos) con RLS |
+| Paneles de vendedor y administrador | Inventario, pedidos, usuarios y pagos |
 
-### Advantages and challenges of e-commerce
+### Ventajas y retos del comercio electrónico
 
-| Challenge | How Omnara addresses it |
+| Reto | Cómo lo atiende Omnara |
 | --- | --- |
-| Seguridad informática | RLS, CSP, server-side validation, least-privilege keys, abuse throttling, admin audit log |
-| Fraudes | Payment handled by Stripe, webhook signature verification, test-mode lock; sellers are vetted with an identity document before they can sell |
-| Protección de datos personales | Data minimized, RLS scopes it to its owner, private bucket for identity documents, data export and deletion requests, privacy notice |
-| Competencia | Several sellers share one catalog; product comparison, seller ratings and filters help shoppers choose |
-| Logística | Shipping cost, address book and snapshot, per-seller shipping with tracking and email notices (no carrier integration yet) |
-| Devoluciones | 30-day return flow with seller decision, dispute escalation and Stripe refunds |
-| Confianza del consumidor | Verified-purchase reviews, seller ratings, questions and answers, moderation, public storefronts |
-| Disponibilidad / dependencia tecnológica | Managed hosting on Vercel and Supabase |
-| Costos de envío | Configurable free-shipping threshold and flat rate |
-| Cumplimiento legal | Terms of service and privacy notice written for an educational demo: they state that no product is real or sold, payments are test-mode, and shipping, returns and refunds are simulated |
-| Experiencia de usuario | Responsive, bilingual, accessible focus states, reduced-motion support |
+| Seguridad informática | RLS, CSP, validación en el servidor, claves con privilegio mínimo, límite de abuso y bitácora |
+| Fraudes | El pago lo procesa Stripe, se verifica la firma del webhook y hay candado de modo de prueba; los vendedores presentan un documento de identidad antes de vender |
+| Protección de datos personales | Datos mínimos, RLS los limita a su dueño, bucket privado para identificaciones, exportación y eliminación de datos y aviso de privacidad |
+| Competencia | Varios vendedores comparten catálogo; la comparación, las calificaciones y los filtros ayudan a elegir |
+| Logística | Costo de envío, libreta y copia de la dirección, envío por vendedor con rastreo y avisos (aún sin integración con paqueterías) |
+| Devoluciones | Flujo de 30 días con decisión del vendedor, escalamiento de disputas y reembolsos de Stripe |
+| Confianza del consumidor | Reseñas de compra verificada, calificaciones, preguntas, moderación y tiendas públicas |
+| Disponibilidad y dependencia tecnológica | Alojamiento administrado en Vercel y Supabase |
+| Costos de envío | Umbral de envío gratis y tarifa fija configurables |
+| Cumplimiento legal | Términos y aviso de privacidad para una demo educativa: declaran que ningún producto es real ni se vende, que los pagos son de prueba y que envíos, devoluciones y reembolsos son simulados |
+| Experiencia de usuario | Adaptable, bilingüe, foco visible y soporte de movimiento reducido |
 
-## 🔭 Future work
+## 🔭 Trabajo futuro
 
-Omnara is a complete teaching marketplace. Known limits and next steps if it were taken toward production:
+Omnara es un marketplace de enseñanza completo. Límites conocidos y siguientes pasos si se llevara a producción:
 
-* **Real money movement.** Seller payouts and the 3% commission exist as a *simulated* ledger (no money moves). Splitting a real payment between sellers would need Stripe Connect, which requires an account and onboarding for every seller.
-* **Real carriers.** Labels and tracking are simulated (three demo carriers, `SIM-` numbers). Real rates and labels would need a carrier contract and API.
-* **Restocking on returns** is an explicit action by the seller or an admin (not automatic, because a returned item can arrive damaged). Cancelling a shipment before it ships does restock automatically.
-* **Moderation response times** are a policy decision, not code.
-* **Browser tests in CI.** Unit tests run in CI. The Playwright smoke tests, the axe-core accessibility scan (`npm run e2e`) and the database rules script (`supabase/tests/database_checks.sql`, always rolled back) run on demand, because they need a configured Supabase project.
+* **Movimiento de dinero real.** Los pagos a vendedores y la comisión del 3 % existen como un libro contable *simulado* (no se mueve dinero). Repartir un pago real entre vendedores requeriría Stripe Connect, con cuenta y alta de cada vendedor.
+* **Paqueterías reales.** Las guías y el rastreo son simulados (tres paqueterías de demostración, números `SIM-`). Las tarifas y guías reales necesitarían contrato y API de una paquetería.
+* **Reingreso al inventario por devoluciones:** es una acción explícita del vendedor o administrador (no automática, porque el artículo puede llegar dañado). Cancelar un envío antes de que salga sí repone existencias automáticamente.
+* **Los tiempos de respuesta de moderación** son una decisión de política, no de código.
+* **Pruebas de navegador en CI.** Las unitarias corren en CI. Las pruebas de humo de Playwright, la revisión de accesibilidad con axe-core (`npm run e2e`) y el script de reglas de base (`supabase/tests/database_checks.sql`, que siempre se revierte) se ejecutan a demanda porque requieren un proyecto de Supabase configurado.
 
-## 🛠 Technologies Used
+## 🛠 Tecnologías
 
 * **Framework:** Next.js 16 (App Router), React 19
-* **Language:** TypeScript
-* **Styling:** Tailwind CSS v4, shadcn/ui (Base UI primitives)
+* **Lenguaje:** TypeScript
+* **Estilos:** Tailwind CSS v4, shadcn/ui (primitivas de Base UI)
 * **Backend:** Supabase (Postgres, Auth, Storage, Row Level Security)
-* **Payments:** Stripe (test mode, safety-locked)
-* **State & data:** Zustand, TanStack Query
-* **i18n:** next-intl (`/es`, `/en`)
-* **Hosting:** Vercel + Supabase
+* **Pagos:** Stripe (modo de prueba, con candado)
+* **Estado y datos:** Zustand, TanStack Query
+* **Idiomas:** next-intl (`/es`, `/en`)
+* **Alojamiento:** Vercel + Supabase
 
-> Next.js 16 renames `middleware.ts` to `src/proxy.ts`. `AGENTS.md` points to the bundled docs in `node_modules/next/dist/docs/` before writing framework code.
+> Next.js 16 renombra `middleware.ts` a `src/proxy.ts`. `AGENTS.md` remite a la documentación incluida en `node_modules/next/dist/docs/` antes de escribir código del framework.
 
-## 🚀 Installation & Setup
+## 🚀 Instalación y configuración
 
-You need Node.js 20+ and a Supabase project.
+Necesitas Node.js 20 o superior y un proyecto de Supabase.
 
-1. **Clone and install**
+1. **Clonar e instalar**
    ```bash
    git clone https://github.com/jp-software-dev/omnara-ecommerce.git
    cd omnara-ecommerce
    npm install
    ```
 
-2. **Create `.env.local`** in the project root (it is git-ignored):
+2. **Crear `.env.local`** en la raíz del proyecto (git lo ignora):
    ```bash
    NEXT_PUBLIC_SUPABASE_URL=
    NEXT_PUBLIC_SUPABASE_ANON_KEY=
@@ -183,127 +183,127 @@ You need Node.js 20+ and a Supabase project.
    NEXT_PUBLIC_SITE_URL=
    ```
 
-   | Variable | Needed for |
+   | Variable | Para qué se necesita |
    | --- | --- |
-   | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Everything that reads or writes data |
-   | `SUPABASE_SERVICE_ROLE_KEY` | Promo-code validation, best-sellers, Stripe webhook, order confirmation. **Server-only: never expose it to the browser.** |
-   | `STRIPE_SECRET_KEY` | Checkout with Stripe. Must be a test key (`sk_test_…`) or the app refuses to start Stripe. **Leave it unset to use the simulated payment** (see *Demo mode*). |
-   | `STRIPE_WEBHOOK_SECRET` | Verifying webhook signatures so orders can be created |
-   | `RESEND_API_KEY`, `EMAIL_FROM` | Sending notification emails. Without them emails are queued and `/admin/correos` says so. |
-   | `CRON_SECRET` | Protects `/api/cron/send-emails`, a safety net that re-sends queued emails. |
-   | `NEXT_PUBLIC_SITE_URL` | Base URL used for links inside emails. |
-   | *Leaked passwords* | Handled by the app: sign-up and password reset check the password against the Have I Been Pwned range API sending only the first 5 characters of its SHA-1 hash (k-anonymity; it fails open if the service is down). Supabase's own dashboard option is optional on top of that. |
+   | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Todo lo que lee o escribe datos |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Validación de códigos, más vendidos, webhook de Stripe y confirmación de pedido. **Solo servidor: nunca la expongas al navegador.** |
+   | `STRIPE_SECRET_KEY` | Pago con Stripe. Debe ser de prueba (`sk_test_…`) o la app no inicia Stripe. **Déjala vacía para usar el pago simulado** (ver *Modo demo*). |
+   | `STRIPE_WEBHOOK_SECRET` | Verificar las firmas del webhook para poder crear pedidos |
+   | `RESEND_API_KEY`, `EMAIL_FROM` | Envío de correos. Sin ellas se encolan y `/admin/correos` lo indica. |
+   | `CRON_SECRET` | Protege `/api/cron/send-emails`, una red de seguridad que reenvía los correos encolados. |
+   | `NEXT_PUBLIC_SITE_URL` | URL base de los enlaces dentro de los correos. |
+   | *Contraseñas filtradas* | Lo resuelve la app: el registro y el restablecimiento consultan la API de rangos de Have I Been Pwned enviando solo los primeros 5 caracteres del hash SHA-1 (k-anonimato; si el servicio cae, deja continuar). La opción del panel de Supabase es opcional además de esto. |
 
-3. **Forward Stripe webhooks** while developing (Stripe CLI), and copy the signing secret it prints into `STRIPE_WEBHOOK_SECRET`:
+3. **Reenviar los webhooks de Stripe** durante el desarrollo (Stripe CLI) y copiar el secreto que muestra en `STRIPE_WEBHOOK_SECRET`:
    ```bash
    stripe listen --forward-to localhost:3000/api/webhooks/stripe
    ```
 
-4. **Run the dev server**
+4. **Iniciar el servidor de desarrollo**
    ```bash
    npm run dev
    ```
-   Open `http://localhost:3000` (it redirects to `/es`).
+   Abre `http://localhost:3000` (redirige a `/es`).
 
-5. **Create the first administrator.** Sign up through `/es/signup`, confirm the email, then promote the account in the Supabase SQL editor:
+5. **Crear el primer administrador.** Regístrate en `/es/signup`, confirma el correo y cambia el rol de la cuenta en el editor SQL de Supabase:
    ```sql
    update public.profiles set role = 'admin' where id = '<your-user-id>';
    ```
 
-6. **Onboard a seller.** Have the student sign up, then in `/admin/negocios` pick them as owner and fill in the business details. Their account becomes a vendor automatically and they can manage products from `/admin/productos`.
+6. **Dar de alta un vendedor.** Pide al estudiante que se registre y en `/admin/negocios` elígelo como dueño y llena los datos del negocio. Su cuenta pasa a vendedor automáticamente y puede administrar productos en `/admin/productos`.
 
-### The order cycle: shipping, tracking and closing
+### El ciclo del pedido: envío, rastreo y cierre
 
-Every order is split into **shipments, one per seller** (products without a seller are Omnara's own and get a shipment too). A shipment moves through `confirmed → preparing → shipped → in transit → arrived in your state → out for delivery → delivered → completed`, on a schedule that follows real time:
+Cada pedido se divide en **envíos, uno por vendedor** (los productos sin vendedor son de Omnara y también tienen envío). Un envío avanza por `confirmado → en preparación → enviado → en tránsito → llegó a tu estado → en reparto → entregado → completado`, con un calendario en tiempo real:
 
-* **Timings** (editable in `/admin/calendario`): preparing 2 h after the payment; shipped **exactly 24 h after the payment** (the promise); then 6 h, 36 h, 12 h and 6 h. The carrier steps only happen **Monday to Saturday, 08:00-20:00 (America/Mexico_City), not on Mexican public holidays** (2026-2028 are loaded).
-* **Who moves it:** a `pg_cron` job (`omnara-advance-shipments`, every 5 minutes) applies every due step, and opening an order applies them lazily too. Each step is recorded as an append-only event stamped with the time it was due.
-* **The customer closes it.** The order is `completed` only when the customer confirms *"Ya lo recibí"* (from the order, or, for a guest, from the link with the order's secret token). It never closes by itself; reminders are emailed after 2 and 7 days.
-* **What the delivery unlocks:** reviews (verified purchase), the 30-day return window (counted from the delivery) and the seller's simulated payout.
-* **Cancel until it ships.** The customer can cancel while it is confirmed or preparing: items return to stock, the refund is simulated (shipping only if the whole order is cancelled) and the promo use is given back.
-* **Operations (admin `/admin/envios`):** pause/resume, force the next step and record incidents (delay, failed attempt, damaged package). A delay *adds* hours to the next step and everything after it moves back; the customer is emailed and the tracking shows a notice. Sellers mark *preparing* from the order.
-* **Emails** at each milestone (preparing, arrived in your state, out for delivery, delivered), the reminders, the incident, cancellation, and a purchase ticket with its PDF; the seller is told when the customer confirms.
-* **Shipping is charged per package:** each seller (and Omnara for its own products) ships its own package and pays the flat rate unless *its* part of the cart reaches the free-shipping amount; checkout says how many packages there are.
-* **In-site notifications:** a bell in the header (signed-in users) lists the order milestones for buyers and new sales for sellers, with an unread count and two switches to turn each kind off. They are created by a database trigger, readable only by their owner; guests only get the emails.
-* **Delivery is inside Mexico only** (an address constraint and an order trigger enforce it).
-* **Reports:** `/admin/cumplimiento` (funnel shipment-to-review, preparation and transit times, on-time shipping, returns by reason, per-seller table, commission) with CSV downloads; sellers see their own.
+* **Tiempos** (editables en `/admin/calendario`): preparación 2 h después del pago; envío **exactamente 24 h después del pago** (la promesa); luego 6 h, 36 h, 12 h y 6 h. Los pasos de la paquetería solo ocurren **de lunes a sábado, de 08:00 a 20:00 (America/Mexico_City) y no en días festivos de México** (están cargados 2026-2028).
+* **Quién lo mueve:** una tarea de `pg_cron` (`omnara-advance-shipments`, cada 5 minutos) aplica los pasos vencidos, y abrir un pedido también los aplica. Cada paso se registra como evento de solo inserción con la hora en que correspondía.
+* **El cliente lo cierra.** El pedido queda `completado` solo cuando el cliente confirma *«Ya lo recibí»* (desde el pedido o, si es invitado, desde el enlace con el token secreto). Nunca se cierra solo; se envían recordatorios a los 2 y 7 días.
+* **Qué habilita la entrega:** reseñas (compra verificada), la ventana de devolución de 30 días (contada desde la entrega) y el pago simulado al vendedor.
+* **Cancelar antes del envío.** El cliente puede cancelar mientras está confirmado o en preparación: los artículos regresan al inventario, el reembolso es simulado (el envío solo si se cancela todo el pedido) y se devuelve el uso de la promoción.
+* **Operación (`/admin/envios`):** pausar o reanudar, forzar el siguiente paso y registrar incidencias (retraso, intento fallido, paquete dañado). Un retraso *suma* horas al siguiente paso y recorre todo lo posterior; el cliente recibe un correo y el rastreo muestra un aviso. Los vendedores marcan *en preparación* desde el pedido.
+* **Correos** en cada hito (preparación, llegada a tu estado, reparto y entrega), recordatorios, incidencias, cancelación y un comprobante de compra en PDF; se avisa al vendedor cuando el cliente confirma.
+* **El envío se cobra por paquete:** cada vendedor (y Omnara por lo suyo) envía su paquete y cobra la tarifa fija salvo que *su* parte del carrito alcance el monto de envío gratis; el pago indica cuántos paquetes hay.
+* **Avisos dentro del sitio:** una campana en el encabezado lista los hitos de pedidos para compradores y las ventas nuevas para vendedores, con contador de no leídos y dos interruptores. Los crea un disparador de la base y solo los lee su dueño; los invitados reciben únicamente correos.
+* **Las entregas son solo dentro de México** (lo aplican una restricción de la dirección y un disparador del pedido).
+* **Reportes:** `/admin/cumplimiento` (embudo de envío a reseña, tiempos de preparación y tránsito, puntualidad, devoluciones por motivo, tabla por vendedor y comisión) con descarga CSV; cada vendedor ve los suyos.
 
-### Demo mode: simulated payments, payouts and carriers
+### Modo demo: pagos, dispersiones y paqueterías simulados
 
-Omnara is an educational demo, so nothing needs a payment account to be tried end to end:
+Omnara es una demo educativa, así que se puede probar de principio a fin sin cuentas de pago:
 
-* **Simulated payment.** With no `STRIPE_SECRET_KEY` and `app_settings.demo_payments_enabled = true`, the checkout shows a *Simulated payment* banner and an address form, and creates a sample order (`DEMO-XXXXXXXX`) in the database with `place_demo_order`. Prices, shipping, promo codes and stock are recomputed in the database; guests get a confirmation link with an unguessable token; at most 5 demo orders per buyer and 60 in total per hour. Approving a return of such an order records a simulated refund. To turn it off: `update public.app_settings set demo_payments_enabled = false;`. Setting a Stripe key switches checkout back to Stripe.
-* **Commission and payouts.** Omnara keeps 3% (`app_settings.commission_bps = 300`) of each shipped item. `/admin/pagos` shows what each seller is owed and lets an admin record a **simulated** payout (a ledger entry; items with an open or refunded return are held back and an item can never be paid twice). Sellers see their own balance and history on the same page.
-* **Simulated carriers.** Sellers pick a demo carrier (Omnara Express, DemoPaq, EcoEnvíos) and generate a `SIM-` label; the customer's order page shows a tracking history that advances with time.
-* **Same item across businesses.** Every category has a *Model code* attribute; products with the same code sold by other businesses appear first under "Same item at other businesses".
-* **Dispute photos.** Buyer, seller and admin can attach a JPG/PNG/WebP (up to 3 MB) to a return message; the bucket is private and photos are shown through signed URLs.
-* **Database checks.** `supabase/tests/database_checks.sql` re-runs the database rules in a transaction that is always rolled back.
+* **Pago simulado.** Sin `STRIPE_SECRET_KEY` y con `app_settings.demo_payments_enabled = true`, el pago muestra un aviso de *Pago simulado* y un formulario de dirección, y crea un pedido de ejemplo (`DEMO-XXXXXXXX`) con `place_demo_order`. Precios, envío, códigos y existencias se recalculan en la base; los invitados reciben un enlace con un token imposible de adivinar; hay un máximo de 5 pedidos de demo por comprador y 60 en total por hora. Aprobar una devolución de estos pedidos registra un reembolso simulado. Para apagarlo: `update public.app_settings set demo_payments_enabled = false;`. Al configurar una clave de Stripe, el pago vuelve a Stripe.
+* **Comisión y pagos.** Omnara retiene el 3 % (`app_settings.commission_bps = 300`) de cada artículo enviado. `/admin/pagos` muestra lo que se debe a cada vendedor y permite registrar un pago **simulado** (un asiento contable; se retienen los artículos con devolución abierta o reembolsada y ninguno se paga dos veces). Los vendedores ven su saldo e historial en la misma página.
+* **Paqueterías simuladas.** Los vendedores eligen una paquetería de demostración (Omnara Express, DemoPaq, EcoEnvíos) y generan una guía `SIM-`; la página del pedido muestra un historial de rastreo que avanza con el tiempo.
+* **Mismo artículo entre negocios.** Cada categoría tiene el atributo *Código de modelo*; los productos con el mismo código de otros negocios aparecen primero en «El mismo artículo en otros negocios».
+* **Fotos en disputas.** Comprador, vendedor y administrador pueden adjuntar JPG, PNG o WebP (hasta 3 MB) a un mensaje de devolución; el bucket es privado y las fotos se muestran con URL firmadas.
+* **Comprobaciones de la base.** `supabase/tests/database_checks.sql` vuelve a ejecutar las reglas dentro de una transacción que siempre se revierte.
 
-### Setting up email notifications (Resend)
+### Configurar los correos (Resend)
 
-Order, shipping, return and seller-application emails are sent through [Resend](https://resend.com). Until it is configured the app works normally: emails are queued and `/admin/correos` says they are not being sent.
+Los correos de pedidos, envíos, devoluciones y solicitudes se envían con [Resend](https://resend.com). Mientras no esté configurado, la app funciona normal: los correos se encolan y `/admin/correos` indica que no se están enviando.
 
-1. Create a free account at resend.com.
-2. **API Keys → Create API Key** with *Sending access*. Copy it right away (it is shown only once). That is `RESEND_API_KEY`.
-3. Choose the sender, `EMAIL_FROM`:
-   * **To try it quickly:** `Omnara <onboarding@resend.dev>`. Resend's shared test sender normally delivers only to the email address of your own Resend account.
-   * **To email real customers:** under **Domains → Add Domain**, add a domain you own and create the DNS records Resend shows (SPF and DKIM), wait until it says *Verified*, then use an address on it, for example `Omnara <pedidos@yourdomain.com>`.
-4. Put the variables in two places: `.env.local` (to try it locally) and **Vercel → your project → Settings → Environment Variables** for Production and Preview, then redeploy. Optional but useful: `NEXT_PUBLIC_SITE_URL` (your site's address, used for the links inside emails) and `CRON_SECRET` (any long random string, e.g. from `openssl rand -hex 32`).
-5. Check it: sign in as admin, open **Correos**: it should say email is configured. Place a test order (or press *Enviar correos pendientes ahora*) and watch the messages go from *Pendientes* to *Enviados*. If one shows an error, its text appears next to it.
+1. Crea una cuenta gratuita en resend.com.
+2. **API Keys → Create API Key** con permiso *Sending access*. Cópiala de inmediato (solo se muestra una vez). Esa es `RESEND_API_KEY`.
+3. Elige el remitente, `EMAIL_FROM`:
+   * **Para probar rápido:** `Omnara <onboarding@resend.dev>`. El remitente de prueba compartido normalmente solo entrega al correo de tu propia cuenta de Resend.
+   * **Para escribir a clientes reales:** en **Domains → Add Domain** agrega un dominio tuyo, crea los registros DNS que muestra Resend (SPF y DKIM), espera a que diga *Verified* y usa una dirección de ese dominio, por ejemplo `Omnara <pedidos@tudominio.com>`.
+4. Pon las variables en dos lugares: `.env.local` (para probar en local) y **Vercel → tu proyecto → Settings → Environment Variables** en Production y Preview, y vuelve a desplegar. Opcionales pero útiles: `NEXT_PUBLIC_SITE_URL` (la dirección del sitio, para los enlaces de los correos) y `CRON_SECRET` (una cadena larga y aleatoria, por ejemplo de `openssl rand -hex 32`).
+5. Compruébalo: entra como administrador y abre **Correos**: debe decir que el correo está configurado. Haz un pedido de prueba (o pulsa *Enviar correos pendientes ahora*) y observa cómo pasan de *Pendientes* a *Enviados*. Si alguno falla, su error aparece al lado.
 
-Resend's free plan has sending limits and the shared test sender is not meant for production, so verify your own domain before real use.
+El plan gratuito de Resend tiene límites de envío y el remitente de prueba no es para producción, así que verifica tu propio dominio antes de usarlo de verdad.
 
-**Sample data:** `supabase/seed/sample_orders.sql` places 7 guest orders, one in each state (confirmed, preparing, shipped, out for delivery, delivered, closed and rated, cancelled), through the real functions. Every active product has a `modelo` code (migration `…22`; internal `OMN-…` codes, not manufacturers').
+**Datos de ejemplo:** `supabase/seed/sample_orders.sql` crea 7 pedidos de invitado, uno en cada estado (confirmado, en preparación, enviado, en reparto, entregado, cerrado y calificado, cancelado), mediante las funciones reales. Cada producto activo tiene un código `modelo` (migración `…22`; códigos internos `OMN-…`, no de fabricante).
 
-### Programmed email sending
+### Envío programado de correos
 
-Emails are queued by database triggers and sent right after the action that caused them. The ones that cannot go out at that moment (a provider outage, a retry, the **reminders** created by the scheduler) are picked up by a `pg_cron` job, `omnara-send-emails`, that runs every 5 minutes and, only if something is pending, calls the app's `/api/cron/send-emails` route.
+Los correos los encolan disparadores de la base y se envían justo después de la acción que los causó. Los que no pueden salir en ese momento (caída del proveedor, reintento, **recordatorios** creados por el programador) los recoge una tarea de `pg_cron`, `omnara-send-emails`, que corre cada 5 minutos y, solo si hay pendientes, llama a la ruta `/api/cron/send-emails`.
 
-The job authenticates with a shared secret and does **nothing until it exists**, so it is safe to leave installed. To activate it:
+La tarea se autentica con un secreto compartido y **no hace nada hasta que exista**, así que es seguro dejarla instalada. Para activarla:
 
-1. Generate a long random value (`openssl rand -hex 32`) and set it as `CRON_SECRET` in the app's environment (Vercel → Settings → Environment Variables), then redeploy.
-2. Store the **same value** in Supabase Vault, under the name `omnara_cron_secret`:
+1. Genera un valor largo y aleatorio (`openssl rand -hex 32`), defínelo como `CRON_SECRET` en el entorno de la app (Vercel → Settings → Environment Variables) y vuelve a desplegar.
+2. Guarda el **mismo valor** en Supabase Vault con el nombre `omnara_cron_secret`:
    ```sql
    select vault.create_secret('<the same value>', 'omnara_cron_secret');
    ```
-3. Open **Correos** as admin: *Programmed sending* should say it is active. Failed emails (5 attempts) stay as *failed* and can be put back in the queue with **Retry**.
+3. Abre **Correos** como administrador: *Envío programado* debe indicar que está activo. Los correos fallidos (5 intentos) quedan como *fallidos* y se pueden volver a encolar con **Reintentar**.
 
-Sending itself still needs `RESEND_API_KEY`, `EMAIL_FROM` and `SUPABASE_SERVICE_ROLE_KEY` (see above).
+Para enviar siguen haciendo falta `RESEND_API_KEY`, `EMAIL_FROM` y `SUPABASE_SERVICE_ROLE_KEY` (ver arriba).
 
-### Scripts
+### Comandos
 
-| Command | What it does |
+| Comando | Qué hace |
 | --- | --- |
-| `npm run dev` | Development server (Turbopack) |
-| `npm run build` | Production build |
-| `npm run start` | Serve the production build |
+| `npm run dev` | Servidor de desarrollo (Turbopack) |
+| `npm run build` | Compilación de producción |
+| `npm run start` | Sirve la compilación de producción |
 | `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript type check |
-| `npm test` | Unit tests (Vitest) |
-| `npm run e2e` | End-to-end tests (Playwright, with the installed Chrome): smoke tests, the axe accessibility scan of the public pages and the saved-cart test and the sign-in test of the three roles (customer, seller, admin: login, role-gated areas, logout, wrong password). They never place an order. Not part of the CI: the app needs the Supabase variables to start. The saved-cart and sign-in tests use the test accounts from `.env.test-accounts` (a local, git-ignored file) and are skipped when that file is missing or the server is not local |
+| `npm run typecheck` | Revisión de tipos de TypeScript |
+| `npm test` | Pruebas unitarias (Vitest) |
+| `npm run e2e` | Pruebas de extremo a extremo (Playwright con el Chrome instalado): humo, accesibilidad con axe en las páginas públicas, carrito guardado y acceso de los tres roles (cliente, vendedor y administrador: entrada, zonas por rol, salida y contraseña incorrecta). Nunca hacen un pedido. No forman parte del CI porque la app necesita las variables de Supabase. Las de carrito y acceso usan las cuentas de `.env.test-accounts` (archivo local ignorado por git) y se omiten si falta o si el servidor no es local |
 
-> **Database:** the full schema is versioned as SQL in `supabase/migrations` (original tables, RLS and policies, plus every later change); apply the files in filename order to an empty Supabase project. The demo catalogue data and the migrations of the other apps that share this Supabase project are not included — see `supabase/migrations/README.md`.
+> **Base de datos:** el esquema completo está versionado como SQL en `supabase/migrations` (tablas originales, RLS, políticas y cada cambio posterior); aplica los archivos en orden de nombre sobre un proyecto de Supabase vacío. No se incluyen los datos del catálogo de demostración ni las migraciones de las otras apps que comparten este proyecto de Supabase (ver `supabase/migrations/README.md`).
 
-### Database: migrations, types, checks and sample data
+### Base de datos: migraciones, tipos, comprobaciones y datos de ejemplo
 
-* **Apply the migrations in filename order** (`supabase/migrations/`, SQL editor or the Supabase CLI). The Nexo ones (`20261128…`) are additive and idempotent (`if not exists`, `create or replace`): they never delete data, so running one twice is safe. Check the *migrations* list of the project before applying to see what is already there.
-* **Regenerate `src/lib/supabase/types.ts`** after any schema change (replace `<project-ref>` with the Supabase project id):
+* **Aplica las migraciones en orden de nombre** (`supabase/migrations/`, editor SQL o Supabase CLI). Las de Nexo (`20261128…`) son aditivas e idempotentes (`if not exists`, `create or replace`): nunca borran datos, así que ejecutarlas dos veces es seguro. Revisa la lista de *migrations* del proyecto antes de aplicar.
+* **Regenera `src/lib/supabase/types.ts`** después de cualquier cambio de esquema (cambia `<project-ref>` por el id del proyecto):
   ```bash
   npx supabase gen types typescript --project-id <project-ref> --schema public > src/lib/supabase/types.ts
   ```
-* **Run the database checks** with `supabase/tests/database_checks.sql`: paste the whole file in the SQL editor (or `psql -f`). Everything runs inside a transaction that is **always rolled back**, nothing is left behind, and the last notice must say `ALL CHECKS PASSED`. It needs at least one admin profile.
-* **Optional sample catalog for the Nexo screens:** `supabase/seed/nexo_sample_catalog.sql` fills empty store taglines, cities and states, **marks the stores as verified with sample data**, makes one product second-hand and adds a reference price to two. It is not a migration and is never run automatically; run it by hand only on a demo database.
-* **Tests:** `npm test` (unit), `npm run e2e` (browser, needs the dev server variables) and the database checks above.
+* **Ejecuta las comprobaciones** con `supabase/tests/database_checks.sql`: pega el archivo completo en el editor SQL (o `psql -f`). Todo corre en una transacción que **siempre se revierte**, no queda nada y el último aviso debe decir `ALL CHECKS PASSED`. Requiere al menos un perfil de administrador.
+* **Catálogo de ejemplo opcional para las pantallas de Nexo:** `supabase/seed/nexo_sample_catalog.sql` llena lemas, ciudades y estados vacíos, **marca las tiendas como verificadas con datos de ejemplo**, convierte un producto en usado y agrega precio de referencia a dos. No es una migración y nunca se ejecuta sola; hazlo a mano solo en una base de demostración.
+* **Pruebas:** `npm test` (unitarias), `npm run e2e` (navegador, requiere las variables del servidor de desarrollo) y las comprobaciones anteriores.
 
-## 🗂 Project documentation by stage
+## 🗂 Documentación del proyecto por etapa
 
-The course ties each stage of the software lifecycle to a document. For Omnara:
+La materia asocia cada etapa del ciclo de vida del software con un documento. Para Omnara:
 
-| Stage | Document | Where |
+| Etapa | Documento | Dónde |
 | --- | --- | --- |
-| Necesidad / Requisitos | Functional scope | *Features* in this README and `docs/DOCUMENTACION_FUNCIONAL` |
-| Diseño | Architecture and data model | *Technologies Used* above; schema in Supabase |
-| Desarrollo | Technical documentation | `docs/DOCUMENTACION_TECNICA`; code comments where the reason is non-obvious; `AGENTS.md` |
-| Pruebas | Results and incidents | Unit tests (`npm test`), the CI check on every pull request, and the test plan in each pull request |
-| Implementación | Installation manual | *Installation & Setup* above |
-| Mantenimiento | Change log | Git history and merged pull requests |
+| Necesidad y requisitos | Alcance funcional | *Funciones* en este README y `docs/DOCUMENTACION_FUNCIONAL` |
+| Diseño | Arquitectura y modelo de datos | *Tecnologías* arriba; esquema en Supabase |
+| Desarrollo | Documentación técnica | `docs/DOCUMENTACION_TECNICA`; comentarios donde el motivo no es obvio; `AGENTS.md` |
+| Pruebas | Resultados e incidencias | Pruebas unitarias (`npm test`), verificación de CI en cada pull request y el plan de pruebas de cada uno |
+| Implementación | Manual de instalación | *Instalación y configuración* arriba |
+| Mantenimiento | Registro de cambios | Historial de Git y pull requests integrados |
