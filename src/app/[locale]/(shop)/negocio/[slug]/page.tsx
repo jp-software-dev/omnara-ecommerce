@@ -341,7 +341,8 @@ export default async function BusinessStorefrontPage({
             fill
             sizes="(min-width: 1280px) 1280px, 100vw"
             className="object-cover"
-            priority
+            loading="eager"
+            fetchPriority="high"
           />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-neutral-700 to-neutral-900" />
