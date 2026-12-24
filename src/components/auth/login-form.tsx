@@ -122,6 +122,8 @@
 
 "use client";
 
+import { useTurnstile } from "@/components/auth/turnstile";
+
 import { useState } from "react";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
@@ -156,6 +158,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     privacy: en ? "Privacy notice" : "Aviso de privacidad",
   };
   const [loading, setLoading] = useState(false);
+  const captcha = useTurnstile();
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -168,7 +171,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
+      options: { captchaToken: captcha.token },
     });
+    captcha.reset();
     setLoading(false);
 
     if (error) {
@@ -179,7 +184,12 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
           action: {
             label: en ? "Resend email" : "Reenviar correo",
             onClick: async () => {
-              const { error: resendError } = await supabase.auth.resend({ type: "signup", email });
+              const { error: resendError } = await supabase.auth.resend({
+                type: "signup",
+                email,
+                options: { captchaToken: captcha.token },
+              });
+              captcha.reset();
               if (resendError) toast.error(authErrorMessage(resendError, en ? "en" : "es"));
               else toast.success(en ? "We sent you a new confirmation email." : "Te enviamos otro correo de confirmación.");
             },
@@ -231,8 +241,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
             </div>
             <Input id="password" name="password" type="password" required className="h-11 rounded-xl" />
           </Field>
+          {captcha.widget}
           <Field>
-            <Button type="submit" size="lg" className="h-12 w-full" disabled={loading}>
+            <Button type="submit" size="lg" className="h-12 w-full" disabled={loading || captcha.pending}>
               {loading ? t.signingIn : t.signIn}
             </Button>
           </Field>

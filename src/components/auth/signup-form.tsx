@@ -154,6 +154,8 @@
 
 "use client";
 
+import { useTurnstile } from "@/components/auth/turnstile";
+
 import { useState } from "react";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
@@ -199,6 +201,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
     privacy: en ? "Privacy notice" : "Aviso de privacidad",
   };
   const [loading, setLoading] = useState(false);
+  const captcha = useTurnstile();
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -228,11 +231,13 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
       email,
       password,
       options: {
+        captchaToken: captcha.token,
         data: { full_name: fullName },
         // the confirmation link brings the person back to this site and language
         emailRedirectTo: `${window.location.origin}/${en ? "en" : "es"}/login`,
       },
     });
+    captcha.reset();
     setLoading(false);
 
     if (error) {
@@ -303,8 +308,9 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
             </Field>
             <FieldDescription>{t.minimum}</FieldDescription>
           </Field>
+          {captcha.widget}
           <Field>
-            <Button type="submit" size="lg" className="h-12 w-full" disabled={loading}>
+            <Button type="submit" size="lg" className="h-12 w-full" disabled={loading || captcha.pending}>
               {loading ? t.creating : t.create}
             </Button>
           </Field>
