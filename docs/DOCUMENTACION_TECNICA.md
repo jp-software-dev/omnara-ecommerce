@@ -326,6 +326,11 @@ Todas las rutas anteriores existen bajo `/es/...` y `/en/...` (prefijo de locale
 - **Nunca se confía en el cliente para precio/descuento/stock** — todo se revalida server-side antes de tocar Stripe o la BD.
 
 
+### Imágenes
+
+- Las fotos que se ven al abrir una página (portada, galería y las dos primeras tarjetas de cada lista) cargan con `loading="eager"` y `fetchPriority="high"`; el resto, en diferido.
+- Se sirven en AVIF y, si el navegador no lo admite, en WebP.
+
 ## 16. Calidad: pruebas, integración continua y migraciones
 
 - **Pruebas unitarias** (Vitest, `npm test`): 129 casos en 16 archivos sobre envío (incluido el envío por paquete), conversión y formato de moneda, validación, códigos promocionales, direcciones, devoluciones, correos (con escape de HTML), comprobante en PDF, ticket del correo (`withTicketCore` con una base de datos falsa), calendario, retención de pagos, informe de cumplimiento, agrupación de pedidos, contraseñas filtradas, códigos de modelo, lista de deseos y cambios del carrito.
