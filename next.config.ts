@@ -51,6 +51,7 @@ const nextConfig: NextConfig = {
   images: {
     // Product photos are uploaded once under a new file name and never overwritten, so the
     // optimized copies can be kept for a month instead of the 4-hour default.
+    formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       {
