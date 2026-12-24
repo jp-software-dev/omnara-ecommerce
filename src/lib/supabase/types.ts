@@ -1900,6 +1900,7 @@ export type Database = {
         Args: { p_approve: boolean; p_id: string; p_note: string }
         Returns: undefined
       }
+      admin_order_payment_intent: { Args: { p_order: string }; Returns: string }
       admin_set_hold: {
         Args: { p_on_hold: boolean; p_reason?: string; p_shipment: string }
         Returns: undefined
