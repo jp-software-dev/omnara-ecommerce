@@ -11,8 +11,8 @@ const isDev = process.env.NODE_ENV !== "production";
 
 // Turbopack/webpack HMR needs 'unsafe-eval' + a ws:// connection in dev only.
 const scriptSrc = isDev
-  ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com"
-  : "script-src 'self' 'unsafe-inline' https://js.stripe.com";
+  ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://challenges.cloudflare.com"
+  : "script-src 'self' 'unsafe-inline' https://js.stripe.com https://challenges.cloudflare.com";
 const connectSrc = isDev
   ? `connect-src 'self' ws://localhost:* https://${supabaseHost} https://api.stripe.com`
   : `connect-src 'self' https://${supabaseHost} https://api.stripe.com`;
@@ -37,7 +37,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       `img-src 'self' data: https://${supabaseHost}`,
       connectSrc,
-      "frame-src https://js.stripe.com https://hooks.stripe.com",
+      "frame-src https://js.stripe.com https://hooks.stripe.com https://challenges.cloudflare.com",
       "font-src 'self' data:",
       "object-src 'none'",
       "base-uri 'self'",
