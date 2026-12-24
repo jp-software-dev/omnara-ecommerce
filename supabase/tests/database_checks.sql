@@ -1231,6 +1231,43 @@ begin
     end if;
   end;
 
+  -- Roles: nobody but an administrator may change a role --------------------
+  declare
+    v_user uuid;
+    v_n integer;
+  begin
+    select id into v_user from public.profiles where role <> 'admin' limit 1;
+    if v_user is null then
+      raise notice 'SKIP: no non-admin profile, role checks skipped';
+    else
+      update public.profiles set role = 'customer' where id = v_user;
+      perform set_config('request.jwt.claims', json_build_object('sub', v_user, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+
+      begin
+        update public.profiles set role = 'admin' where id = v_user;
+        raise exception 'FAIL: a customer made themselves an administrator';
+      exception when insufficient_privilege then null;
+      end;
+      begin
+        update public.profiles set role = 'vendor' where id = v_user;
+        raise exception 'FAIL: a customer made themselves a seller';
+      exception when insufficient_privilege then null;
+      end;
+      update public.profiles set full_name = full_name where id = v_user;
+      get diagnostics v_n = row_count;
+      if v_n <> 1 then raise exception 'FAIL: a customer could not edit their own profile'; end if;
+
+      reset role;
+      perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+      execute 'set local role authenticated';
+      update public.profiles set role = 'vendor' where id = v_user;
+      get diagnostics v_n = row_count;
+      if v_n <> 1 then raise exception 'FAIL: an administrator could not change a role'; end if;
+      reset role;
+    end if;
+  end;
+
   raise notice 'ALL CHECKS PASSED';
 end $$;
 

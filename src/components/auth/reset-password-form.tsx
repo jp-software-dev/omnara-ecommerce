@@ -65,6 +65,9 @@ export function ResetPasswordForm({ className, ...props }: React.ComponentProps<
       return;
     }
 
+    // La contraseña nueva cierra las sesiones abiertas en otros dispositivos.
+    await supabase.auth.signOut({ scope: "others" });
+
     toast.success(t.updated);
     router.push("/");
     router.refresh();
