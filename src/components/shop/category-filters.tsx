@@ -246,8 +246,8 @@ export function CategoryFilters({
       </aside>
 
       <div className="grid grid-cols-2 content-start gap-4 sm:grid-cols-3 sm:gap-6">
-        {filtered.map((product) => (
-          <ProductCard key={product.id} product={product} locale={locale} />
+        {filtered.map((product, index) => (
+          <ProductCard key={product.id} product={product} locale={locale} eager={index < 2} />
         ))}
         {filtered.length === 0 ? (
           <p className="col-span-full rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">

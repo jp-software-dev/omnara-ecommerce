@@ -29,11 +29,14 @@ export function ProductCard({
   product,
   locale,
   badge,
+  eager = false,
 }: {
   product: ProductCardData;
   locale: string;
   /** Small pill over the photo, e.g. "Más vendido". */
   badge?: string;
+  /** Primera fila de una lista: su foto suele ser el elemento más grande de la pantalla. */
+  eager?: boolean;
 }) {
   const en = locale === "en";
   const image = [...product.product_images].sort((a, b) => a.position - b.position)[0];
@@ -60,6 +63,8 @@ export function ProductCard({
             alt={pickLocale(product.name, locale)}
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "high" : "auto"}
             placeholder="blur"
             blurDataURL={BLUR_DATA_URL}
             className="object-cover transition-transform duration-300 group-hover:scale-105"

@@ -79,8 +79,8 @@ export default async function SearchPage({
         </div>
       ) : (
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} locale={locale} />
+          {products.map((product, index) => (
+            <ProductCard key={product.id} product={product} locale={locale} eager={index < 2} />
           ))}
         </div>
       )}

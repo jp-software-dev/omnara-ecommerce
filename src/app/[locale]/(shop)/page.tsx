@@ -91,7 +91,8 @@ export default async function HomePage({
               src={heroCategory.imageUrl}
               alt=""
               fill
-              priority
+              loading="eager"
+              fetchPriority="high"
               sizes="(min-width: 768px) 50vw, 100vw"
               placeholder="blur"
               blurDataURL={BLUR_DATA_URL}
