@@ -326,6 +326,11 @@ Todas las rutas anteriores existen bajo `/es/...` y `/en/...` (prefijo de locale
 - **Nunca se confía en el cliente para precio/descuento/stock** — todo se revalida server-side antes de tocar Stripe o la BD.
 
 
+### Anti-bots y sesiones
+
+- Con `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, el registro, el acceso y la recuperación muestran Turnstile; hay que activar el CAPTCHA en Supabase con la clave secreta. Sin la variable no cambia nada.
+- Al restablecer la contraseña se cierran las sesiones de otros dispositivos.
+
 ## 16. Calidad: pruebas, integración continua y migraciones
 
 - **Pruebas unitarias** (Vitest, `npm test`): 129 casos en 16 archivos sobre envío (incluido el envío por paquete), conversión y formato de moneda, validación, códigos promocionales, direcciones, devoluciones, correos (con escape de HTML), comprobante en PDF, ticket del correo (`withTicketCore` con una base de datos falsa), calendario, retención de pagos, informe de cumplimiento, agrupación de pedidos, contraseñas filtradas, códigos de modelo, lista de deseos y cambios del carrito.
