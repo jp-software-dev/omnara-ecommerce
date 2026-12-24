@@ -326,6 +326,11 @@ Todas las rutas anteriores existen bajo `/es/...` y `/en/...` (prefijo de locale
 - **Nunca se confía en el cliente para precio/descuento/stock** — todo se revalida server-side antes de tocar Stripe o la BD.
 
 
+### Cola de correos y cabeceras
+
+- Cada fila de `email_outbox` se reserva 5 minutos antes de enviarse; los reintentos esperan 2, 4, 8 y 16 minutos y Resend recibe el id como clave de idempotencia.
+- `next.config.ts` envía además `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy` y, en producción, `upgrade-insecure-requests`.
+
 ## 16. Calidad: pruebas, integración continua y migraciones
 
 - **Pruebas unitarias** (Vitest, `npm test`): 129 casos en 16 archivos sobre envío (incluido el envío por paquete), conversión y formato de moneda, validación, códigos promocionales, direcciones, devoluciones, correos (con escape de HTML), comprobante en PDF, ticket del correo (`withTicketCore` con una base de datos falsa), calendario, retención de pagos, informe de cumplimiento, agrupación de pedidos, contraseñas filtradas, códigos de modelo, lista de deseos y cambios del carrito.
