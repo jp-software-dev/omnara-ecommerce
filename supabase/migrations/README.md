@@ -9,6 +9,7 @@ Aplica los archivos **en orden de nombre** sobre un proyecto de Supabase vacío 
 | --- | --- |
 | `20260805…` – `20260924…` | El **esquema original**, exportado byte por byte del historial de migraciones del proyecto (el hash de cada archivo se comprobó contra el SQL guardado en Supabase): tablas principales, RLS y políticas, funciones auxiliares `private`, el bucket `product-images`, correcciones de pedidos, mensajes de contacto, `admin_list_users`, `businesses`. |
 | `20261110…` – `20261112…` | Todo lo agregado en las fases posteriores (subidas y envíos de vendedores, reseñas verificadas, solicitudes de vendedor, devoluciones, moderación, calificaciones, preguntas, llave foránea de vendedor, avisos por correo, direcciones guardadas, límites de contacto, bitácora, solicitudes de datos). |
+| `20261224…` | Solo un administrador puede cambiar el rol de un perfil. |
 
 ## Qué NO está aquí, a propósito
 
