@@ -326,6 +326,10 @@ Todas las rutas anteriores existen bajo `/es/...` y `/en/...` (prefijo de locale
 - **Nunca se confía en el cliente para precio/descuento/stock** — todo se revalida server-side antes de tocar Stripe o la BD.
 
 
+### Cola de correos y cabeceras
+
+- Cada fila de `email_outbox` se reserva 5 minutos antes de enviarse; los reintentos esperan 2, 4, 8 y 16 minutos y Resend recibe el id como clave de idempotencia.
+- `next.config.ts` envía además `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy` y, en producción, `upgrade-insecure-requests`.
 ### Imágenes
 
 - Las fotos que se ven al abrir una página (portada, galería y las dos primeras tarjetas de cada lista) cargan con `loading="eager"` y `fetchPriority="high"`; el resto, en diferido.

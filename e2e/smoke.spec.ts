@@ -68,3 +68,9 @@ test("the catalog and its filters list products instead of an empty search", asy
   await expect(page).toHaveURL(/filtro=ofertas/);
   await expect(page.getByRole("heading", { name: "Ofertas" })).toBeVisible();
 });
+
+test("pages are served with the isolation headers", async ({ request }) => {
+  const headers = (await request.get("/es")).headers();
+  expect(headers["cross-origin-opener-policy"]).toBe("same-origin");
+  expect(headers["cross-origin-resource-policy"]).toBe("same-site");
+});

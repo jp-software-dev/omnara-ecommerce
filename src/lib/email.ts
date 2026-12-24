@@ -15,6 +15,8 @@ export async function sendEmail(input: {
   html: string;
   /** Files to attach; `content` is base64. */
   attachments?: { filename: string; content: string }[];
+  /** Resend no envía dos veces la misma clave. */
+  idempotencyKey?: string;
 }) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
@@ -27,7 +29,9 @@ export async function sendEmail(input: {
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
+      ...(input.idempotencyKey ? { "Idempotency-Key": input.idempotencyKey } : {}),
     },
+    signal: AbortSignal.timeout(10_000),
     body: JSON.stringify({
       from,
       to: [input.to],

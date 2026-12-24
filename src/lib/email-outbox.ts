@@ -6,6 +6,9 @@ import { withTicket } from "@/lib/email-ticket";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 const MAX_ATTEMPTS = 5;
+/** Tiempo que una fila queda reservada mientras se envía. */
+const LEASE_MS = 5 * 60_000;
+const later = (ms: number) => new Date(Date.now() + ms).toISOString();
 
 export type OutboxResult = {
   /** False when RESEND_API_KEY / EMAIL_FROM are missing: nothing is sent, rows stay queued. */
@@ -27,6 +30,7 @@ export async function processEmailOutbox(limit = 20): Promise<OutboxResult> {
     .select("id, to_email, locale, template, payload, attempts")
     .eq("status", "pending")
     .lt("attempts", MAX_ATTEMPTS)
+    .lte("next_attempt_at", later(0))
     .order("created_at", { ascending: true })
     .limit(limit);
   if (error) throw error;
@@ -35,10 +39,11 @@ export async function processEmailOutbox(limit = 20): Promise<OutboxResult> {
     // Claim the row.
     const { data: claimed } = await db
       .from("email_outbox")
-      .update({ attempts: row.attempts + 1 })
+      .update({ attempts: row.attempts + 1, next_attempt_at: later(LEASE_MS) })
       .eq("id", row.id)
       .eq("status", "pending")
       .eq("attempts", row.attempts)
+      .lte("next_attempt_at", later(0))
       .select("id");
     if (!claimed || claimed.length === 0) continue;
 
@@ -53,7 +58,7 @@ export async function processEmailOutbox(limit = 20): Promise<OutboxResult> {
       );
       const rendered = renderEmail(row.template, locale, payload);
       if (!rendered) throw new Error(`No template for "${row.template}".`);
-      await sendEmail({ to: row.to_email, subject: rendered.subject, html: rendered.html, attachments });
+      await sendEmail({ to: row.to_email, subject: rendered.subject, html: rendered.html, attachments, idempotencyKey: row.id });
       await db
         .from("email_outbox")
         .update({ status: "sent", sent_at: new Date().toISOString(), last_error: null })
@@ -65,6 +70,8 @@ export async function processEmailOutbox(limit = 20): Promise<OutboxResult> {
         .from("email_outbox")
         .update({
           status: attempts >= MAX_ATTEMPTS ? "failed" : "pending",
+          // 2, 4, 8, 16 minutos
+          next_attempt_at: later(2 ** attempts * 60_000),
           last_error: (sendError instanceof Error ? sendError.message : String(sendError)).slice(0, 500),
         })
         .eq("id", row.id);
