@@ -164,7 +164,7 @@ RLS está **habilitado en todas las tablas** de `public`. No hay ninguna tabla d
 
 | Tabla | Regla efectiva |
 |---|---|
-| `profiles` | SELECT/UPDATE: propio registro o admin |
+| `profiles` | SELECT/UPDATE: propio registro o admin. La columna `role` solo la cambia un admin (disparador `protect_profile_role`) |
 | `addresses` | ALL: propio registro o admin |
 | `categories` | SELECT: público; INSERT/UPDATE/DELETE: admin |
 | `warehouses` | SELECT: admin o vendor; INSERT/UPDATE/DELETE: admin |
@@ -325,6 +325,15 @@ Todas las rutas anteriores existen bajo `/es/...` y `/en/...` (prefijo de locale
 - **Guards de acceso:** `requireRole()` en Server Components de página; nunca se confía solo en ocultar el link de navegación.
 - **Nunca se confía en el cliente para precio/descuento/stock** — todo se revalida server-side antes de tocar Stripe o la BD.
 
+
+### Imágenes
+
+- Las fotos que se ven al abrir una página (portada, galería y las dos primeras tarjetas de cada lista) cargan con `loading="eager"` y `fetchPriority="high"`; el resto, en diferido.
+- Se sirven en AVIF y, si el navegador no lo admite, en WebP.
+### Anti-bots y sesiones
+
+- Con `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, el registro, el acceso y la recuperación muestran Turnstile; hay que activar el CAPTCHA en Supabase con la clave secreta. Sin la variable no cambia nada.
+- Al restablecer la contraseña se cierran las sesiones de otros dispositivos.
 
 ## 16. Calidad: pruebas, integración continua y migraciones
 
