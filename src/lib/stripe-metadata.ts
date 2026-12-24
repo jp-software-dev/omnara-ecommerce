@@ -22,13 +22,17 @@ function json(raw: unknown) {
   }
 }
 
-const metadataSchema = z.object({
+const metadataSchema = z
+  .object({
   user_id: z.uuid().or(z.literal("")).default(""),
   shipping_cents: cents.default(0),
   discount_cents: cents.default(0),
   promo_code: z.string().max(64).default(""),
-  cart_items: z.preprocess(json, z.array(cartItem).min(1)),
-});
+  checkout_id: z.uuid().optional(),
+  // Sesiones creadas antes de guardar la cotización en la base.
+  cart_items: z.preprocess(json, z.array(cartItem).min(1).optional()),
+})
+  .refine((data) => data.checkout_id || data.cart_items);
 
 /** Los metadatos de la sesión de pago, o `null` si no tienen la forma esperada. */
 export function parseSessionMetadata(metadata: unknown) {
