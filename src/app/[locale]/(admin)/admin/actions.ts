@@ -398,14 +398,17 @@ export async function refundReturn(returnId: string, locale: string) {
 
   const { data: request, error } = await supabase
     .from("return_requests")
-    .select("id, status, refund_amount_cents, currency, order_id, orders(stripe_payment_intent_id, payment_method)")
+    .select("id, status, refund_amount_cents, currency, order_id, orders(payment_method)")
     .eq("id", returnId)
     .single();
   if (error) throw error;
   if (request.status !== "approved") {
     throw new Error(returnErrorMessage("not approved", locale));
   }
-  const paymentIntentId = request.orders?.stripe_payment_intent_id;
+  const { data: paymentIntentId, error: paymentError } = await supabase.rpc("admin_order_payment_intent", {
+    p_order: request.order_id,
+  });
+  if (paymentError) throw new Error("No se pudo consultar el pago de este pedido.");
   if (!paymentIntentId) {
     if (request.orders?.payment_method !== "demo") {
       throw new Error("Este pedido no tiene un pago de Stripe asociado, no se puede reembolsar.");
