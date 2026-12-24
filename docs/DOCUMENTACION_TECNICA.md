@@ -164,7 +164,7 @@ RLS está **habilitado en todas las tablas** de `public`. No hay ninguna tabla d
 
 | Tabla | Regla efectiva |
 |---|---|
-| `profiles` | SELECT/UPDATE: propio registro o admin |
+| `profiles` | SELECT/UPDATE: propio registro o admin. La columna `role` solo la cambia un admin (disparador `protect_profile_role`) |
 | `addresses` | ALL: propio registro o admin |
 | `categories` | SELECT: público; INSERT/UPDATE/DELETE: admin |
 | `warehouses` | SELECT: admin o vendor; INSERT/UPDATE/DELETE: admin |
