@@ -39,3 +39,6 @@ begin
     insert into public.product_variants (product_id, sku, stock_quantity) values (v_product, 'SKU-' || n, 500);
   end loop;
 end $$;
+
+-- Las pruebas usan el pago simulado.
+update public.app_settings set demo_payments_enabled = true where id = 1;
