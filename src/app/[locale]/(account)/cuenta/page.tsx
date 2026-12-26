@@ -1,4 +1,4 @@
-import { ArrowRight, MapPin, Package, ShieldCheck, Undo2 } from "lucide-react";
+import { ArrowRight, KeyRound, MapPin, Package, ShieldCheck, Undo2 } from "lucide-react";
 import { Link, redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getWishlistProducts } from "@/lib/supabase/queries";
@@ -71,6 +71,14 @@ export default async function AccountPage({
       text: es
         ? "Descarga tus datos o solicita borrar tu cuenta."
         : "Download your data or request account deletion.",
+    },
+    {
+      href: "/cuenta/seguridad",
+      icon: KeyRound,
+      title: es ? "Seguridad" : "Security",
+      text: es
+        ? "Activa la verificación en dos pasos."
+        : "Turn on two-step verification.",
     },
   ] as const;
 

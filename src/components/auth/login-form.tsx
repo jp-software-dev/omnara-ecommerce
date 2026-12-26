@@ -7,6 +7,7 @@ import { useLocale } from "next-intl";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { needsSecondFactor } from "@/lib/second-factor";
 import { authErrorMessage, classifyAuthError } from "@/lib/auth-errors";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -76,6 +77,12 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
       } else {
         toast.error(message);
       }
+      return;
+    }
+
+    const { data: level } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (needsSecondFactor(level)) {
+      router.push("/verificacion");
       return;
     }
 
