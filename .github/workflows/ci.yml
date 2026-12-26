@@ -38,6 +38,22 @@ jobs:
       - name: Unit tests
         run: npm test
 
+  database:
+    name: SQL tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Base desechable reconstruida desde supabase/migrations; no toca el proyecto real.
+      - name: Start database
+        run: |
+          npx --yes supabase@3.8.0 init --force
+          npx --yes supabase@3.8.0 db start
+
+      - name: SQL tests
+        run: bash supabase/ci/run-sql-tests.sh
+
   supply-chain:
     name: Dependencies and secrets
     runs-on: ubuntu-latest
