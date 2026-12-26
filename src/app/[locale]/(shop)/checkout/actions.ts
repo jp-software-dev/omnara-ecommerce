@@ -6,6 +6,8 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { flushEmailsSoon } from "@/lib/email-outbox";
 import { createClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
+import { clientId } from "@/lib/client-id";
 import {
   getAppSettings,
   getMyAddresses,
@@ -162,11 +164,18 @@ export async function createCheckoutSession({
 
   // El navegador solo elige productos, cantidades, moneda y cupón: la base calcula precios,
   // envío por tienda y descuento con las mismas reglas que el pago simulado.
-  const { data, error } = await supabase.rpc("create_checkout_quote", {
+  const quoteArgs = {
     p_items: items.map((item) => ({ variant_id: item.variantId, quantity: item.quantity })),
     p_currency: currency,
     p_promo: promoCode ?? "",
-  });
+  };
+  // Con la clave de servicio se aplica el límite de peticiones por visitante.
+  const { data, error } = process.env.SUPABASE_SERVICE_ROLE_KEY
+    ? await createServiceRoleClient().rpc("server_create_checkout_quote", {
+        p_client: clientId(await headers()),
+        ...quoteArgs,
+      })
+    : await supabase.rpc("create_checkout_quote", quoteArgs);
   if (error) throw new Error(demoOrderError(error.message, locale));
   const quote = data as unknown as CheckoutQuote;
 
@@ -242,6 +251,7 @@ function demoOrderError(message: string, locale: string) {
     ["Out of stock", "Uno de los productos está agotado.", "One of the products is sold out."],
     ["Product not available", "Uno de los productos ya no está disponible.", "One of the products is no longer available."],
     ["Too many demo orders", "Hiciste muchos pedidos de prueba. Intenta de nuevo en una hora.", "You placed many test orders. Try again in an hour."],
+    ["Too many requests", "Hiciste demasiados intentos. Espera unos minutos.", "Too many attempts. Wait a few minutes."],
     ["valid email", "Escribe un correo válido para tu pedido.", "Enter a valid email for your order."],
     ["Invalid quantity", "La cantidad de un producto no es válida.", "A product quantity is not valid."],
   ];
@@ -323,13 +333,28 @@ async function placeDemoOrder({
     throw new Error("Escribe la dirección de envío.");
   }
 
-  const { data, error } = await supabase.rpc("place_demo_order", {
+  const orderArgs = {
     p_items: items.map((item) => ({ variant_id: item.variantId, quantity: item.quantity })),
     p_currency: currency,
     p_email: email ?? "",
     p_promo: promoCode ?? "",
     p_ship: ship,
-  });
+  };
+  let response;
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    // El usuario sale de la sesión verificada, nunca de lo que envíe el navegador.
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    response = await createServiceRoleClient().rpc("server_place_demo_order", {
+      p_client: clientId(await headers()),
+      p_user: user?.id ?? null,
+      ...orderArgs,
+    });
+  } else {
+    response = await supabase.rpc("place_demo_order", orderArgs);
+  }
+  const { data, error } = response;
   if (error) throw new Error(demoOrderError(error.message, locale));
 
   const result = data as { order_id: string; token: string } | null;
