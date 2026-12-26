@@ -144,7 +144,7 @@ Omnara es un marketplace de enseñanza completo. Límites conocidos y siguientes
 * **Paqueterías reales.** Las guías y el rastreo son simulados (tres paqueterías de demostración, números `SIM-`). Las tarifas y guías reales necesitarían contrato y API de una paquetería.
 * **Reingreso al inventario por devoluciones:** es una acción explícita del vendedor o administrador (no automática, porque el artículo puede llegar dañado). Cancelar un envío antes de que salga sí repone existencias automáticamente.
 * **Los tiempos de respuesta de moderación** son una decisión de política, no de código.
-* **Pruebas de navegador en CI.** Las unitarias corren en CI. Las pruebas de humo de Playwright, la revisión de accesibilidad con axe-core (`npm run e2e`) y el script de reglas de base (`supabase/tests/database_checks.sql`, que siempre se revierte) se ejecutan a demanda porque requieren un proyecto de Supabase configurado.
+* **Pruebas de base en CI.** Las unitarias corren en CI, y las de Playwright (humo y accesibilidad) también cuando el repositorio tiene las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Las comprobaciones SQL de `supabase/tests` se ejecutan a mano porque requieren un proyecto de Supabase.
 
 ## 🎨 Diseño
 
@@ -302,7 +302,7 @@ Para enviar siguen haciendo falta `RESEND_API_KEY`, `EMAIL_FROM` y `SUPABASE_SER
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Revisión de tipos de TypeScript |
 | `npm test` | Pruebas unitarias (Vitest) |
-| `npm run e2e` | Pruebas de extremo a extremo (Playwright con el Chrome instalado): humo, accesibilidad con axe en las páginas públicas, carrito guardado y acceso de los tres roles (cliente, vendedor y administrador: entrada, zonas por rol, salida y contraseña incorrecta). Nunca hacen un pedido. No forman parte del CI porque la app necesita las variables de Supabase. Las de carrito y acceso usan las cuentas de `.env.test-accounts` (archivo local ignorado por git) y se omiten si falta o si el servidor no es local |
+| `npm run e2e` | Pruebas de extremo a extremo (Playwright con el Chrome instalado): humo, accesibilidad con axe en las páginas públicas, carrito guardado y acceso de los tres roles (cliente, vendedor y administrador: entrada, zonas por rol, salida y contraseña incorrecta). Nunca hacen un pedido. En CI corren solo si el repositorio tiene las variables de Supabase. Las de carrito y acceso usan las cuentas de `.env.test-accounts` (archivo local ignorado por git) y se omiten si falta o si el servidor no es local |
 
 > **Base de datos:** el esquema completo está versionado como SQL en `supabase/migrations` (tablas originales, RLS, políticas y cada cambio posterior); aplica los archivos en orden de nombre sobre un proyecto de Supabase vacío. No se incluyen los datos del catálogo de demostración ni las migraciones de las otras apps que comparten este proyecto de Supabase (ver `supabase/migrations/README.md`).
 

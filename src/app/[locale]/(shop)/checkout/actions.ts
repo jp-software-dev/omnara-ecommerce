@@ -13,6 +13,7 @@ import {
 } from "@/lib/supabase/queries";
 import { addressSchema, type AddressInput } from "@/lib/addresses";
 import { pickLocale } from "@/lib/format";
+import { returnOrigin } from "@/lib/site-origin";
 import type { Json } from "@/lib/supabase/types";
 import { estimateDelivery, type ShippingSchedule } from "@/lib/delivery-estimate";
 
@@ -28,13 +29,6 @@ export type CheckoutItemInput = {
   variantId: string;
   quantity: number;
 };
-
-async function getOrigin() {
-  const headersList = await headers();
-  const host = headersList.get("host");
-  const protocol = host?.startsWith("localhost") ? "http" : "https";
-  return `${protocol}://${host}`;
-}
 
 export async function getCheckoutContext() {
   const settings = await getAppSettings();
@@ -196,7 +190,7 @@ export async function createCheckoutSession({
     });
   }
 
-  const origin = await getOrigin();
+  const origin = returnOrigin((await headers()).get("host"));
 
   const sessionParams: Stripe.Checkout.SessionCreateParams = {
     mode: "payment",
