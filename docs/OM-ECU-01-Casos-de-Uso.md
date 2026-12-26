@@ -130,7 +130,7 @@ flowchart LR
 | Flujo principal | 1. El checkout muestra paquetes (uno por tienda), envío por tienda, fecha estimada y el aviso de cambios del carrito. 2. La persona elige o captura la dirección y, opcionalmente, un cupón. 3. `createCheckoutSession` recalcula todo en el servidor. 4. **Con clave de Stripe:** crea la sesión de Stripe (modo de prueba) y redirige; el webhook firmado crea el pedido. **Sin clave y con demostración activa:** `place_demo_order` crea el pedido `DEMO-XXXXXXXX` en la base. |
 | Flujos alternos | Cupón inválido o vencido → se informa y no se aplica. Existencias insuficientes → el pago se rechaza con el motivo. Más de 5 pedidos demo por comprador o 60 por hora → se rechaza. |
 | Postcondición | Pedido pagado con un envío por tienda; existencias descontadas con movimiento `sale`; uso del cupón contado; correos encolados |
-| Reglas | **Aplican a la ruta de demostración** (`place_demo_order`); la ruta Stripe usa por ahora un envío único y solo cupones globales (ver OM-ERS-01, NI-09). El envío de cada paquete es el de su tienda (`shipping_cost_mxn_cents`) o la tarifa general ($99 MXN); es gratis si la parte del carrito de ese paquete alcanza el umbral; el descuento de un cupón de tienda cae solo en el paquete de esa tienda |
+| Reglas | Valen igual para el pago simulado y para Stripe. El envío de cada paquete es el de su tienda (`shipping_cost_mxn_cents`) o la tarifa general ($99 MXN); es gratis si la parte del carrito de ese paquete alcanza el umbral; el descuento de un cupón de tienda cae solo en el paquete de esa tienda |
 
 ### CU-19 a CU-22 — Seguimiento, cancelación, entrega y calificación
 

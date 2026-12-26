@@ -109,7 +109,7 @@ Técnicamente se eligió Next.js + Supabase porque la seguridad por filas (RLS) 
 | Estado en el cliente | Zustand (carrito, comparador, moneda, favoritos) y TanStack Query |
 | Idiomas y moneda | next-intl (`/es`, `/en`); MXN y USD con una sola tasa de cambio |
 | Validación | zod en el servidor |
-| Pruebas | Vitest (159 pruebas unitarias), Playwright + axe-core (8 pruebas e2e) y un script SQL de reglas de base de datos |
+| Pruebas | Vitest (192 pruebas unitarias), Playwright + axe-core (35 pruebas e2e) y un script SQL de reglas de base de datos |
 | Despliegue | Vercel (aplicación) y Supabase (datos); `pg_cron` para envíos y correos programados |
 | Dispositivos | Escritorio y celular (diseño adaptable) |
 

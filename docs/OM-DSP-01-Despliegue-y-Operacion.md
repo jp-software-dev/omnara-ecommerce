@@ -87,7 +87,7 @@ npx supabase gen types typescript --project-id <project-ref> --schema public > s
 1. Importa el repositorio en Vercel (integración Git nativa).
 2. Carga las variables de la §3 en Production y Preview.
 3. `main` publica en producción; cada rama y *pull request* genera una vista previa.
-4. Configura en Stripe un endpoint de webhook hacia `https://<tu-dominio>/api/webhooks/stripe` para el evento `checkout.session.completed` y copia su secreto a `STRIPE_WEBHOOK_SECRET`.
+4. Configura en Stripe un endpoint de webhook hacia `https://<tu-dominio>/api/webhooks/stripe` para los eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded` y `charge.dispute.created` y copia su secreto a `STRIPE_WEBHOOK_SECRET`.
 5. El *build* usa Turbopack; la CI de GitHub no hace *build*, lo hace Vercel.
 
 ## 7. Tareas programadas (`pg_cron`)

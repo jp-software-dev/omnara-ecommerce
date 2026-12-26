@@ -13,12 +13,12 @@
 | Análisis estático | ESLint (`npm run lint`) y TypeScript (`npm run typecheck`) | Estilo y tipos | CI en cada *pull request* y en `main`/`development` |
 | Unitarias | Vitest (`npm test`) | Lógica pura de `src/lib` y `src/stores` | CI |
 | Reglas de base de datos | `supabase/tests/database_checks.sql` | RLS, funciones, disparadores y reglas de dinero y envío | A mano, en una transacción que siempre se revierte |
-| Extremo a extremo | Playwright (`npm run e2e`) | Humo de páginas públicas, carrito y accesibilidad | A mano (necesita las variables de Supabase) |
-| Accesibilidad | axe-core sobre Playwright | WCAG 2.1 AA en las páginas públicas | A mano, con las e2e |
+| Extremo a extremo | Playwright (`npm run e2e`) | Humo de páginas públicas, carrito y accesibilidad | A mano; en CI si están las variables de Supabase |
+| Accesibilidad | axe-core sobre Playwright | WCAG 2.1 AA en las páginas públicas | Junto con las e2e |
 
 ## 2. Resultados de las pruebas unitarias
 
-Ejecución del 07/12/2026: **20 archivos, 159 pruebas, todas pasan** (duración aproximada de 3 s).
+Ejecución del 26/12/2026: **25 archivos, 192 pruebas, todas pasan**. La tabla detalla los archivos revisados el 07/12/2026.
 
 | Archivo | Pruebas | Qué verifica |
 | --- | ---: | --- |
@@ -81,7 +81,7 @@ Todas leen o usan cuentas de prueba: **nunca crean pedidos**.
 
 ## 6. Límites conocidos de la cobertura
 
-- No hay pruebas e2e de compra completa ni de flujos autenticados salvo el carrito guardado.
-- Las e2e y los chequeos de base de datos no corren en CI porque necesitan un proyecto de Supabase configurado.
+- No hay pruebas e2e de compra completa. Las que inician sesión se corren a mano con las cuentas de prueba.
+- Los chequeos de base de datos no corren en CI. Las e2e solo corren en CI si el repositorio tiene las variables de Supabase.
 - No se miden porcentajes de cobertura de código.
-- La ruta de pago con Stripe no aplica envío por tienda ni cupones de tienda (ver [OM-ERS-01](OM-ERS-01-Requisitos.md) NI-09) y no tiene prueba automatizada propia.
+- El webhook y la cotización de Stripe tienen pruebas unitarias y SQL, pero no se han probado contra Stripe.

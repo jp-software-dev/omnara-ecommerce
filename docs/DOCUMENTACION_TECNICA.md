@@ -14,7 +14,7 @@ Omnara es un **marketplace multi-vendedor** (proyecto escolar IUEM) construido c
 
 | Capa | Tecnología | Versión |
 |---|---|---|
-| Framework | Next.js (App Router) | 16.3.0 |
+| Framework | Next.js (App Router) | 16.5.3 |
 | UI | React | 19.2.8 |
 | Lenguaje | TypeScript | ^5 |
 | Estilos | Tailwind CSS | v4 (`@tailwindcss/postcss`) |
@@ -209,9 +209,9 @@ RLS está **habilitado en todas las tablas** de `public`. No hay ninguna tabla d
 
 1. Recalcula el precio de cada línea **desde la base de datos** (nunca confía en el precio que manda el cliente).
 2. Convierte a USD si aplica, usando `app_settings.usd_exchange_rate` como única fuente de verdad (misma tasa para lo que se muestra y lo que se cobra).
-3. Calcula envío: gratis si el subtotal >= `app_settings.free_shipping_threshold_mxn_cents`; si no, tarifa plana `FLAT_SHIPPING_MXN_CENTS = 9900` ($99 MXN), convertida a la moneda de la sesión.
+3. El envío se calcula por tienda: su tarifa o la general de $99 MXN, gratis si esa parte del carrito alcanza `app_settings.free_shipping_threshold_mxn_cents`.
 4. La cotización (precios, envío por tienda, cupón de tienda o de la plataforma) la calcula `create_checkout_quote` y se guarda en `checkout_quotes`; a Stripe solo viaja su identificador. El descuento se aplica con un cupón de un solo uso.
-5. Construye los `line_items` (uno por variante + uno de "Envío" si aplica) y crea la `checkout.session` con `shipping_address_collection` activo y metadata: `user_id`, `locale`, `shipping_cents`, `discount_cents`, `promo_code`, `cart_items` (JSON serializado de variant/qty/precio).
+5. Construye los `line_items` (uno por variante + uno de "Envío" si aplica) y crea la `checkout.session` con `shipping_address_collection` activo y metadata: `user_id`, `locale`, `ship_to` y `checkout_id`.
 6. Redirige al `session.url` de Stripe.
 
 ### 8.3. Webhook (`src/app/api/webhooks/stripe/route.ts`)
@@ -345,7 +345,7 @@ Todas las rutas anteriores existen bajo `/es/...` y `/en/...` (prefijo de locale
 ## 16. Calidad: pruebas, integración continua y migraciones
 
 - **Pruebas unitarias** (Vitest, `npm test`): 159 casos en 20 archivos (07/12/2026) sobre envío (incluido el envío por paquete), conversión y formato de moneda, validación, códigos promocionales, direcciones, devoluciones, correos (con escape de HTML), comprobante en PDF, ticket del correo (`withTicketCore` con una base de datos falsa), calendario, retención de pagos, informe de cumplimiento, agrupación de pedidos, contraseñas filtradas, códigos de modelo, lista de deseos y cambios del carrito.
-- **Pruebas de extremo a extremo** (Playwright, `npm run e2e`, carpeta `e2e/`): 8 pruebas con el Chrome instalado — 6 de humo (portada en es/en, agregar al carrito, aviso de carrito desactualizado, áreas privadas que piden iniciar sesión, la ruta de correos que rechaza llamadas sin secreto y las páginas públicas de negocios), un escaneo de accesibilidad axe-core de las páginas públicas y la del carrito guardado (usa la cuenta de prueba de `.env.test-accounts`; se omite si falta). No crean pedidos. No forman parte de la CI porque la app necesita las variables de Supabase para arrancar.
+- **Pruebas de extremo a extremo** (Playwright, `npm run e2e`, carpeta `e2e/`): 35 pruebas con el Chrome instalado: humo, accesibilidad con axe-core en las páginas públicas, campos numéricos, carrito guardado y acceso de los tres roles. Las que inician sesión usan las cuentas de `.env.test-accounts` y se omiten si faltan. No crean pedidos. En CI corren contra la compilación de producción si el repositorio tiene las variables de Supabase.
 - **CI** (`.github/workflows/ci.yml`): `npm run lint`, `npm run typecheck` y `npm test` en cada pull request y en cada push a `main` y `development`. El build de producción lo hace Vercel.
 - **Reglas de base de datos:** `supabase/tests/database_checks.sql` (adjuntos, pagos, envíos, eventos, calendario, motor con reloj simulado, operaciones, cancelación y envío solo a México, analítica, calificaciones, cupón en reembolso total, envío por paquete, notificaciones y permisos) se ejecuta completo en una sola pasada dentro de una transacción que siempre se revierte; no forma parte de la CI. Los pedidos de las secciones de compra se hacen como invitado: el administrador que corre el script sería dueño del pedido y tendría permisos que un invitado no tiene. Además hay pruebas unitarias de `pwned`, `shipping` y `model-code`.
 - **Lockfile:** se fijaron `@emnapi/core` y `@emnapi/runtime` para que `npm ci` funcione en Linux con un lockfile generado en Windows.
@@ -418,5 +418,5 @@ Migraciones `20261128120000` a `20261128121100` (aditivas e idempotentes). Detal
 - **Totales por envío:** `shipments.subtotal_cents`, `shipping_cents`, `discount_cents`, `total_cents`; su suma es `orders.total_cents`. `place_demo_order` cobra a cada tienda su `shipping_cost_mxn_cents` (o la tarifa general de 9900) y es gratis si *su* parte alcanza el umbral. `shipping_schedule()` da el horario y los festivos a invitados para estimar la entrega (`src/lib/delivery-estimate.ts`).
 - **Cupones de tienda:** `business_coupons` (RLS: dueño y administrador), `validate_coupon` (primero globales, luego de tienda) y `orders.store_coupon_id`. El descuento cae solo en el paquete de esa tienda y se devuelve en reembolsos totales y cancelaciones.
 - **Carrito guardado:** índice único `carts_one_per_user` y `save_my_cart` (§11).
-- **Límites conocidos:** la ruta de pago con **Stripe** (`createCheckoutSession`) todavía calcula un envío único y valida solo códigos globales; el envío por tienda y los cupones de tienda solo los aplica `place_demo_order`. `request_return` aplica 30 días fijos desde la entrega aunque `return_window_days` sea distinto.
+- **Límites conocidos:** `request_return` aplica 30 días fijos desde la entrega aunque `return_window_days` sea distinto.
 

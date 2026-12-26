@@ -97,7 +97,7 @@ flowchart TB
 
 | Ruta | Método | Para qué | Protección |
 | --- | --- | --- | --- |
-| `/api/webhooks/stripe` | POST | Crear el pedido al recibir `checkout.session.completed` | Firma con `STRIPE_WEBHOOK_SECRET` |
+| `/api/webhooks/stripe` | POST | Crear el pedido al confirmarse el pago y registrar reembolsos y disputas | Firma con `STRIPE_WEBHOOK_SECRET` |
 | `/api/cron/send-emails` | GET/POST | Enviar correos pendientes | `CRON_SECRET` compartido |
 | `/api/account/export` | GET | Descargar los datos del usuario | Sesión |
 | `/api/orders/[id]/ticket` | GET | Descargar el comprobante en PDF | Dueño del pedido o token |

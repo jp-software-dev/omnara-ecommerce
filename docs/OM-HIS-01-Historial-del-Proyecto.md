@@ -60,10 +60,10 @@ Al revisar `docs/DOCUMENTACION_TECNICA.md` y `docs/DOCUMENTACION_FUNCIONAL.md` s
 
 | N.º | Pendiente | Referencia |
 | --- | --- | --- |
-| 1 | Aplicar envío por tienda y cupones de tienda también en la ruta de pago con Stripe | OM-ERS-01, NI-09 |
+| 1 | Probar contra Stripe en modo de prueba el webhook y la cotización | OM-PRU-01 §6 |
 | 2 | Hacer cumplir la ventana de devolución propia de cada tienda en `request_return` (hoy 30 días fijos) | OM-ERS-01, NI-06 |
 | 3 | Terminar de mover los textos de interfaz a `messages/*.json` | OM-ARQ-01 §5 |
-| 4 | Pruebas e2e de compra completa y de flujos con sesión en CI | OM-PRU-01 §6 |
+| 4 | Pruebas e2e de compra completa y de flujos con sesión en CI; límite de peticiones y segundo factor para administradores | OM-PRU-01 §6 |
 | 5 | Revisión de accesibilidad con lector de pantalla y pruebas en dispositivos reales | OM-UI-01 §8–9 |
 | 6 | Código muerto: el *mock* de la portada (`src/lib/mock/home-mock.ts`) quedó comentado; puede eliminarse | — |
 | 7 | Regenerar los PDF de `docs/` a partir de los Markdown | `docs/README.md` |
@@ -73,3 +73,4 @@ Al revisar `docs/DOCUMENTACION_TECNICA.md` y `docs/DOCUMENTACION_FUNCIONAL.md` s
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
 | 1.0 | 07/12/2026 | Creación del conjunto OM-* a partir del código, de la documentación previa y del borrador en PDF del 06/12/2026 |
+| 1.1 | 26/12/2026 | Actualización tras los cambios de seguridad, pago con Stripe, CI e imágenes |

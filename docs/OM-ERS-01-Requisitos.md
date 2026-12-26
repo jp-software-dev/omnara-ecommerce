@@ -30,9 +30,9 @@ Convenciones: **RF** requisito funcional, **RNF** no funcional, **RN** regla de 
 | RF-10 | Con sesión, el carrito se guarda en la base de datos (uno por usuario) y se fusiona con el de invitado al iniciar sesión | A |
 | RF-11 | El carrito y el checkout avisan si cambió el precio, las existencias o la disponibilidad desde que se agregó, y ofrecen actualizarlo | A |
 | RF-12 | Se puede comprar como invitado (solo correo) o con sesión; hay direcciones guardadas (máximo 10) | A |
-| RF-13 | El envío se cobra por paquete: tarifa de la tienda o la general, gratis si esa parte del carrito alcanza el umbral (ruta de demostración; ver NI-09) | A |
+| RF-13 | El envío se cobra por paquete: tarifa de la tienda o la general, gratis si esa parte del carrito alcanza el umbral | A |
 | RF-14 | El checkout muestra la fecha estimada de entrega de cada paquete, calculada con el horario, los festivos y las reglas de pasos | M |
-| RF-15 | Se aceptan cupones de la plataforma y cupones de tienda (estos descuentan solo el subtotal de su tienda; ver NI-09 para la ruta Stripe) | A |
+| RF-15 | Se aceptan cupones de la plataforma y cupones de tienda (estos descuentan solo el subtotal de su tienda) | A |
 | RF-16 | El pago se hace con Stripe Checkout (modo de prueba) o, sin clave y con demostración activa, con un pedido simulado | A |
 | RF-17 | Un pedido pagado crea un envío por tienda; la plataforma también tiene envío para sus propios productos | A |
 | RF-18 | Existen la moneda MXN y USD con una sola tasa de cambio, la misma para lo que se muestra y lo que se cobra | A |
@@ -159,6 +159,5 @@ Ver [OM-PP-01](OM-PP-01-Planteamiento-del-Problema.md) §6 y [OM-IGS-01](OM-IGS-
 | NI-04 | Envíos fuera de México | Fuera de alcance |
 | NI-05 | Chat en tiempo real | Se sustituye por preguntas públicas y mensajes por devolución |
 | NI-06 | Ventana de devolución configurable por tienda | El campo `return_window_days` (por defecto 30) se muestra en la tienda, pero `request_return` aplica 30 días desde la entrega para todos |
-| NI-07 | Pruebas e2e de flujos con sesión o compra completa en CI | Las e2e se corren a mano; la app necesita variables de Supabase |
+| NI-07 | Pruebas e2e de compra completa y de flujos con sesión en CI | En CI solo corren las páginas públicas, y solo si el repositorio tiene las variables de Supabase |
 | NI-08 | Reposición automática por devolución | Decisión de negocio: un artículo devuelto puede llegar dañado |
-| NI-09 | Envío por tienda y cupones de tienda en el pago con Stripe | `createCheckoutSession` (ruta Stripe) calcula un envío único y solo valida códigos globales; el envío por tienda, los cupones de tienda y los totales por paquete los aplica `place_demo_order` (ruta de demostración). Con una clave de Stripe configurada, estas reglas no se aplican |

@@ -232,5 +232,4 @@ Mientras no haya salido, el cliente puede **cancelar** el envío (los artículos
 - **Cupones de tienda:** el vendedor crea los suyos en *Promociones*; solo descuentan el subtotal de su tienda y un código no puede repetirse entre tiendas ni con uno de la plataforma.
 - **Finanzas reales en los paneles:** ventas por día, saldo, cola de revisión, disputas y liquidaciones (simuladas).
 - **Carrito guardado** entre dispositivos.
-- **Alcance de la ruta Stripe:** el envío por tienda y los cupones de tienda los aplica el pago simulado (`place_demo_order`); con una clave de Stripe el pago todavía usa un envío único y solo códigos globales.
 
