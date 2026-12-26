@@ -1787,6 +1787,12 @@ export type Database = {
         }
         Relationships: []
       }
+      stripe_events: {
+        Row: { id: string; type: string; payment_intent_id: string | null; received_at: string }
+        Insert: { id: string; type: string; payment_intent_id?: string | null; received_at?: string }
+        Update: { id?: string; type?: string; payment_intent_id?: string | null; received_at?: string }
+        Relationships: []
+      }
       warehouses: {
         Row: {
           address: string | null
@@ -1942,6 +1948,7 @@ export type Database = {
         Args: { p_shipment: string; p_token?: string }
         Returns: undefined
       }
+      create_checkout_quote: { Args: { p_items: Json; p_currency: string; p_promo: string }; Returns: Json }
       create_simulated_payout: { Args: { p_vendor: string }; Returns: string }
       decide_return: {
         Args: { p_approve: boolean; p_id: string; p_note: string }
@@ -1992,6 +1999,8 @@ export type Database = {
         Args: { p_order: string; p_token?: string }
         Returns: Json
       }
+      place_stripe_checkout: { Args: { p_event_id: string; p_quote_id: string; p_order: Json }; Returns: string }
+      place_stripe_order: { Args: { p_event_id: string; p_order: Json; p_items: Json }; Returns: string }
       place_demo_order: {
         Args: {
           p_currency: string

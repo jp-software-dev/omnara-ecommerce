@@ -9,14 +9,20 @@ import { createClient } from "@/lib/supabase/server";
 import {
   getAppSettings,
   getMyAddresses,
-  getVariantsForCheckout,
-  validatePromoCode,
   validateCoupon,
 } from "@/lib/supabase/queries";
 import { addressSchema, type AddressInput } from "@/lib/addresses";
-import { pickLocale, convertToUsd } from "@/lib/format";
-import { computeShippingCents, FLAT_SHIPPING_MXN_CENTS } from "@/lib/shipping";
+import { pickLocale } from "@/lib/format";
+import type { Json } from "@/lib/supabase/types";
 import { estimateDelivery, type ShippingSchedule } from "@/lib/delivery-estimate";
+
+type CheckoutQuote = {
+  id: string;
+  lines: { q: number; p: number; name: Json }[];
+  shipping_cents: number;
+  discount_cents: number;
+  promo_code: string | null;
+};
 
 export type CheckoutItemInput = {
   variantId: string;
@@ -160,82 +166,31 @@ export async function createCheckoutSession({
     if (shipTo.length > 500) throw new Error("La dirección es demasiado larga.");
   }
 
-  const variants = await getVariantsForCheckout(items.map((item) => item.variantId));
-  // The client only chooses WHICH currency to pay in — the actual amount is
-  // always recomputed here from the DB price + the DB exchange rate, never
-  // trusted from the browser.
-  const appSettings = await getAppSettings();
-
-  const lineItems = items.map((item) => {
-    const variant = variants.find((v) => v.id === item.variantId);
-    if (!variant || !variant.products || variant.products.status !== "active") {
-      throw new Error("Uno de los productos ya no está disponible.");
-    }
-
-    const quantity = Math.max(0, Math.min(item.quantity, variant.stock_quantity));
-    if (quantity <= 0) {
-      throw new Error("Uno de los productos está agotado.");
-    }
-
-    const mxnCents = variant.price_override_mxn_cents ?? variant.products.base_price_mxn_cents;
-    const unitAmountCents =
-      currency === "USD" ? convertToUsd(mxnCents, appSettings.usd_exchange_rate) : mxnCents;
-
-    return {
-      variantId: variant.id,
-      quantity,
-      unitAmountCents,
-      mxnCents,
-      name: pickLocale(variant.products.name, locale),
-    };
+  // El navegador solo elige productos, cantidades, moneda y cupón: la base calcula precios,
+  // envío por tienda y descuento con las mismas reglas que el pago simulado.
+  const { data, error } = await supabase.rpc("create_checkout_quote", {
+    p_items: items.map((item) => ({ variant_id: item.variantId, quantity: item.quantity })),
+    p_currency: currency,
+    p_promo: promoCode ?? "",
   });
+  if (error) throw new Error(demoOrderError(error.message, locale));
+  const quote = data as unknown as CheckoutQuote;
 
-  const subtotalCents = lineItems.reduce((sum, item) => sum + item.unitAmountCents * item.quantity, 0);
-
-  const freeThresholdCents =
-    currency === "USD"
-      ? convertToUsd(appSettings.free_shipping_threshold_mxn_cents, appSettings.usd_exchange_rate)
-      : appSettings.free_shipping_threshold_mxn_cents;
-  const flatShippingCents =
-    currency === "USD"
-      ? convertToUsd(FLAT_SHIPPING_MXN_CENTS, appSettings.usd_exchange_rate)
-      : FLAT_SHIPPING_MXN_CENTS;
-  const finalShippingCents = computeShippingCents(subtotalCents, freeThresholdCents, flatShippingCents);
-
-  let discountCents = 0;
-  let appliedPromoCode: string | null = null;
-  if (promoCode) {
-    // Re-validate server-side — never trust a discount amount computed on the
-    // client. Codes are valued in MXN, so check against the MXN subtotal and convert
-    // the result when paying in USD (a fixed code used to be applied as if its MXN
-    // cents were USD cents).
-    const subtotalMxnCents = lineItems.reduce((sum, item) => sum + item.mxnCents * item.quantity, 0);
-    const validation = await validatePromoCode(promoCode, subtotalMxnCents);
-    if (validation.valid) {
-      discountCents =
-        currency === "USD"
-          ? convertToUsd(validation.discountCents, appSettings.usd_exchange_rate)
-          : validation.discountCents;
-      discountCents = Math.min(discountCents, subtotalCents);
-      appliedPromoCode = promoCode.trim().toUpperCase();
-    }
-  }
-
-  const stripeLineItems = lineItems.map((item) => ({
+  const stripeLineItems = quote.lines.map((line) => ({
     price_data: {
       currency: currency.toLowerCase(),
-      product_data: { name: item.name || "Producto Omnara" },
-      unit_amount: item.unitAmountCents,
+      product_data: { name: pickLocale(line.name, locale) || "Producto Omnara" },
+      unit_amount: line.p,
     },
-    quantity: item.quantity,
+    quantity: line.q,
   }));
 
-  if (finalShippingCents > 0) {
+  if (quote.shipping_cents > 0) {
     stripeLineItems.push({
       price_data: {
         currency: currency.toLowerCase(),
         product_data: { name: locale === "en" ? "Shipping" : "Envío" },
-        unit_amount: finalShippingCents,
+        unit_amount: quote.shipping_cents,
       },
       quantity: 1,
     });
@@ -252,17 +207,8 @@ export async function createCheckoutSession({
     metadata: {
       user_id: user?.id ?? "",
       locale,
-      shipping_cents: String(finalShippingCents),
-      discount_cents: String(discountCents),
-      promo_code: appliedPromoCode ?? "",
       ship_to: shipTo ?? "",
-      cart_items: JSON.stringify(
-        lineItems.map((item) => ({
-          v: item.variantId,
-          q: item.quantity,
-          p: item.unitAmountCents,
-        }))
-      ),
+      checkout_id: quote.id,
     },
   };
 
@@ -271,12 +217,12 @@ export async function createCheckoutSession({
     sessionParams.shipping_address_collection = { allowed_countries: ["MX"] };
   }
 
-  if (discountCents > 0) {
+  if (quote.discount_cents > 0) {
     const coupon = await getStripe().coupons.create({
-      amount_off: discountCents,
+      amount_off: quote.discount_cents,
       currency: currency.toLowerCase(),
       duration: "once",
-      name: appliedPromoCode ?? undefined,
+      name: quote.promo_code ?? undefined,
     });
     sessionParams.discounts = [{ coupon: coupon.id }];
   }
