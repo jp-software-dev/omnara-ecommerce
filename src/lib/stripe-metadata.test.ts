@@ -10,6 +10,10 @@ describe("parseSessionMetadata", () => {
     expect(data?.cart_items).toEqual([{ v: variant, q: 2, p: 500 }]);
   });
 
+  it("acepta solo el identificador de la cotización", () => {
+    expect(parseSessionMetadata({ checkout_id: variant })?.checkout_id).toBe(variant);
+  });
+
   it.each([undefined, "no es json", "[]", `[{"v":"${variant}","q":0,"p":1}]`])("rechaza %s", (cart) => {
     expect(parseSessionMetadata({ cart_items: cart })).toBeNull();
   });

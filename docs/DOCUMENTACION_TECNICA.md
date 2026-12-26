@@ -208,7 +208,7 @@ RLS está **habilitado en todas las tablas** de `public`. No hay ninguna tabla d
 1. Recalcula el precio de cada línea **desde la base de datos** (nunca confía en el precio que manda el cliente).
 2. Convierte a USD si aplica, usando `app_settings.usd_exchange_rate` como única fuente de verdad (misma tasa para lo que se muestra y lo que se cobra).
 3. Calcula envío: gratis si el subtotal >= `app_settings.free_shipping_threshold_mxn_cents`; si no, tarifa plana `FLAT_SHIPPING_MXN_CENTS = 9900` ($99 MXN), convertida a la moneda de la sesión.
-4. Si viene un `promoCode`, lo revalida server-side contra `promo_codes` (vía `validatePromoCode`, con `createServiceRoleClient()` — ver §9.2) y, si es válido, crea un **cupón Stripe efímero de un solo uso** (`stripe.coupons.create({ amount_off, duration: "once" })`) en vez de restar el descuento manualmente a cada línea.
+4. La cotización (precios, envío por tienda, cupón de tienda o de la plataforma) la calcula `create_checkout_quote` y se guarda en `checkout_quotes`; a Stripe solo viaja su identificador. El descuento se aplica con un cupón de un solo uso.
 5. Construye los `line_items` (uno por variante + uno de "Envío" si aplica) y crea la `checkout.session` con `shipping_address_collection` activo y metadata: `user_id`, `locale`, `shipping_cents`, `discount_cents`, `promo_code`, `cart_items` (JSON serializado de variant/qty/precio).
 6. Redirige al `session.url` de Stripe.
 
