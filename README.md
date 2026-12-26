@@ -83,7 +83,7 @@ Se construyó como proyecto universitario (IUEM — *Comercio Electrónico* e *I
 | --- | --- |
 | Catálogo de productos | Páginas de categoría y producto, búsqueda y tiendas |
 | Cuentas de clientes | Supabase Auth: registro, acceso, recuperación de contraseña y `/cuenta` |
-| Carrito de compra | Almacén de Zustand persistido en el navegador |
+| Carrito de compra | Almacén de Zustand en el navegador, guardado en la base de datos para quien tiene sesión |
 | Gestión de pedidos | Pedidos, estados, rastreo, comprobantes y vistas de administrador y vendedor |
 | Inventario | Existencias por variante, alertas e historial de movimientos |
 | Pagos | Stripe Checkout + webhook |
@@ -320,6 +320,8 @@ Para enviar siguen haciendo falta `RESEND_API_KEY`, `EMAIL_FROM` y `SUPABASE_SER
 ## 🗂 Documentación del proyecto por etapa
 
 La materia asocia cada etapa del ciclo de vida del software con un documento. Para Omnara:
+
+El conjunto completo e indexado (informe general, planteamiento del problema, casos de uso, requisitos, arquitectura, modelo de datos, API, despliegue, pruebas, guía de interfaz, historial del proyecto y manual de usuario) está en [`docs/README.md`](docs/README.md).
 
 | Etapa | Documento | Dónde |
 | --- | --- | --- |

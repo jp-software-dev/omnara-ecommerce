@@ -1,6 +1,8 @@
 # Documentación técnica — Omnara E-Commerce
 
-> Análisis del estado actual del repositorio `jp-software-dev/omnara-ecommerce`, rama `main`. Generado a partir del código fuente y del esquema en vivo de Supabase, no de suposiciones.
+> Análisis del estado actual del repositorio `jp-software-dev/omnara-ecommerce`. Generado a partir del código fuente y del esquema en vivo de Supabase, no de suposiciones.
+>
+> **Revisado el 07/12/2026.** El conjunto `OM-*` ([índice](README.md)) resume y ordena esta información; este archivo sigue siendo la referencia larga. Correcciones de esta revisión: el carrito ya se guarda en la base (§11), los mensajes de `messages/*.json` cubren nueve secciones (§5), hay cinco rutas HTTP (§3 y §10), se añadieron las tablas y columnas de Nexo (§6 y §18) y se actualizaron las cifras de pruebas (§16).
 
 ## 1. Resumen del proyecto
 
@@ -12,7 +14,7 @@ Omnara es un **marketplace multi-vendedor** (proyecto escolar IUEM) construido c
 
 | Capa | Tecnología | Versión |
 |---|---|---|
-| Framework | Next.js (App Router) | 16.3.0 |
+| Framework | Next.js (App Router) | 16.5.3 |
 | UI | React | 19.2.8 |
 | Lenguaje | TypeScript | ^5 |
 | Estilos | Tailwind CSS | v4 (`@tailwindcss/postcss`) |
@@ -39,7 +41,7 @@ Omnara es un **marketplace multi-vendedor** (proyecto escolar IUEM) construido c
   - `login`, `signup`, `recuperar`, `restablecer` viven directamente bajo `[locale]/` (fuera de los grupos anteriores), con su propio layout minimalista.
 - **Server Components por defecto**; los componentes interactivos (formularios, selects optimistas, carrito) están marcados `"use client"`.
 - **Server Actions** (`"use server"`) para todas las mutaciones — no hay una capa de API REST propia aparte del webhook de Stripe.
-- **Un único endpoint de API route real:** `src/app/api/webhooks/stripe/route.ts` (recibe eventos de Stripe).
+- **Cinco rutas HTTP** en `src/app/api/`: el webhook de Stripe, `cron/send-emails`, `account/export`, `orders/[id]/ticket` y `reports/fulfillment` (ver [OM-API-01](OM-API-01-Especificacion-de-la-API.md)).
 
 ## 4. Estructura de carpetas relevante
 
@@ -60,16 +62,16 @@ src/
   lib/
     supabase/            -> clients (browser/server/service-role), queries, admin-queries, tipos generados, auth-helpers, middleware
     stripe.ts, shipping.ts, format.ts, category-attributes.ts, size-charts.ts, color-swatches.ts, utils.ts
-  stores/                -> Zustand: cart-store.ts, currency-store.ts
+  stores/                -> Zustand: cart-store.ts, compare-store.ts, currency-store.ts, wishlist-store.ts
   i18n/                  -> routing.ts, navigation.ts, request.ts
-  messages/              -> es.json, en.json (namespace `common`/`home`; el resto de textos están hardcodeados inline por locale)
+  messages/              -> es.json, en.json (nueve secciones; el resto de textos sigue inline por locale)
   proxy.ts               -> middleware de Next 16 (sesión de Supabase + i18n)
 ```
 
 ## 5. Internacionalización
 
 - `next-intl` con dos locales: `es` (default) y `en`, prefijo de URL siempre presente (`/es/...`, `/en/...`).
-- El archivo `messages/*.json` solo cubre el namespace `common` (marca, buscar, carrito, cuenta, favoritos) y `home`. **El resto de la interfaz no usa el sistema de mensajes de next-intl** — cada página/componente define un objeto `t` local con el patrón `locale === "en" ? "..." : "..."`. Es una decisión de diseño consistente en todo el proyecto, no un descuido puntual.
+- `messages/*.json` cubre hoy nueve secciones (`common`, `home`, `adminBusiness`, `landing`, `storeCard`, `storeProducts`, `storePage`, `adminHome`, `venderPage`) y una prueba exige que `es.json` y `en.json` tengan las mismas claves. **El resto de la interfaz todavía usa un objeto `t` local** con el patrón `locale === "en" ? "..." : "..."`; migrarlo a los archivos de mensajes es trabajo pendiente.
 - Las pantallas de auth (`login-form.tsx`, `signup-form.tsx`, `forgot-password-form.tsx`, `reset-password-form.tsx`) leen el idioma con `useLocale()` y usan el mismo objeto `t` en línea que el resto de la interfaz.
 - `pickLocale(jsonValue, locale)` (`src/lib/format.ts`) extrae el string correcto de un campo JSONB bilingüe (`{es, en}`) usado en `products.name`, `categories.name`, etc., con fallback a `es`.
 
@@ -90,7 +92,7 @@ Proyecto Supabase: `omnara-ecommerce` (`jqgfsbtevkofhwlaxutt`, región `us-west-
 | `product_variants` | SKU real (talla/color/precio/stock) | `product_id`, `sku` (unique), `size`, `color`, `price_override_mxn_cents`, `stock_quantity`, `low_stock_threshold` (default 5) |
 | `product_images` | Imágenes por producto o por variante | `product_id`, `variant_id` (nullable), `url`, `alt_text`, `position` |
 | `inventory_movements` | Auditoría de movimientos de stock | `variant_id`, `warehouse_id`, `quantity_change`, `reason` (`restock`/`sale`/`adjustment`/`return`), `created_by` |
-| `carts` / `cart_items` | Carrito persistido en BD (existe, pero la app usa Zustand+localStorage como fuente real del carrito — ver §11) | `carts.user_id`/`session_id`/`currency`; `cart_items.cart_id`, `variant_id`, `quantity` |
+| `carts` / `cart_items` | Carrito guardado en BD para quien tiene sesión (uno por usuario; se escribe con `save_my_cart`, ver §11) | `carts.user_id`/`session_id`/`currency`; `cart_items.cart_id`, `variant_id`, `quantity` |
 | `orders` | Pedido | `order_number` (unique), `user_id` (nullable -> invitado), `status` (`pending`/`paid`/`fulfilled`/`cancelled`/`refunded`), `currency`, `subtotal_cents`, `shipping_cents`, `discount_cents`, `promo_code`, `total_cents`, `shipping_address_snapshot` (jsonb), `tracking_number`, `payment_method`, `stripe_payment_intent_id` (unique de facto por lookup); `customer_email` (correo del comprador, incluidos invitados) |
 | `order_items` | Líneas de pedido, con snapshot histórico | `order_id`, `variant_id`, `vendor_id`, `product_name_snapshot`/`variant_attrs_snapshot` (jsonb), `unit_price_cents`, `quantity`; `shipped_at`, `tracking_number` (envío **por vendedor**) |
 | `reviews` | Reseñas de producto | `product_id`, `user_id`, `rating` (1-5), `title`, `comment`, `is_verified_purchase` (**calculado por un trigger**), `is_hidden` (moderación) |
@@ -207,9 +209,9 @@ RLS está **habilitado en todas las tablas** de `public`. No hay ninguna tabla d
 
 1. Recalcula el precio de cada línea **desde la base de datos** (nunca confía en el precio que manda el cliente).
 2. Convierte a USD si aplica, usando `app_settings.usd_exchange_rate` como única fuente de verdad (misma tasa para lo que se muestra y lo que se cobra).
-3. Calcula envío: gratis si el subtotal >= `app_settings.free_shipping_threshold_mxn_cents`; si no, tarifa plana `FLAT_SHIPPING_MXN_CENTS = 9900` ($99 MXN), convertida a la moneda de la sesión.
+3. El envío se calcula por tienda: su tarifa o la general de $99 MXN, gratis si esa parte del carrito alcanza `app_settings.free_shipping_threshold_mxn_cents`.
 4. La cotización (precios, envío por tienda, cupón de tienda o de la plataforma) la calcula `create_checkout_quote` y se guarda en `checkout_quotes`; a Stripe solo viaja su identificador. El descuento se aplica con un cupón de un solo uso.
-5. Construye los `line_items` (uno por variante + uno de "Envío" si aplica) y crea la `checkout.session` con `shipping_address_collection` activo y metadata: `user_id`, `locale`, `shipping_cents`, `discount_cents`, `promo_code`, `cart_items` (JSON serializado de variant/qty/precio).
+5. Construye los `line_items` (uno por variante + uno de "Envío" si aplica) y crea la `checkout.session` con `shipping_address_collection` activo y metadata: `user_id`, `locale`, `ship_to` y `checkout_id`.
 6. Redirige al `session.url` de Stripe.
 
 ### 8.3. Webhook (`src/app/api/webhooks/stripe/route.ts`)
@@ -270,6 +272,7 @@ Los negocios pausados se excluyen del home, categorías, búsqueda y más vendid
 `/admin/mensajes`, `/admin/promociones`, `/admin/usuarios`, `/admin/negocios`, `/admin/negocios/[id]`
 
 ### Rutas añadidas
+- Panel (admin): `/admin/envios`, `/admin/calendario`, `/admin/pagos`, `/admin/cumplimiento`; `/admin/promociones` ahora también la usa el vendedor para sus cupones de tienda.
 - Tienda: `/vender`, `/comparar`, `/negocios`, `/negocio/[slug]`.
 - Cuenta: `/cuenta/direcciones`, `/cuenta/devoluciones`, `/cuenta/devoluciones/[id]`, `/cuenta/privacidad`.
 - Panel (admin y vendedor): `/admin/devoluciones`, `/admin/devoluciones/[id]`, `/admin/preguntas`, `/admin/mi-negocio` (vendedor).
@@ -278,13 +281,14 @@ Los negocios pausados se excluyen del home, categorías, búsqueda y más vendid
 
 
 ### API
-`POST /api/webhooks/stripe`
+`POST /api/webhooks/stripe`, `GET|POST /api/cron/send-emails`, `GET /api/account/export`, `GET /api/orders/[id]/ticket`, `GET /api/reports/fulfillment`
 
 Todas las rutas anteriores existen bajo `/es/...` y `/en/...` (prefijo de locale obligatorio).
 
 ## 11. Gestión de estado en cliente (Zustand)
 
-- **`cart-store.ts`** — carrito persistido en `localStorage` (`omnara-cart`), con `skipHydration: true` + hook `useCartHydrated()` para evitar parpadeo de hidratación SSR/CSR. El carrito **no** usa las tablas `carts`/`cart_items` de Supabase en el flujo actual — esas tablas existen en el esquema pero el carrito real vive en el navegador hasta el checkout.
+- **`cart-store.ts`** — carrito en el navegador (`localStorage`, `omnara-cart`), con `skipHydration: true` + hook `useCartHydrated()` para evitar parpadeo de hidratación. **Con sesión se sincroniza con las tablas `carts`/`cart_items`** (`src/lib/cart-sync.ts`): al iniciar sesión se lee el carrito guardado, se suma el de invitado (cantidades sumadas, sin pasar del stock, `src/lib/cart-merge.ts`) y solo entonces se guarda cada cambio 600 ms después con `save_my_cart` (reemplazo atómico, *security invoker*). Si hay un cambio sin enviar al recargar, manda el carrito de este navegador. Sigue siendo una comodidad: el cobro recalcula todo en el servidor.
+- **`compare-store.ts`** y **`wishlist-store.ts`** — comparador (hasta 4) y favoritos.
 - **`currency-store.ts`** — moneda activa (MXN/USD) y `usdExchangeRate`, usada por `useDisplayPrice` para recalcular cada precio mostrado en la UI.
 
 ## 12. Variables de entorno
@@ -340,8 +344,8 @@ Todas las rutas anteriores existen bajo `/es/...` y `/en/...` (prefijo de locale
 
 ## 16. Calidad: pruebas, integración continua y migraciones
 
-- **Pruebas unitarias** (Vitest, `npm test`): 129 casos en 16 archivos sobre envío (incluido el envío por paquete), conversión y formato de moneda, validación, códigos promocionales, direcciones, devoluciones, correos (con escape de HTML), comprobante en PDF, ticket del correo (`withTicketCore` con una base de datos falsa), calendario, retención de pagos, informe de cumplimiento, agrupación de pedidos, contraseñas filtradas, códigos de modelo, lista de deseos y cambios del carrito.
-- **Pruebas de extremo a extremo** (Playwright, `npm run e2e`, carpeta `e2e/`): 6 pruebas de humo con el Chrome instalado — portada en es/en, agregar al carrito, aviso de carrito desactualizado, áreas privadas que piden iniciar sesión, la ruta de correos que rechaza llamadas sin secreto y las páginas públicas de negocios. Solo leen: no crean pedidos. No forman parte de la CI porque la app necesita las variables de Supabase para arrancar.
+- **Pruebas unitarias** (Vitest, `npm test`): 159 casos en 20 archivos (07/12/2026) sobre envío (incluido el envío por paquete), conversión y formato de moneda, validación, códigos promocionales, direcciones, devoluciones, correos (con escape de HTML), comprobante en PDF, ticket del correo (`withTicketCore` con una base de datos falsa), calendario, retención de pagos, informe de cumplimiento, agrupación de pedidos, contraseñas filtradas, códigos de modelo, lista de deseos y cambios del carrito.
+- **Pruebas de extremo a extremo** (Playwright, `npm run e2e`, carpeta `e2e/`): 35 pruebas con el Chrome instalado: humo, accesibilidad con axe-core en las páginas públicas, campos numéricos, carrito guardado y acceso de los tres roles. Las que inician sesión usan las cuentas de `.env.test-accounts` y se omiten si faltan. No crean pedidos. En CI corren contra la compilación de producción si el repositorio tiene las variables de Supabase.
 - **CI** (`.github/workflows/ci.yml`): `npm run lint`, `npm run typecheck` y `npm test` en cada pull request y en cada push a `main` y `development`. El build de producción lo hace Vercel.
 - **Reglas de base de datos:** `supabase/tests/database_checks.sql` (adjuntos, pagos, envíos, eventos, calendario, motor con reloj simulado, operaciones, cancelación y envío solo a México, analítica, calificaciones, cupón en reembolso total, envío por paquete, notificaciones y permisos) se ejecuta completo en una sola pasada dentro de una transacción que siempre se revierte; no forma parte de la CI. Los pedidos de las secciones de compra se hacen como invitado: el administrador que corre el script sería dueño del pedido y tendría permisos que un invitado no tiene. Además hay pruebas unitarias de `pwned`, `shipping` y `model-code`.
 - **Lockfile:** se fijaron `@emnapi/core` y `@emnapi/runtime` para que `npm ci` funcione en Linux con un lockfile generado en Windows.
@@ -401,3 +405,18 @@ Todas las rutas anteriores existen bajo `/es/...` y `/en/...` (prefijo de locale
 - **Contraseñas filtradas:** `src/lib/pwned.ts` consulta el rango de Have I Been Pwned enviando solo los primeros 5 caracteres del hash SHA-1 (k-anonimato) al registrarse o restablecer la contraseña; si el servicio no responde, no bloquea. La opción del panel de Supabase queda como refuerzo opcional.
 
 - **Correos:** cada plantilla añade un aviso de que Omnara es un proyecto educativo de demostración y de que el pedido es de prueba, para que no se confunda con una compra real.
+
+## 18. Nexo (28 nov – 7 dic 2026): catálogo, tiendas, envío por tienda, cupones y carrito guardado
+
+Migraciones `20261128120000` a `20261128121100` (aditivas e idempotentes). Detalle en [OM-BD-01](OM-BD-01-Modelo-de-Datos.md).
+
+- **`products`:** `item_condition` (`new`/`used`), `condition_note`, `compare_at_price_mxn_cents` (mayor que el precio).
+- **`businesses`:** `tagline`, `seller_type` (`professional`/`individual`), `verified_at`, `city`, `state`, `is_official`, `shipping_cost_mxn_cents` (nulo = tarifa general), `shipping_prep_days_min/max`, `return_window_days` (0–90; 30 por defecto) y `return_shipping_paid_by`. El disparador `businesses_protect_admin_fields` impide que el dueño cambie campos reservados (como `verified_at`).
+- **Seguir tiendas:** `business_follows` (RLS propia) y `business_followers_count`. **Calificación por producto:** vista `product_ratings`.
+- **Solicitud de vendedor:** `seller_applications` guarda tipo, datos legales, últimos 4 dígitos de la cuenta, `requested_slug`, ciudad y estado; `approve_seller_application` los copia a la tienda.
+- **Liquidaciones:** `seller_payouts.status`, `adjustments_cents`, `held_reason`. **Finanzas:** `seller_sales_by_day`.
+- **Totales por envío:** `shipments.subtotal_cents`, `shipping_cents`, `discount_cents`, `total_cents`; su suma es `orders.total_cents`. `place_demo_order` cobra a cada tienda su `shipping_cost_mxn_cents` (o la tarifa general de 9900) y es gratis si *su* parte alcanza el umbral. `shipping_schedule()` da el horario y los festivos a invitados para estimar la entrega (`src/lib/delivery-estimate.ts`).
+- **Cupones de tienda:** `business_coupons` (RLS: dueño y administrador), `validate_coupon` (primero globales, luego de tienda) y `orders.store_coupon_id`. El descuento cae solo en el paquete de esa tienda y se devuelve en reembolsos totales y cancelaciones.
+- **Carrito guardado:** índice único `carts_one_per_user` y `save_my_cart` (§11).
+- **Límites conocidos:** `request_return` aplica 30 días fijos desde la entrega aunque `return_window_days` sea distinto.
+

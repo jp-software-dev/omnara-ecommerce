@@ -1,6 +1,8 @@
 # Documentación funcional — Omnara E-Commerce
 
 > Qué hace Omnara desde la perspectiva de cada tipo de usuario, y qué reglas de negocio gobiernan cada flujo. Complementa a `DOCUMENTACION_TECNICA.md` (cómo está construido).
+>
+> **Revisado el 07/12/2026.** El conjunto `OM-*` ([índice](README.md)) resume y ordena esta información (casos de uso, requisitos y manual de usuario). Esta revisión añade las funciones de Nexo (§21) y corrige el alta de vendedor, el carrito y el envío.
 
 ## 1. Visión general
 
@@ -10,7 +12,7 @@ Omnara es un **marketplace multicategoría** (ropa, calzado, electrónica, acces
 
 - Cada vendedor tiene un **negocio** con nombre, descripción, logo y banner, y una **vitrina pública** en `/negocio/[slug]`. El directorio de todos los negocios activos está en `/negocios`.
 - **Un negocio por dueño.**
-- **Alta:** el estudiante se registra como cliente normal; un administrador crea su negocio desde `/admin/negocios` y, en ese mismo paso, la cuenta pasa a rol vendedor. No se puede elegir a un administrador como dueño.
+- **Alta:** el usuario se registra como cliente normal y pide abrir su tienda en `/vender` (tres pasos, perfil profesional o particular); un administrador la aprueba en `/admin/solicitudes` y, en ese paso, se crea la tienda y la cuenta pasa a rol vendedor. El administrador también puede crear una tienda directo en `/admin/negocios`. No se puede elegir a un administrador como dueño.
 - **Autogestión:** el vendedor edita el branding de su negocio en `/admin/mi-negocio`; solo puede modificar el suyo.
 - **"Vendido por":** la ficha de cada producto indica qué negocio lo vende y enlaza a su vitrina.
 - **Pausar un negocio:** al desactivarlo desaparecen su vitrina y sus productos (home, categorías, búsqueda y más vendidos).
@@ -62,9 +64,9 @@ Los roles se asignan desde `/admin/usuarios` (solo admin) — antes de esta func
 
 ## 6. Carrito y checkout
 
-1. El carrito se arma en el navegador (persiste entre sesiones) y muestra subtotal.
+1. El carrito se arma en el navegador y muestra subtotal. Con sesión se **guarda en la base de datos** y se comparte entre dispositivos; el que se armó como invitado se suma al guardado al iniciar sesión (sin pasar de las existencias).
 2. En `/checkout`:
-   - Se puede aplicar un **código promocional** — se valida antes de pagar y muestra el descuento reflejado en el total.
+   - Se puede aplicar un **código promocional** (de la plataforma o un **cupón de tienda**, que solo descuenta el subtotal de esa tienda) — se valida antes de pagar y muestra el descuento reflejado en el total.
    - El **envío** se calcula **por paquete**: cada vendedor (y Omnara, para sus propios productos) envía el suyo y paga **$99 MXN** fijos, salvo que su parte del carrito llegue a **$1,500 MXN** (entonces ese paquete va gratis). El checkout indica cuántos paquetes son (equivalente convertido si se paga en USD).
    - Si algo del carrito cambió desde que se agregó (precio, existencias o disponibilidad), el carrito y el checkout lo avisan con un botón para actualizarlo; siempre se cobra el precio actual.
    - Se puede pagar como invitado (solo pidiendo correo) o como cliente autenticado.
@@ -136,7 +138,7 @@ Acceso restringido por rol; un vendedor ve el mismo panel pero **solo sus propio
 
 ## 12. Reglas de negocio (resumen)
 
-- Envío por paquete: $99 MXN fijos por vendedor, gratis para el paquete cuya parte llegue a $1,500 MXN.
+- Envío por paquete: la tarifa de la tienda (si definió una) o la general de $99 MXN, gratis para el paquete cuya parte llegue a $1,500 MXN (las tarifas por tienda aplican en el pago simulado; ver §21).
 - Un código promocional vuelve a estar disponible solo si el pedido se reembolsa por completo; un reembolso parcial lo conserva.
 - Un código promocional se revalida siempre contra el pedido real al momento de pagar (nunca se confía en lo calculado en el navegador).
 - El stock se descuenta automáticamente al completarse un pago, con registro de auditoría por movimiento.
@@ -213,10 +215,21 @@ Mientras no haya salido, el cliente puede **cancelar** el envío (los artículos
 
 ## 20. Fuera de alcance / pendiente (transparencia)
 
-- **Reparto de pagos por vendedor (Stripe Connect):** el dinero no se mueve; el pago al vendedor y la comisión del 3 % son un registro simulado.
+- **Reparto de pagos por vendedor (Stripe Connect):** el dinero no se mueve; el pago al vendedor y la comisión (3 % por defecto) son un registro simulado.
 - **Paqueterías reales:** las guías y el seguimiento son de ejemplo (tres paqueterías de demostración).
 - **Datos de ejemplo:** el catálogo tiene códigos de modelo internos (no de fabricante) y hay pedidos de ejemplo en todos los estados del ciclo para ver los paneles con datos; se mueven solos en tiempo real.
 - **Páginas de error:** si una página falla se muestra un aviso amable con un código para localizar el error. En el plan gratuito de Vercel los registros de errores se conservan solo 1 hora.
 - **Reposición automática de inventario** al aprobar una devolución: es una acción manual (un artículo devuelto puede llegar dañado). Al cancelar un envío antes de que salga, sí se repone solo.
 - **Pruebas de extremo a extremo:** hay 6 pruebas de humo de solo lectura que se corren a mano; no hay pruebas de flujos con sesión ni de compra completa. Las reglas de la base se verifican con un script SQL re-ejecutable fuera de la integración continua.
 - **Texto legal:** los términos y el aviso están redactados para un proyecto educativo de demostración. Si Omnara se usara para vender de verdad, habría que reescribirlos con asesoría legal.
+
+## 21. Nexo: tiendas y catálogo con más confianza (nov–dic 2026)
+
+- **Condición del artículo:** nuevo o segunda mano, con nota sobre el estado y precio anterior para ofertas.
+- **Tienda:** lema, tipo (profesional o particular), ciudad y estado, sello de **verificación** y marca de **tienda oficial** (solo un administrador los cambia), y botón **Seguir** con conteo de seguidores.
+- **Políticas por tienda:** costo de envío, días de preparación, ventana de devolución y quién paga el envío de la devolución, visibles en la tienda y la ficha. La ventana de devolución que **aplica el sistema** es de 30 días desde la entrega para todas las tiendas.
+- **Envío por tienda y fecha estimada:** el checkout muestra los paquetes, el envío de cada uno y la ventana de entrega calculada con el horario y los festivos del calendario.
+- **Cupones de tienda:** el vendedor crea los suyos en *Promociones*; solo descuentan el subtotal de su tienda y un código no puede repetirse entre tiendas ni con uno de la plataforma.
+- **Finanzas reales en los paneles:** ventas por día, saldo, cola de revisión, disputas y liquidaciones (simuladas).
+- **Carrito guardado** entre dispositivos.
+
