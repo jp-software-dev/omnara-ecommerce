@@ -348,6 +348,12 @@ Todas las rutas anteriores existen bajo `/es/...` y `/en/...` (prefijo de locale
 - Necesita `SUPABASE_SERVICE_ROLE_KEY` en el servidor. Sin ella la tienda funciona igual, pero sin este límite.
 - Las funciones originales siguen accesibles con la clave anónima: falta quitarles ese permiso una vez configurada la clave.
 
+### Segundo factor
+
+- Opcional, con aplicación de autenticación (TOTP), en `/cuenta/seguridad`.
+- Quien lo activa debe usarlo para entrar al panel y para ejercer permisos en la base (`private.second_factor_ok`).
+- Si pierde el teléfono, el factor se borra desde el panel de Supabase (Authentication, usuarios).
+
 ## 16. Calidad: pruebas, integración continua y migraciones
 
 - **Pruebas unitarias** (Vitest, `npm test`): 159 casos en 20 archivos (07/12/2026) sobre envío (incluido el envío por paquete), conversión y formato de moneda, validación, códigos promocionales, direcciones, devoluciones, correos (con escape de HTML), comprobante en PDF, ticket del correo (`withTicketCore` con una base de datos falsa), calendario, retención de pagos, informe de cumplimiento, agrupación de pedidos, contraseñas filtradas, códigos de modelo, lista de deseos y cambios del carrito.
