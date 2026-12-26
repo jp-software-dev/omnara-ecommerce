@@ -49,6 +49,7 @@ jobs:
       - name: Start database
         run: |
           npx --yes supabase@3.8.0 init --force
+          cp supabase/ci/extensions.sql supabase/migrations/20260101000000_ci_extensions.sql
           npx --yes supabase@3.8.0 db start
 
       - name: SQL tests
