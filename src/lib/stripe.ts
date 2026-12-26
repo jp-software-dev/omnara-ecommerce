@@ -22,7 +22,7 @@ export function getStripe(): Stripe {
   if (!cachedStripe) {
     cachedStripe = new Stripe(
       assertTestKey(process.env.STRIPE_SECRET_KEY, "STRIPE_SECRET_KEY"),
-      { apiVersion: "2026-07-29.dahlia" }
+      { apiVersion: "2026-07-29.dahlia", timeout: 10_000, maxNetworkRetries: 2 }
     );
   }
   return cachedStripe;
