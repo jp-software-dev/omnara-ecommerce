@@ -1784,6 +1784,12 @@ export type Database = {
         }
         Relationships: []
       }
+      stripe_events: {
+        Row: { id: string; type: string; payment_intent_id: string | null; received_at: string }
+        Insert: { id: string; type: string; payment_intent_id?: string | null; received_at?: string }
+        Update: { id?: string; type?: string; payment_intent_id?: string | null; received_at?: string }
+        Relationships: []
+      }
       warehouses: {
         Row: {
           address: string | null
@@ -1989,6 +1995,7 @@ export type Database = {
         Args: { p_order: string; p_token?: string }
         Returns: Json
       }
+      place_stripe_order: { Args: { p_event_id: string; p_order: Json; p_items: Json }; Returns: string }
       place_demo_order: {
         Args: {
           p_currency: string

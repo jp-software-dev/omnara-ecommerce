@@ -214,13 +214,12 @@ RLS está **habilitado en todas las tablas** de `public`. No hay ninguna tabla d
 
 ### 8.3. Webhook (`src/app/api/webhooks/stripe/route.ts`)
 
-- Verifica la firma con `STRIPE_WEBHOOK_SECRET` (`stripe.webhooks.constructEvent`) — sin firma válida, 400.
-- Solo procesa `checkout.session.completed`.
-- Es **idempotente**: si ya existe una orden con ese `stripe_payment_intent_id`, responde 200 sin duplicar.
-- Usa `createServiceRoleClient()` (bypassa RLS) porque escribe en `orders`/`order_items`, tablas sin policy de `INSERT` pública.
-- Inserta la orden con `subtotal_cents` recalculado de la metadata (nunca de lo que Stripe reporta como cobrado en cada línea), `shipping_cents`/`discount_cents`/`promo_code` leídos de la metadata, y `shipping_address_snapshot` desde `session.collected_information.shipping_details` (campo directo del objeto sesión en la API de Stripe usada — no requiere `expand`).
-- Por cada ítem: inserta `order_items` con snapshot de nombre/atributos, decrementa `product_variants.stock_quantity`, e inserta un registro en `inventory_movements` con `reason: "sale"`.
-- Si hubo `promo_code`, incrementa `promo_codes.times_used` (best-effort, no bloquea la creación del pedido si falla).
+- Verifica la firma con `STRIPE_WEBHOOK_SECRET`; sin firma válida, 400.
+- Eventos que hay que activar en Stripe: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded` y `charge.dispute.created`.
+- Solo crea el pedido si `payment_status` es `paid`. Los metadatos se validan con Zod (`src/lib/stripe-metadata.ts`).
+- El pedido, sus artículos y el inventario se guardan en una transacción (`place_stripe_order`, solo para el rol de servicio). Los eventos quedan en `stripe_events` y repetirlos no duplica nada.
+- Un reembolso total marca el pedido como `refunded`; las disputas solo se registran.
+- Prueba local: `stripe listen --forward-to localhost:3000/api/webhooks/stripe` y `stripe trigger checkout.session.completed`.
 
 ### 8.4. Confirmación (`(shop)/checkout/confirmacion/`)
 
