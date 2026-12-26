@@ -2025,6 +2025,8 @@ export type Database = {
         Args: { p_id: string; p_reason: string }
         Returns: undefined
       }
+      server_create_checkout_quote: { Args: { p_client: string; p_items: Json; p_currency: string; p_promo: string }; Returns: Json }
+      server_place_demo_order: { Args: { p_client: string; p_user: string | null; p_items: Json; p_currency: string; p_email: string; p_promo: string; p_ship: Json }; Returns: Json }
       request_account_deletion: { Args: never; Returns: string }
       request_return: {
         Args: { p_details: string; p_order_item_id: string; p_reason: string }

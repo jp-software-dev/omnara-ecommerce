@@ -342,6 +342,12 @@ Todas las rutas anteriores existen bajo `/es/...` y `/en/...` (prefijo de locale
 - Con `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, el registro, el acceso y la recuperación muestran Turnstile; hay que activar el CAPTCHA en Supabase con la clave secreta. Sin la variable no cambia nada.
 - Al restablecer la contraseña se cierran las sesiones de otros dispositivos.
 
+### Límite de peticiones
+
+- El pedido simulado admite 5 por visitante y hora, y la cotización de Stripe 30 cada 10 minutos. El visitante se identifica con un hash de su IP (`private.rate_limits`, se purga al día).
+- Necesita `SUPABASE_SERVICE_ROLE_KEY` en el servidor. Sin ella la tienda funciona igual, pero sin este límite.
+- Las funciones originales siguen accesibles con la clave anónima: falta quitarles ese permiso una vez configurada la clave.
+
 ## 16. Calidad: pruebas, integración continua y migraciones
 
 - **Pruebas unitarias** (Vitest, `npm test`): 159 casos en 20 archivos (07/12/2026) sobre envío (incluido el envío por paquete), conversión y formato de moneda, validación, códigos promocionales, direcciones, devoluciones, correos (con escape de HTML), comprobante en PDF, ticket del correo (`withTicketCore` con una base de datos falsa), calendario, retención de pagos, informe de cumplimiento, agrupación de pedidos, contraseñas filtradas, códigos de modelo, lista de deseos y cambios del carrito.
