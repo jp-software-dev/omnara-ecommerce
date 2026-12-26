@@ -173,7 +173,7 @@ RLS está **habilitado en todas las tablas** de `public`. No hay ninguna tabla d
 | `product_variants` / `product_images` | Mismo patrón que `products`, verificado vía join al producto padre |
 | `inventory_movements` | SELECT/INSERT: dueño del producto (vendor) o admin |
 | `carts` / `cart_items` | ALL: dueño del carrito |
-| `orders` | SELECT: comprador, admin, o vendor con algún ítem en el pedido; UPDATE: **solo admin** (el vendedor solo toca sus artículos mediante `vendor_ship_items`) |
+| `orders` | SELECT: comprador, admin, o vendor con algún ítem en el pedido; UPDATE: **solo admin** (el vendedor solo toca sus artículos mediante `vendor_ship_items`). `demo_token` y `stripe_payment_intent_id` no tienen permiso de lectura para usuarios |
 | `order_items` | SELECT: vendor del ítem, admin, o dueño del pedido |
 | `reviews` | SELECT: público salvo reseñas ocultas (las ven su autor y los admins); INSERT: solo compradores del producto (`reviews_insert_buyers`); UPDATE/DELETE: propio o admin; un trigger fija la marca verificada y solo un admin cambia `is_hidden` |
 | `promo_codes` | ALL: **solo admin** — el storefront no puede leer esta tabla con el cliente normal (ver §9.2) |
