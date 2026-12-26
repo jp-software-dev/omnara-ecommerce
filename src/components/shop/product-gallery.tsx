@@ -56,7 +56,8 @@ export function ProductGallery({
               alt={current.alt_text ?? productName}
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
-              priority
+              loading="eager"
+              fetchPriority="high"
               className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
             />
           </button>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTurnstile } from "@/components/auth/turnstile";
+
 import { useState } from "react";
 import { useLocale } from "next-intl";
 import { MailCheck } from "lucide-react";
@@ -14,6 +16,7 @@ import { Input } from "@/components/ui/input";
 
 export function ForgotPasswordForm({ className, ...props }: React.ComponentProps<"div">) {
   const [loading, setLoading] = useState(false);
+  const captcha = useTurnstile();
   const en = useLocale() === "en";
   const t = {
     eyebrow: en ? "Your account" : "Tu cuenta",
@@ -42,8 +45,10 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
     // current URL so the link lands back on the right locale segment.
     const locale = window.location.pathname.split("/")[1] || "es";
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      captchaToken: captcha.token,
       redirectTo: `${window.location.origin}/${locale}/restablecer`,
     });
+    captcha.reset();
     setLoading(false);
 
     if (error) {
@@ -83,8 +88,9 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
                 className="h-11 rounded-xl"
               />
             </Field>
+            {captcha.widget}
             <Field>
-              <Button type="submit" size="lg" className="h-12 w-full" disabled={loading}>
+              <Button type="submit" size="lg" className="h-12 w-full" disabled={loading || captcha.pending}>
                 {loading ? t.sending : t.send}
               </Button>
             </Field>

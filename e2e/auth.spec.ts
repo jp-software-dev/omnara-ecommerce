@@ -45,7 +45,10 @@ async function signIn(page: Page, key: string) {
 async function signOut(page: Page) {
   await page.getByRole("button", { name: /cuenta/i }).first().click();
   await page.getByRole("menuitem", { name: "Cerrar sesión" }).click();
-  await page.waitForURL(/\/es\/?$/);
+  // Ya estamos en /es: lo que indica que terminó es que desaparece la cookie de sesión.
+  await expect
+    .poll(async () => (await page.context().cookies()).some((cookie) => cookie.name.includes("-auth-token")))
+    .toBe(false);
 }
 
 for (const { role, key } of roles) {
