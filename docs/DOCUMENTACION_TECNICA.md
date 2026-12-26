@@ -208,19 +208,18 @@ RLS está **habilitado en todas las tablas** de `public`. No hay ninguna tabla d
 1. Recalcula el precio de cada línea **desde la base de datos** (nunca confía en el precio que manda el cliente).
 2. Convierte a USD si aplica, usando `app_settings.usd_exchange_rate` como única fuente de verdad (misma tasa para lo que se muestra y lo que se cobra).
 3. Calcula envío: gratis si el subtotal >= `app_settings.free_shipping_threshold_mxn_cents`; si no, tarifa plana `FLAT_SHIPPING_MXN_CENTS = 9900` ($99 MXN), convertida a la moneda de la sesión.
-4. Si viene un `promoCode`, lo revalida server-side contra `promo_codes` (vía `validatePromoCode`, con `createServiceRoleClient()` — ver §9.2) y, si es válido, crea un **cupón Stripe efímero de un solo uso** (`stripe.coupons.create({ amount_off, duration: "once" })`) en vez de restar el descuento manualmente a cada línea.
+4. La cotización (precios, envío por tienda, cupón de tienda o de la plataforma) la calcula `create_checkout_quote` y se guarda en `checkout_quotes`; a Stripe solo viaja su identificador. El descuento se aplica con un cupón de un solo uso.
 5. Construye los `line_items` (uno por variante + uno de "Envío" si aplica) y crea la `checkout.session` con `shipping_address_collection` activo y metadata: `user_id`, `locale`, `shipping_cents`, `discount_cents`, `promo_code`, `cart_items` (JSON serializado de variant/qty/precio).
 6. Redirige al `session.url` de Stripe.
 
 ### 8.3. Webhook (`src/app/api/webhooks/stripe/route.ts`)
 
-- Verifica la firma con `STRIPE_WEBHOOK_SECRET` (`stripe.webhooks.constructEvent`) — sin firma válida, 400.
-- Solo procesa `checkout.session.completed`.
-- Es **idempotente**: si ya existe una orden con ese `stripe_payment_intent_id`, responde 200 sin duplicar.
-- Usa `createServiceRoleClient()` (bypassa RLS) porque escribe en `orders`/`order_items`, tablas sin policy de `INSERT` pública.
-- Inserta la orden con `subtotal_cents` recalculado de la metadata (nunca de lo que Stripe reporta como cobrado en cada línea), `shipping_cents`/`discount_cents`/`promo_code` leídos de la metadata, y `shipping_address_snapshot` desde `session.collected_information.shipping_details` (campo directo del objeto sesión en la API de Stripe usada — no requiere `expand`).
-- Por cada ítem: inserta `order_items` con snapshot de nombre/atributos, decrementa `product_variants.stock_quantity`, e inserta un registro en `inventory_movements` con `reason: "sale"`.
-- Si hubo `promo_code`, incrementa `promo_codes.times_used` (best-effort, no bloquea la creación del pedido si falla).
+- Verifica la firma con `STRIPE_WEBHOOK_SECRET`; sin firma válida, 400.
+- Eventos que hay que activar en Stripe: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded` y `charge.dispute.created`.
+- Solo crea el pedido si `payment_status` es `paid`. Los metadatos se validan con Zod (`src/lib/stripe-metadata.ts`).
+- El pedido, sus artículos y el inventario se guardan en una transacción (`place_stripe_order`, solo para el rol de servicio). Los eventos quedan en `stripe_events` y repetirlos no duplica nada.
+- Un reembolso total marca el pedido como `refunded`; las disputas solo se registran.
+- Prueba local: `stripe listen --forward-to localhost:3000/api/webhooks/stripe` y `stripe trigger checkout.session.completed`.
 
 ### 8.4. Confirmación (`(shop)/checkout/confirmacion/`)
 
@@ -326,6 +325,10 @@ Todas las rutas anteriores existen bajo `/es/...` y `/en/...` (prefijo de locale
 - **Nunca se confía en el cliente para precio/descuento/stock** — todo se revalida server-side antes de tocar Stripe o la BD.
 
 
+### Cola de correos y cabeceras
+
+- Cada fila de `email_outbox` se reserva 5 minutos antes de enviarse; los reintentos esperan 2, 4, 8 y 16 minutos y Resend recibe el id como clave de idempotencia.
+- `next.config.ts` envía además `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy` y, en producción, `upgrade-insecure-requests`.
 ### Imágenes
 
 - Las fotos que se ven al abrir una página (portada, galería y las dos primeras tarjetas de cada lista) cargan con `loading="eager"` y `fetchPriority="high"`; el resto, en diferido.
