@@ -38,3 +38,14 @@ begin
 end $$;
 
 rollback;
+
+-- El navegador no puede saltarse el límite llamando a las funciones originales.
+do $$
+begin
+  if has_function_privilege('anon', 'public.place_demo_order(jsonb,text,text,text,jsonb)', 'execute')
+     or has_function_privilege('authenticated', 'public.place_demo_order(jsonb,text,text,text,jsonb)', 'execute')
+     or has_function_privilege('anon', 'public.create_checkout_quote(jsonb,text,text)', 'execute')
+     or has_function_privilege('authenticated', 'public.create_checkout_quote(jsonb,text,text)', 'execute') then
+    raise exception 'FAIL: the browser can still call the checkout functions directly';
+  end if;
+end $$;
