@@ -169,13 +169,11 @@ export async function createCheckoutSession({
     p_currency: currency,
     p_promo: promoCode ?? "",
   };
-  // Con la clave de servicio se aplica el límite de peticiones por visitante.
-  const { data, error } = process.env.SUPABASE_SERVICE_ROLE_KEY
-    ? await createServiceRoleClient().rpc("server_create_checkout_quote", {
-        p_client: clientId(await headers()),
-        ...quoteArgs,
-      })
-    : await supabase.rpc("create_checkout_quote", quoteArgs);
+  // Solo el servidor puede pedirla, y así aplica el límite de peticiones por visitante.
+  const { data, error } = await createServiceRoleClient().rpc("server_create_checkout_quote", {
+    p_client: clientId(await headers()),
+    ...quoteArgs,
+  });
   if (error) throw new Error(demoOrderError(error.message, locale));
   const quote = data as unknown as CheckoutQuote;
 
@@ -340,21 +338,15 @@ async function placeDemoOrder({
     p_promo: promoCode ?? "",
     p_ship: ship,
   };
-  let response;
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    // El usuario sale de la sesión verificada, nunca de lo que envíe el navegador.
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    response = await createServiceRoleClient().rpc("server_place_demo_order", {
-      p_client: clientId(await headers()),
-      p_user: user?.id ?? null,
-      ...orderArgs,
-    });
-  } else {
-    response = await supabase.rpc("place_demo_order", orderArgs);
-  }
-  const { data, error } = response;
+  // El usuario sale de la sesión verificada, nunca de lo que envíe el navegador.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data, error } = await createServiceRoleClient().rpc("server_place_demo_order", {
+    p_client: clientId(await headers()),
+    p_user: user?.id ?? null,
+    ...orderArgs,
+  });
   if (error) throw new Error(demoOrderError(error.message, locale));
 
   const result = data as { order_id: string; token: string } | null;
