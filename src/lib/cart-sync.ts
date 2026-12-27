@@ -1,4 +1,3 @@
-import { createClient } from "@/lib/supabase/client";
 import { mergeCartLines, type CartLine } from "@/lib/cart-merge";
 import { getCartItemsByVariant } from "@/app/[locale]/(shop)/carrito/actions";
 import {
@@ -50,7 +49,9 @@ const toLine = (item: CartItem): CartLine => ({
 function runCartSync(userId: string, locale: string): () => void {
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const supabase = createClient();
+  // La librería de Supabase pesa mucho y sin sesión no se usa: se descarga aquí. Lo demás del
+  // arranque (escuchar los cambios del carrito) sigue siendo inmediato.
+  const client = import("@/lib/supabase/client").then((module) => module.createClient());
 
   // One save at a time: two requests in flight could finish out of order and bring back a line the
   // user just removed. A change that arrives meanwhile is picked up by one more round.
@@ -65,10 +66,12 @@ function runCartSync(userId: string, locale: string): () => void {
     try {
       do {
         dirty = false;
+        // Se leen antes de esperar: al cerrar sesión el carrito cambia de dueño enseguida.
         const lines = useCartStore.getState().items.map((item) => ({
           variant_id: item.variantId,
           quantity: item.quantity,
         }));
+        const supabase = await client;
         const { error } = await supabase.rpc("save_my_cart", {
           p_items: lines,
         });
@@ -100,6 +103,7 @@ function runCartSync(userId: string, locale: string): () => void {
     const guest = takePendingGuestItems();
     // Read before any wait: a save that finishes in the meantime clears the mark.
     const unsent = hasPending(userId);
+    const supabase = await client;
     const { data } = await supabase
       .from("carts")
       .select("cart_items(variant_id, quantity)")
