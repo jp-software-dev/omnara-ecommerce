@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | **AUTOR** | Juan Pablo Mercado |
-| **VERSIÓN** | 1.0 (07/12/2026) |
+| **VERSIÓN** | 1.1 (26/12/2026) |
 
 ## 1. Contexto
 
@@ -25,7 +25,7 @@ Mercado Libre muestra el camino que siguen estas plataformas: primero reúne a c
 | P6 | Las dudas y devoluciones no tienen un canal claro | Ambos | Preguntas públicas y devoluciones por artículo, con conversación, fotos y revisión de Omnara |
 | P7 | El carrito se pierde al cambiar de dispositivo | Comprador | Carrito guardado por cuenta en la base de datos, fusionado con el de invitado al iniciar sesión |
 | P8 | No hay control ni registro de lo que pasa en la plataforma | Administrador | Revisión de vendedores, moderación, disputas y bitácora que no se puede editar |
-| P9 | Los datos personales se exponen o no se pueden controlar | Todos | RLS en la base de datos, contraseñas revisadas contra filtraciones, descarga de datos y solicitud de eliminación |
+| P9 | Los datos personales se exponen o no se pueden controlar | Todos | RLS en la base de datos, contraseñas revisadas contra filtraciones, segundo factor opcional, límite de peticiones, descarga de datos y solicitud de eliminación |
 
 ## 3. Planteamiento
 

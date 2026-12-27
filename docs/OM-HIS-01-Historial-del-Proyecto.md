@@ -1,10 +1,10 @@
 # OMNARA
 
-### Historial del proyecto · Versión 1.0
+### Historial del proyecto · Versión 1.1
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 07/12/2026 | 1.0 |
+| Juan Pablo Mercado | NA (No aplica) | 26/12/2026 | 1.1 |
 
 Resumen de cómo creció el proyecto. Fuente: historial de git (430 *commits* entre el 05/08/2026 y el 07/12/2026) y los documentos existentes. El trabajo se llevó con ramas (`main`, `development` y ramas por funcionalidad) y *pull requests* en GitHub.
 
@@ -20,6 +20,8 @@ Resumen de cómo creció el proyecto. Fuente: historial de git (430 *commits* en
 | Noviembre 2026, rendimiento y calidad | Caché de lecturas públicas, páginas de error, pedidos agrupados por estado, CI con lint, tipos y pruebas, pruebas e2e y de accesibilidad |
 | 28–30 nov 2026 · Nexo (diseño y catálogo) | Rediseño «Nexo» de las pantallas públicas y del panel; condición nuevo/segunda mano y precio anterior; tienda con lema, tipo (profesional o particular), verificación, ciudad y tienda oficial; seguir tiendas; políticas de envío y devolución por tienda; alta y liquidaciones |
 | Diciembre 2026 · Nexo (operación) | Finanzas reales en los paneles; totales por envío (paquete); envío cobrado por tienda con fecha estimada de entrega; solicitud de vendedor en tres pasos; cupones por tienda con su panel; carrito guardado en la base de datos con fusión del carrito de invitado; textos de varias pantallas movidos a `messages/*.json`; pruebas nuevas de base de datos y de carrito |
+| Diciembre 2026 · Seguridad | Protección de roles y productos destacados, columnas secretas del pedido, webhook de Stripe atómico, cotización en la base, límite de peticiones, segundo factor opcional, cierre de otras sesiones al restablecer, cabeceras de aislamiento y revisión de dependencias y secretos en CI |
+| Diciembre 2026 · Navegación y experiencia | Mapa del sitio y metadatos, búsqueda tolerante y filtros con conteo, sitio instalable, avisos de favoritos, sitio web en la tienda, mejoras de rendimiento |
 
 ## 2. Decisiones relevantes
 
@@ -34,6 +36,9 @@ Resumen de cómo creció el proyecto. Fuente: historial de git (430 *commits* en
 | Nov 2026 | Migraciones Nexo aditivas e idempotentes | Se pueden reejecutar sin perder datos |
 | Dic 2026 | Carrito guardado con `save_my_cart` (*security invoker*) | Entre dispositivos, sin saltarse RLS |
 | Dic 2026 | Mover textos de interfaz a archivos de mensajes por secciones | Completar el inglés sin duplicar lógica por pantalla |
+| Dic 2026 | El checkout solo se pide a través del servidor | Aplicar el límite por visitante sin que se pueda saltar desde el navegador |
+| Dic 2026 | Segundo factor opcional, no obligatorio | No bloquear a las cuentas de demostración |
+| Dic 2026 | Sitio instalable sin *service worker* | No servir precios ni existencias desactualizados |
 
 ## 3. Cambios de alcance respecto al borrador del 06/12/2026
 
@@ -60,12 +65,12 @@ Al revisar `docs/DOCUMENTACION_TECNICA.md` y `docs/DOCUMENTACION_FUNCIONAL.md` s
 
 | N.º | Pendiente | Referencia |
 | --- | --- | --- |
-| 1 | Probar contra Stripe en modo de prueba el webhook y la cotización | OM-PRU-01 §6 |
+| 1 | Probar contra Stripe en modo de prueba el webhook y la cotización | OM-ERS-01, NI-09 |
 | 2 | Hacer cumplir la ventana de devolución propia de cada tienda en `request_return` (hoy 30 días fijos) | OM-ERS-01, NI-06 |
 | 3 | Terminar de mover los textos de interfaz a `messages/*.json` | OM-ARQ-01 §5 |
-| 4 | Pruebas e2e de compra completa y de flujos con sesión en CI; límite de peticiones y segundo factor para administradores | OM-PRU-01 §6 |
+| 4 | Configurar las variables del repositorio para las e2e en CI y añadir una de compra completa | OM-PRU-01 §7 |
 | 5 | Revisión de accesibilidad con lector de pantalla y pruebas en dispositivos reales | OM-UI-01 §8–9 |
-| 6 | Código muerto: el *mock* de la portada (`src/lib/mock/home-mock.ts`) quedó comentado; puede eliminarse | — |
+| 6 | Bajar el LCP móvil a menos de 2.5 s | OM-PRU-01 §6 |
 | 7 | Regenerar los PDF de `docs/` a partir de los Markdown | `docs/README.md` |
 
 ## 6. Versiones de este conjunto de documentos
@@ -73,4 +78,4 @@ Al revisar `docs/DOCUMENTACION_TECNICA.md` y `docs/DOCUMENTACION_FUNCIONAL.md` s
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
 | 1.0 | 07/12/2026 | Creación del conjunto OM-* a partir del código, de la documentación previa y del borrador en PDF del 06/12/2026 |
-| 1.1 | 26/12/2026 | Actualización tras los cambios de seguridad, pago con Stripe, CI e imágenes |
+| 1.1 | 26/12/2026 | Actualización con las mejoras de seguridad, pago con Stripe, navegación, rendimiento y pruebas |

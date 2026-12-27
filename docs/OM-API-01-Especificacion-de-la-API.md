@@ -1,10 +1,10 @@
 # OMNARA
 
-### Especificación de la API · Versión 1.0
+### Especificación de la API · Versión 1.1
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 07/12/2026 | 1.0 |
+| Juan Pablo Mercado | NA (No aplica) | 26/12/2026 | 1.1 |
 
 Omnara **no expone una API REST general**. Sus interfaces son tres: (1) cinco rutas HTTP, (2) **Server Actions** que usa la propia interfaz y (3) **funciones SQL** (`rpc`) que las acciones y el navegador llaman a través de Supabase. Solo las rutas HTTP son interfaces externas estables; las acciones y las funciones se documentan para quien mantiene el código.
 
@@ -19,7 +19,7 @@ Omnara **no expone una API REST general**. Sus interfaces son tres: (1) cinco ru
 
 | Ruta | Método | Entrada | Respuesta | Autenticación |
 | --- | --- | --- | --- | --- |
-| `/api/webhooks/stripe` | POST | Evento de Stripe (cuerpo crudo) y cabecera `stripe-signature` | `200` procesado o repetido (idempotente); `400` firma inválida | Firma con `STRIPE_WEBHOOK_SECRET`. Solo procesa `checkout.session.completed` |
+| `/api/webhooks/stripe` | POST | Evento de Stripe (cuerpo crudo) y cabecera `stripe-signature` | `200` procesado o repetido (idempotente); `400` firma inválida | Firma con `STRIPE_WEBHOOK_SECRET`. Procesa `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded` y `charge.dispute.created` |
 | `/api/cron/send-emails` | GET, POST | Cabecera `Authorization: Bearer <CRON_SECRET>` | JSON con el resultado de procesar hasta 50 correos; `401` secreto incorrecto; `503` si `CRON_SECRET` no está configurado; `500` si falla el proceso | `CRON_SECRET`, comparado en tiempo constante |
 | `/api/account/export` | GET | — | JSON descargable con los datos del usuario; `401` sin sesión | Sesión |
 | `/api/orders/[id]/ticket` | GET | Id del pedido (y token para invitados) | PDF del comprobante; `404` si no existe o no es suyo | Dueño del pedido o token |
@@ -27,7 +27,7 @@ Omnara **no expone una API REST general**. Sus interfaces son tres: (1) cinco ru
 
 ### 2.1 Webhook de Stripe: efectos
 
-1. Verifica la firma. 2. Si ya existe un pedido con ese `stripe_payment_intent_id`, responde `200` sin duplicar. 3. Con el cliente de servicio inserta el pedido (subtotal recalculado desde la metadata, no desde lo cobrado por línea), sus líneas con *snapshot*, descuenta existencias y registra el movimiento `sale`. 4. Si hubo código promocional, incrementa `times_used` (no bloquea el pedido si falla).
+1. Verifica la firma. 2. Si el pago aún no está confirmado, espera a `async_payment_succeeded`. 3. Llama a `place_stripe_checkout` (o `place_stripe_order`), que en **una sola transacción** crea pedido, líneas y totales por paquete, descuenta existencias, registra `sale` y cuenta el cupón; si algo falla no queda nada a medias y Stripe reintenta. 4. Un pago repetido devuelve el mismo pedido. 5. Un reembolso total marca el pedido como `refunded`; las disputas quedan registradas en `stripe_events`.
 
 ## 3. Server Actions
 
@@ -69,7 +69,12 @@ Firma resumida y quién puede llamarla. «Dueño» significa que la función com
 | `save_my_cart(p_items)` | Reemplaza las líneas del carrito guardado; máx. 50; recorta al stock y omite variantes agotadas o inactivas | Sesión (*security invoker*) |
 | `validate_promo_code(code, total)` | Valida un código global | Cualquiera |
 | `validate_coupon(code, lines)` | Valida primero un código global y, si no existe, un cupón de tienda sobre el subtotal de esa tienda | Cualquiera |
-| `place_demo_order(items, currency, email, promo, ship)` | Pedido de demostración: recalcula precios, envío por tienda, cupón, stock y moneda | Cualquiera, con límites por hora |
+| `server_place_demo_order(client, user, items, currency, email, promo, ship)` | Aplica el límite por visitante (5 por hora) y ejecuta `place_demo_order` | Solo `service_role` |
+| `server_create_checkout_quote(client, items, currency, promo)` | Límite por visitante (30 cada 10 min) y cotización para Stripe | Solo `service_role` |
+| `place_demo_order(items, currency, email, promo, ship)` | Pedido de demostración: recalcula precios, envío por tienda, cupón, stock y moneda | Sin ejecución desde el navegador |
+| `create_checkout_quote(items, currency, promo)` | Precios, envío por tienda y cupón; guarda la cotización | Sin ejecución desde el navegador |
+| `place_stripe_order`, `place_stripe_checkout` | Crear el pedido pagado de Stripe de forma atómica | Solo `service_role` |
+| `admin_order_payment_intent(order)` | Identificador de pago para reembolsar | Admin |
 | `get_demo_order(id, token)` | Lee un pedido demo con su token | Invitado con token o dueño |
 | `shipping_schedule()` | Horario, festivos y reglas de pasos (no sensible) | Público |
 | `order_tracking`, `shipment_timeline`, `advance_order_shipments` | Seguimiento y avance perezoso | Comprador o invitado con token |
@@ -104,4 +109,4 @@ Firma resumida y quién puede llamarla. «Dueño» significa que la función com
 ## 6. Errores
 
 - Las acciones devuelven un mensaje legible; los errores inesperados llegan a `[locale]/error.tsx` (con `digest` que coincide con el log del servidor) o a `global-error.tsx`.
-- Las funciones SQL lanzan excepciones con mensajes como `Not allowed`, `Not signed in` o `Invalid items`, que la acción traduce.
+- Las funciones SQL lanzan excepciones con mensajes como `Not allowed`, `Not signed in`, `Invalid items` o `Too many requests`, que la acción traduce.
