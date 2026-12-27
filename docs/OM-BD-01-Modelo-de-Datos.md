@@ -1,12 +1,12 @@
 # OMNARA
 
-### Modelo de datos · Versión 1.0
+### Modelo de datos · Versión 1.1
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 07/12/2026 | 1.0 |
+| Juan Pablo Mercado | NA (No aplica) | 26/12/2026 | 1.1 |
 
-Base: Supabase (Postgres 17), esquema `public` (helpers en `private`). Se rige por las migraciones de `supabase/migrations` (ver [OM-DSP-01](OM-DSP-01-Despliegue-y-Operacion.md)); los tipos de TypeScript se generan en `src/lib/supabase/types.ts`. Hay **38 tablas** y **2 vistas**.
+Base: Supabase (Postgres 17), esquema `public` (helpers en `private`). Se rige por las migraciones de `supabase/migrations` (ver [OM-DSP-01](OM-DSP-01-Despliegue-y-Operacion.md)); los tipos de TypeScript se generan en `src/lib/supabase/types.ts`. Hay **40 tablas** y **2 vistas** en `public`, más la tabla `private.rate_limits`.
 
 ## 1. Convenciones
 
@@ -57,7 +57,7 @@ erDiagram
 | Tabla | Propósito | Columnas clave |
 | --- | --- | --- |
 | `categories` | Categorías (`parent_id`) | `slug`, `name`, `description`, `position` |
-| `businesses` | Tienda | `owner_id` (único), `slug` (único), `name`, `description`, `logo_url`, `banner_url`, `is_active`; **Nexo:** `tagline`, `seller_type` (`professional`/`individual`), `verified_at`, `city`, `state`, `is_official`, `shipping_cost_mxn_cents` (nulo = tarifa general), `shipping_prep_days_min/max`, `return_window_days` (0–90, 30 por defecto), `return_shipping_paid_by` (`buyer`/`seller`) |
+| `businesses` | Tienda | `owner_id` (único), `slug` (único), `name`, `description`, `logo_url`, `banner_url`, `is_active`; **Nexo:** `tagline`, `seller_type` (`professional`/`individual`), `verified_at`, `city`, `state`, `is_official`, `shipping_cost_mxn_cents` (nulo = tarifa general), `shipping_prep_days_min/max`, `return_window_days` (0–90, 30 por defecto), `return_shipping_paid_by` (`buyer`/`seller`), `website_url` (http/https, hasta 300 caracteres) |
 | `products` | Producto | `vendor_id`, `category_id`, `slug`, `name`, `description_short/long`, `base_price_mxn_cents`, `status` (`draft`/`active`/`archived`), `is_featured`, `attributes` (JSONB por categoría, incluye `modelo`); **Nexo:** `item_condition` (`new`/`used`), `condition_note`, `compare_at_price_mxn_cents` (debe ser mayor que el precio) |
 | `product_variants` | SKU | `product_id`, `sku` (único), `size`, `color`, `price_override_mxn_cents`, `stock_quantity`, `low_stock_threshold` (5) |
 | `product_images` | Imágenes | `product_id`, `variant_id`, `url`, `alt_text`, `position` |
@@ -78,6 +78,8 @@ erDiagram
 | Tabla | Propósito | Columnas clave |
 | --- | --- | --- |
 | `orders` | Pedido | `order_number` (único), `user_id` (nulo = invitado), `customer_email`, `status` (`pending`/`paid`/`fulfilled`/`completado`/`cancelled`/`refunded`), `currency`, `subtotal_cents`, `shipping_cents`, `discount_cents`, `promo_code`, `total_cents`, `shipping_address_snapshot`, `payment_method` (`stripe`/`demo`), `stripe_payment_intent_id`, `demo_token`, `store_coupon_id` (cupón de tienda usado) |
+| `checkout_quotes` | Cotización del pago con Stripe, calculada en la base; se borra a los 7 días | `id`, `quote` (JSONB), `created_at` |
+| `stripe_events` | Eventos de Stripe ya procesados | `id` del evento, `type`, `payment_intent_id`, `received_at` |
 | `order_items` | Línea con *snapshot* histórico | `order_id`, `variant_id`, `vendor_id`, `shipment_id`, `product_name_snapshot`, `variant_attrs_snapshot`, `unit_price_cents`, `quantity`, `shipped_at`, `delivered_at`, `completed_at`, `tracking_number`, `payout_id` |
 | `shipments` | Un envío por (pedido, tienda); `vendor_id` nulo = productos de la plataforma | `status`, `carrier`, `tracking_number`, `ship_by`, `estimated_delivery_at`, `shipped_at`, `delivered_at`, `completed_at`, `on_hold`, `hold_reason`, `hold_until`, `delay_minutes`; **Nexo:** `subtotal_cents`, `shipping_cents`, `discount_cents`, `total_cents` (la suma de los `total_cents` = `orders.total_cents`) |
 | `shipment_events` | Historial **solo de agregar** (un disparador impide UPDATE y DELETE) | `shipment_id`, `status`, `occurred_at` (hora en que debía ocurrir), `source`, `actor_id`, `note` |
@@ -100,8 +102,9 @@ erDiagram
 | --- | --- | --- |
 | `seller_applications` | Solicitudes para vender | `seller_type`, `legal_name`, `tax_id`, `representative_name`, `fiscal_address`, `bank_holder`, `bank_account_last4` (solo 4 dígitos), `requested_slug`, `city`, `state`, `document_path`, `accepted_terms_at`, `status`, `rejection_reason` |
 | `seller_payouts` | Liquidaciones simuladas | `vendor_id`, `reference`, `gross_mxn_cents`, `commission_bps`, `commission_mxn_cents`, `net_mxn_cents`, `items_count`, `status`, `adjustments_cents`, `held_reason`, `created_by` |
-| `email_outbox` | Cola de correos | `to_email`, `locale`, `template`, `payload`, `status` (`pending`/`sent`/`failed`), `attempts` (máx. 5), `last_error` |
+| `email_outbox` | Cola de correos | `to_email`, `locale`, `template`, `payload`, `status` (`pending`/`sent`/`failed`), `attempts` (máx. 5), `next_attempt_at`, `last_error` |
 | `admin_audit_log` | Bitácora (solo agregar) | `actor_id`, `table_name`, `record_id`, `action`, `changes` |
+| `private.rate_limits` | Contadores del límite de peticiones; se borran al día | `bucket`, `client` (hash de la IP), `window_start`, `hits` |
 
 ### 3.7 Vistas
 | Vista | Qué devuelve |
@@ -115,9 +118,9 @@ Todas `SECURITY DEFINER` con `search_path` fijo salvo `save_my_cart` (*security 
 
 | Área | Funciones |
 | --- | --- |
-| Helpers de RLS (`private`) | `is_admin`, `is_vendor`, `is_admin_or_vendor`, `is_order_item_vendor`, `order_owner_matches`, `user_purchased`, `has_purchased`, `is_return_participant` |
+| Helpers de RLS (`private`) | `is_admin`, `is_vendor`, `is_admin_or_vendor`, `is_order_item_vendor`, `order_owner_matches`, `user_purchased`, `has_purchased`, `is_return_participant`, `second_factor_ok` (lo exigen los tres primeros) |
 | Carrito y cupones | `save_my_cart`, `validate_promo_code`, `validate_coupon` (global primero, luego de tienda) |
-| Compra | `place_demo_order`, `get_demo_order`, `best_selling_product_ids`, `shipping_schedule` |
+| Compra | `server_place_demo_order`, `server_create_checkout_quote` (solo `service_role`), `place_demo_order`, `create_checkout_quote`, `place_stripe_order`, `place_stripe_checkout`, `admin_order_payment_intent`, `get_demo_order`, `best_selling_product_ids`, `shipping_schedule` |
 | Envíos | `advance_order_shipments`, `vendor_mark_preparing`, `vendor_ship_items`, `confirm_delivery`, `cancel_shipment`, `rate_shipment`, `order_tracking`, `shipment_timeline`, `admin_set_hold`, `admin_force_next_step`, `admin_add_incident`; internas `private.advance_shipment`, `private.record_shipment_event`, `private.next_business_time`, `private.shipment_step_due` |
 | Devoluciones | `request_return`, `decide_return`, `escalate_return`, `admin_resolve_return`, `mark_return_refunded`, `restock_returned_item`, `add_return_message` |
 | Vendedores | `approve_seller_application`, `reject_seller_application`, `seller_balance`, `seller_sales_by_day`, `create_simulated_payout` |
@@ -125,11 +128,11 @@ Todas `SECURITY DEFINER` con `search_path` fijo salvo `save_my_cart` (*security 
 | Cuenta y avisos | `request_account_deletion`, `resolve_data_request`, `my_notifications`, `my_unread_notification_count`, `mark_notifications_read`, `business_followers_count`, `admin_list_users` |
 | Informes y correo | `fulfillment_analytics`, `order_ticket`, `order_ticket_for_email` (solo `service_role`), `email_scheduler_status`, `retry_failed_emails` |
 
-**Disparadores relevantes:** `handle_new_user` (perfil), marca de compra verificada en `reviews`, `businesses_protect_admin_fields` (solo un administrador cambia `verified_at`, `is_official` y campos reservados), asignación de cada `order_item` a su `shipment`, `private.orders_domestic_only` (solo México), `email_*` (encolan correos y atrapan sus errores), `audit_*` (bitácora, solo acciones de administradores), `private.trg_notify_shipment_event` (avisos dentro del sitio).
+**Disparadores relevantes:** `handle_new_user` (perfil), marca de compra verificada en `reviews`, `businesses_protect_admin_fields` (solo un administrador cambia `verified_at`, `is_official` y campos reservados), asignación de cada `order_item` a su `shipment`, `private.orders_domestic_only` (solo México), `email_*` (encolan correos y atrapan sus errores), `audit_*` (bitácora, solo acciones de administradores), `private.trg_notify_shipment_event` (avisos dentro del sitio), `protect_profile_role` (solo un administrador cambia roles), `products_protect_featured` (solo un administrador destaca productos), `wishlist_price_drop` y `wishlist_restock` (avisos de favoritos, `notifications.kind = 'wishlist'`).
 
 ## 5. Seguridad a nivel de fila
 
-RLS está habilitado en todas las tablas de `public`.
+RLS está habilitado en todas las tablas de `public`. `checkout_quotes` y `shipment_reminders` no tienen políticas a propósito: solo las usan funciones y el rol de servicio. `stripe_events` solo la lee un administrador. En `orders` el permiso de lectura es por columna y excluye `demo_token` y `stripe_payment_intent_id`: una columna nueva necesita su propio `grant select`. Con segundo factor activado, las reglas de administrador y vendedor exigen haberlo usado en la sesión.
 
 | Tabla | Regla efectiva |
 | --- | --- |
