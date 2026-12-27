@@ -1,3 +1,4 @@
+import { matchesSearch } from "@/lib/search-match";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -514,7 +515,7 @@ export async function getReviewEligibility(productId: string): Promise<ReviewEli
 
 // An empty query returns the whole catalog: it backs the "all products" page and its filters.
 async function searchProductsCore(client: SupabaseClient<Database>, query: string) {
-  const q = query.trim().toLowerCase();
+  const q = query.trim();
 
   const supabase = client;
   const [{ data, error }, inactiveVendorIds] = await Promise.all([
@@ -530,17 +531,12 @@ async function searchProductsCore(client: SupabaseClient<Database>, query: strin
 
   if (error) throw error;
 
-  // The catalog is small enough that filtering in JS (matching either
-  // locale's name, or the seller's business name) is simpler and more forgiving than fighting Postgres
-  // JSONB operators through the query builder for a couple dozen rows.
+  // El catálogo es pequeño: filtrar aquí (nombres en ambos idiomas y tienda) permite ignorar
+  // acentos y perdonar errores de dedo sin consultas especiales.
   const matches = data.filter((product) => {
     if (product.vendor_id && inactiveVendorIds.includes(product.vendor_id)) return false;
-    if (!q) return true;
     const name = product.name as { es?: string; en?: string } | null;
-    const es = name?.es?.toLowerCase() ?? "";
-    const en = name?.en?.toLowerCase() ?? "";
-    const seller = product.businesses?.name.toLowerCase() ?? "";
-    return es.includes(q) || en.includes(q) || seller.includes(q);
+    return matchesSearch(q, [name?.es ?? "", name?.en ?? "", product.businesses?.name ?? ""]);
   });
   return withProductRatings(client, matches);
 }
@@ -1035,7 +1031,7 @@ export const getCachedBusinessByOwnerId = cachedPublic("business-by-owner-v2", g
 
 export const searchProducts: WithoutClient<typeof searchProductsCore> = async (...args) =>
   searchProductsCore(await createClient(), ...args);
-export const getCachedSearchProducts = cachedPublic("search-products-v3", searchProductsCore);
+export const getCachedSearchProducts = cachedPublic("search-products-v4", searchProductsCore);
 
 export async function getBusinessRatings(businessIds: string[]) {
   return getBusinessRatingsCore(await createClient(), businessIds);
