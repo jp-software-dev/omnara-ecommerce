@@ -35,7 +35,7 @@ begin
   v_quote := public.create_checkout_quote(v_items, 'MXN', '');
   perform public.place_stripe_checkout('evt_cot_1', (v_quote->>'id')::uuid,
     '{"order_number":"ORD-COT00001","total_cents":1,"stripe_payment_intent_id":"pi_cot","customer_email":"cotizacion@example.com"}');
-  if (select sum(total_cents) from public.shipments s join public.orders o on o.id = s.order_id
+  if (select sum(s.total_cents) from public.shipments s join public.orders o on o.id = s.order_id
        where o.stripe_payment_intent_id = 'pi_cot') <> (v_quote->>'total_cents')::int then
     raise exception 'FAIL: package totals do not add up to the quote';
   end if;
