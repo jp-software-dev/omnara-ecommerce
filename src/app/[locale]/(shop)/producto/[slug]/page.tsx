@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { jsonLd, pageMetadata, localizedUrls } from "@/lib/seo";
 import { ArrowRight, BadgeCheck, RotateCcw, Truck } from "lucide-react";
 import {
   getCachedBusinessByOwnerId,
@@ -44,6 +46,23 @@ const initialsOf = (name: string) =>
     .map((word) => word[0])
     .join("")
     .toUpperCase();
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; locale: string }>;
+}): Promise<Metadata> {
+  const { slug, locale } = await params;
+  const product = await getCachedProductBySlug(slug).catch(() => null);
+  if (!product) return {};
+  return pageMetadata(
+    locale,
+    `/producto/${slug}`,
+    `${pickLocale(product.name, locale)} — Omnara`,
+    pickLocale(product.description_short, locale),
+    product.product_images?.[0]?.url
+  );
+}
 
 export default async function ProductPage({
   params,
@@ -177,6 +196,29 @@ export default async function ProductPage({
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: productName,
+            description: descriptionShort || undefined,
+            image: product.product_images.map((image) => image.url),
+            category: categoryName ?? undefined,
+            offers: {
+              "@type": "Offer",
+              url: localizedUrls(`/producto/${slug}`)[es ? "es" : "en"],
+              priceCurrency: "MXN",
+              price: (product.base_price_mxn_cents / 100).toFixed(2),
+              availability: product.product_variants.some((variant) => variant.stock_quantity > 0)
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+              itemCondition: used ? "https://schema.org/UsedCondition" : "https://schema.org/NewCondition",
+            },
+          }),
+        }}
+      />
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>

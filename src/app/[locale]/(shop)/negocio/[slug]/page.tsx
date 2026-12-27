@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { BadgeCheck, Globe, MessageCircle, RotateCcw, Truck } from "lucide-react";
@@ -29,6 +31,17 @@ function responseText(hours: number | null, t: StoreT) {
   if (hours < 24) return t("respondsHours", { hours: Math.round(hours) });
   const days = Math.round(hours / 24);
   return t("respondsDays", { days });
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; locale: string }>;
+}): Promise<Metadata> {
+  const { slug, locale } = await params;
+  const business = await getBusinessBySlug(slug);
+  if (!business) return {};
+  return pageMetadata(locale, `/negocio/${slug}`, `${business.name} — Omnara`, business.tagline ?? undefined);
 }
 
 export default async function BusinessStorefrontPage({
