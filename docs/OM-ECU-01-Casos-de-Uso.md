@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | **AUTOR** | Juan Pablo Mercado |
-| **VERSIÓN** | 1.0 (07/12/2026) |
+| **VERSIÓN** | 1.1 (26/12/2026) |
 
 Los actores son: **Visitante** (sin cuenta), **Cliente**, **Vendedor**, **Administrador** y **Sistema programado** (`pg_cron`). Un cliente, vendedor o administrador hereda lo que puede hacer el visitante. Contexto en [OM-IGS-01](OM-IGS-01-Informe-General-del-Sistema.md) §8–9; reglas de negocio en [OM-ERS-01](OM-ERS-01-Requisitos.md).
 
@@ -31,6 +31,7 @@ Los actores son: **Visitante** (sin cuenta), **Cliente**, **Vendedor**, **Admini
 | CU-11 | Descargar mis datos | Cliente |
 | CU-12 | Solicitar la eliminación de mi cuenta | Cliente |
 | CU-13 | Ver notificaciones y elegir cuáles recibir | Cliente, Vendedor |
+| CU-52 | Activar y usar el segundo factor | Cliente, Vendedor, Administrador |
 
 ### Compra y pago
 | ID | Caso de uso | Actor |
@@ -127,8 +128,8 @@ flowchart LR
 | --- | --- |
 | Actores | Visitante o Cliente |
 | Precondición | Carrito con al menos una línea disponible; dirección en México |
-| Flujo principal | 1. El checkout muestra paquetes (uno por tienda), envío por tienda, fecha estimada y el aviso de cambios del carrito. 2. La persona elige o captura la dirección y, opcionalmente, un cupón. 3. `createCheckoutSession` recalcula todo en el servidor. 4. **Con clave de Stripe:** crea la sesión de Stripe (modo de prueba) y redirige; el webhook firmado crea el pedido. **Sin clave y con demostración activa:** `place_demo_order` crea el pedido `DEMO-XXXXXXXX` en la base. |
-| Flujos alternos | Cupón inválido o vencido → se informa y no se aplica. Existencias insuficientes → el pago se rechaza con el motivo. Más de 5 pedidos demo por comprador o 60 por hora → se rechaza. |
+| Flujo principal | 1. El checkout muestra paquetes (uno por tienda), envío por tienda, fecha estimada y el aviso de cambios del carrito. 2. La persona elige o captura la dirección y, opcionalmente, un cupón. 3. `createCheckoutSession` comprueba el límite por visitante y la base recalcula todo. 4. **Con clave de Stripe:** cotiza, crea la sesión de Stripe (modo de prueba) y redirige; el webhook firmado crea el pedido en una transacción. **Sin clave y con demostración activa:** `place_demo_order` crea el pedido `DEMO-XXXXXXXX` en la base. |
+| Flujos alternos | Cupón inválido o vencido → se informa y no se aplica. Existencias insuficientes → el pago se rechaza con el motivo. Más de 5 pedidos demo por comprador o 60 por hora, o 5 por visitante por hora → se rechaza. Más de 30 cotizaciones de Stripe en 10 minutos → se pide esperar. |
 | Postcondición | Pedido pagado con un envío por tienda; existencias descontadas con movimiento `sale`; uso del cupón contado; correos encolados |
 | Reglas | Valen igual para el pago simulado y para Stripe. El envío de cada paquete es el de su tienda (`shipping_cost_mxn_cents`) o la tarifa general ($99 MXN); es gratis si la parte del carrito de ese paquete alcanza el umbral; el descuento de un cupón de tienda cae solo en el paquete de esa tienda |
 
@@ -187,6 +188,16 @@ El vendedor crea cupones (porcentaje o monto fijo, mínimo de compra, vencimient
 | `omnara-shipment-reminders` | cada 30 min | Crea recordatorios de confirmación de entrega |
 | `omnara-send-emails` | cada 5 min | Si hay correos pendientes, llama a `/api/cron/send-emails` con el secreto compartido |
 
+### CU-52 — Activar y usar el segundo factor
+
+| Campo | Contenido |
+| --- | --- |
+| Actores | Cliente, Vendedor, Administrador |
+| Precondición | Sesión iniciada y una aplicación de autenticación |
+| Flujo principal | 1. En `/cuenta/seguridad` se escanea el código QR y se confirma con un código. 2. En los siguientes inicios de sesión, `/verificacion` pide el código de 6 dígitos. |
+| Flujos alternos | Código incorrecto: se informa y no se avanza. Teléfono perdido: el factor se elimina desde el panel de Supabase |
+| Reglas | Es opcional. Con el factor activado, los permisos de administrador y vendedor exigen haberlo usado, también contra la API |
+
 ## 4. Matriz de trazabilidad
 
 | Objetivo (OM-IGS-01 §2) | Casos de uso |
@@ -199,5 +210,5 @@ El vendedor crea cupones (porcentaje o monto fijo, mínimo de compra, vencimient
 | 6 Control del administrador | CU-38 a CU-49 |
 | 7 Confianza | CU-04, CU-23, CU-24, CU-39, CU-41 |
 | 8 Devoluciones | CU-25 a CU-29 |
-| 9 Datos personales | CU-11, CU-12, CU-48, CU-49 |
+| 9 Datos personales | CU-11, CU-12, CU-48, CU-49, CU-52 |
 | 10 Experiencia moderna | Transversal (ver [OM-UI-01](OM-UI-01-Guia-de-Diseno-de-Interfaz.md)) |
