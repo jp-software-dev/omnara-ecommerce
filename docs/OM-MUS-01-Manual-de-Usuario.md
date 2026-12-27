@@ -1,6 +1,6 @@
 # OMNARA
 
-### Manual de usuario · Versión 1.0
+### Manual de usuario · Versión 1.1
 
 Cómo se usa Omnara, escrito en lenguaje sencillo para quien compra, quien vende y quien administra. Los términos están en el glosario de [OM-IGS-01](OM-IGS-01-Informe-General-del-Sistema.md) §13.
 
@@ -11,17 +11,21 @@ Cómo se usa Omnara, escrito en lenguaje sencillo para quien compra, quien vende
 ## A.1 Entrar al sitio
 Abre el sitio; te lleva a `/es` (español). Con el selector del encabezado cambias a inglés, de pesos (MXN) a dólares (USD) y entre tema claro y oscuro. Puedes recorrer y comprar **sin cuenta**; se pide cuenta para reseñar, preguntar, ver tus pedidos o vender.
 
+**Instalar el sitio:** desde el menú del navegador puedes usar «Instalar» o «Agregar a la pantalla de inicio»; necesita conexión a internet.
+
 ## A.2 Registrarte e iniciar sesión
 1. **Registro:** `/signup`. Escribe tu correo y una contraseña; el sitio la revisa contra filtraciones conocidas (solo envía un fragmento cifrado). Confirma tu correo.
 2. **Iniciar sesión:** `/login`.
 3. **Olvidé mi contraseña:** `/recuperar` te manda un enlace; abre `/restablecer` y escribe la nueva.
+Al cambiarla se cierran tus sesiones en otros dispositivos.
+4. **Segundo factor (opcional):** en `/cuenta/seguridad` actívalo escaneando el código QR con una aplicación de autenticación. A partir de entonces, al iniciar sesión se te pide un código de 6 dígitos. Si pierdes el teléfono, pide a un administrador de la plataforma que lo quite.
 
 ## A.3 Encontrar productos
-- **Buscar:** la barra del encabezado busca por producto y por nombre de tienda.
+- **Buscar:** la barra del encabezado busca por producto y por nombre de tienda. No importan los acentos («lampara» encuentra «Lámpara») y se perdona un error de dedo en palabras de 4 letras o más. Los filtros muestran cuántos resultados tiene cada opción.
 - **Categorías:** ropa, calzado, electrónica, accesorios y hogar; filtra por color, talla, género o vendedor y ordena por novedad o precio.
 - **Ficha del producto:** fotos con zoom, talla y color, la tienda que lo vende (con su calificación y si está verificada), la condición (**nuevo** o **segunda mano**, con una nota sobre el estado), precio anterior si hay oferta, envíos y devoluciones, preguntas y reseñas.
 - **Comparar:** el botón *Comparar* agrega hasta 4 productos; `/comparar` los muestra lado a lado y resalta el mejor precio. En cada ficha, «Compara con otros negocios» muestra el mismo artículo en otras tiendas.
-- **Favoritos:** el corazón guarda el producto. **Seguir** una tienda la agrega a tus tiendas.
+- **Favoritos:** el corazón guarda el producto; la campana te avisa si baja de precio o vuelve a haber existencias (no se envía correo). **Seguir** una tienda la agrega a tus tiendas.
 - **Tiendas:** `/negocios` lista todas; cada tienda tiene su página con sus políticas de envío y devolución.
 
 ## A.4 Comprar
@@ -56,6 +60,7 @@ En `/cuenta/pedidos` (o con el enlace del correo si compraste como invitado) ves
 - **Direcciones** (`/cuenta/direcciones`): hasta 10, una predeterminada, solo México.
 - **Favoritos y tiendas seguidas.**
 - **Notificaciones:** la campana del encabezado muestra los avisos de tu pedido; puedes apagar «el avance de mis pedidos».
+- **Seguridad** (`/cuenta/seguridad`): activar o quitar el segundo factor.
 - **Privacidad** (`/cuenta/privacidad`): **descargar tus datos** en JSON y **pedir la eliminación de tu cuenta** (la atiende un administrador).
 - **Ayuda y contacto:** `/ayuda` y `/contacto`. También están los términos y el aviso de privacidad.
 
