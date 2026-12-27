@@ -17,6 +17,8 @@ const inter = Inter({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  // Solo se usa en números de pedido y en el panel: que no compita con la primera carga.
+  preload: false,
   subsets: ["latin"],
 });
 
