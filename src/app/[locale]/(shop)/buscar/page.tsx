@@ -15,9 +15,10 @@ export default async function SearchPage({
   const { locale } = await params;
   const { q = "", filtro } = await searchParams;
   const filter = parseCatalogFilter(filtro);
-  const products = (await getCachedSearchProducts(q)).filter((product) =>
-    matchesCatalogFilter(product, filter)
-  );
+  const found = await getCachedSearchProducts(q);
+  const products = found.filter((product) => matchesCatalogFilter(product, filter));
+  const countFor = (key: (typeof CATALOG_FILTERS)[number] | null) =>
+    found.filter((product) => matchesCatalogFilter(product, key)).length;
 
   const en = locale === "en";
   const labels = {
@@ -67,7 +68,7 @@ export default async function SearchPage({
                 : "bg-card hover:bg-brand-soft"
             )}
           >
-            {chip.label}
+            {chip.label} <span className="tabular-nums">({countFor(chip.key)})</span>
           </Link>
         ))}
       </nav>
