@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | **AUTOR** | Juan Pablo Mercado |
-| **VERSIÓN** | 1.0 (07/12/2026) |
+| **VERSIÓN** | 1.1 (26/12/2026) |
 
 Convenciones: **RF** requisito funcional, **RNF** no funcional, **RN** regla de negocio. Prioridad: **A** alta, **M** media. Todos los requisitos listados están implementados salvo los de la §6.
 
@@ -17,7 +17,7 @@ Convenciones: **RF** requisito funcional, **RNF** no funcional, **RN** regla de 
 | RF-01 | El sistema ofrece cinco categorías (ropa, calzado, electrónica, accesorios, hogar) con atributos propios por categoría | A |
 | RF-02 | Cada producto tiene variantes (SKU, talla, color, precio propio, existencias), imágenes con portada, condición (`new`/`used`), nota de estado y precio de referencia opcional | A |
 | RF-03 | Solo los productos `active` de tiendas activas son visibles al público | A |
-| RF-04 | Búsqueda por producto o por nombre de tienda, filtros por color, talla, género y vendedor, y orden | A |
+| RF-04 | Búsqueda por producto o por nombre de tienda que ignora acentos, tolera un error de dedo (palabras de 4 letras o más) y exige todas las palabras; filtros por color, talla, género y vendedor con su conteo, y orden | A |
 | RF-05 | Comparador de hasta 4 productos y sección «mismo artículo en otros negocios» por código de modelo | M |
 | RF-06 | Cada tienda tiene página pública con logo, banner, lema, tipo, ciudad, sello de verificación, calificación, seguidores y políticas | A |
 | RF-07 | El cliente puede guardar favoritos y seguir tiendas | M |
@@ -32,7 +32,7 @@ Convenciones: **RF** requisito funcional, **RNF** no funcional, **RN** regla de 
 | RF-12 | Se puede comprar como invitado (solo correo) o con sesión; hay direcciones guardadas (máximo 10) | A |
 | RF-13 | El envío se cobra por paquete: tarifa de la tienda o la general, gratis si esa parte del carrito alcanza el umbral | A |
 | RF-14 | El checkout muestra la fecha estimada de entrega de cada paquete, calculada con el horario, los festivos y las reglas de pasos | M |
-| RF-15 | Se aceptan cupones de la plataforma y cupones de tienda (estos descuentan solo el subtotal de su tienda) | A |
+| RF-15 | Se aceptan cupones de la plataforma y cupones de tienda (estos descuentan solo el subtotal de su tienda), igual en el pago simulado y en Stripe | A |
 | RF-16 | El pago se hace con Stripe Checkout (modo de prueba) o, sin clave y con demostración activa, con un pedido simulado | A |
 | RF-17 | Un pedido pagado crea un envío por tienda; la plataforma también tiene envío para sus propios productos | A |
 | RF-18 | Existen la moneda MXN y USD con una sola tasa de cambio, la misma para lo que se muestra y lo que se cobra | A |
@@ -86,6 +86,10 @@ Convenciones: **RF** requisito funcional, **RNF** no funcional, **RN** regla de 
 | RF-46 | Descarga de los datos propios en JSON | M |
 | RF-47 | Correos en cada hito (pedido, nueva venta, preparando, llegó a tu estado, en reparto, entregado, recordatorios, incidentes, cancelación, devoluciones, decisión de solicitud) | M |
 | RF-48 | Campana de avisos dentro del sitio con conteo de no leídos y dos interruptores (avance de pedidos, nuevas ventas) | M |
+| RF-49 | Aviso dentro del sitio cuando un favorito baja de precio o vuelve a tener existencias, sin repetirlo mientras siga sin leer | M |
+| RF-50 | Segundo factor opcional con aplicación de autenticación (TOTP), activable y desactivable en `/cuenta/seguridad` | M |
+| RF-51 | Mapa del sitio, `robots.txt`, URL canónica por idioma, Open Graph y datos estructurados de producto | M |
+| RF-52 | El sitio se puede instalar en el celular o la computadora (manifiesto e iconos; no funciona sin conexión) | M |
 
 ## 2. Reglas de negocio
 
@@ -114,14 +118,18 @@ Convenciones: **RF** requisito funcional, **RNF** no funcional, **RN** regla de 
 | --- | --- | --- |
 | RNF-01 | Aislamiento por rol a nivel de datos | RLS en todas las tablas; las escrituras sensibles pasan por funciones `SECURITY DEFINER` que verifican quién llama |
 | RNF-02 | Ningún cobro real | El cliente de Stripe rechaza claves que no sean `sk_test_`/`rk_test_` |
-| RNF-03 | Webhook confiable | Firma verificada y pedido idempotente por `stripe_payment_intent_id` |
+| RNF-03 | Webhook confiable | Firma verificada; el pedido se crea en una sola transacción y una vez por `stripe_payment_intent_id`; los eventos quedan en `stripe_events` |
 | RNF-04 | Validación de entrada | zod en el servidor (productos, negocios, cupones, variantes, direcciones, devoluciones, preguntas, contacto, solicitudes) |
 | RNF-05 | Contraseñas no filtradas | Consulta k-anónima a Have I Been Pwned (envía solo 5 caracteres del hash); no bloquea si el servicio cae |
-| RNF-06 | Abuso | Contacto limitado a 3 por correo y 40 en total por hora, más campo trampa; preguntas a 5 por hora; pedidos demo limitados |
-| RNF-07 | Cabeceras | CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` y `Permissions-Policy` en `next.config.ts` |
+| RNF-06 | Abuso | Contacto limitado a 3 por correo y 40 en total por hora, más campo trampa; preguntas a 5 por hora; por visitante (hash de la IP), 5 pedidos simulados por hora y 30 cotizaciones de Stripe cada 10 minutos; anti-bots Cloudflare Turnstile opcional en registro, acceso y recuperación |
+| RNF-07 | Cabeceras | CSP (con `upgrade-insecure-requests`), HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` y `Cross-Origin-Resource-Policy` en `next.config.ts` |
 | RNF-08 | Archivos | `product-images` (5 MB, tipos limitados, cada vendedor en su carpeta); `seller-documents` y `return-attachments` privados |
 | RNF-09 | Mínimo privilegio | La clave de servicio se usa en pocos lugares acotados (ver [OM-ARQ-01](OM-ARQ-01-Arquitectura.md) §6) |
 | RNF-10 | Auditoría | Bitácora de administradores de solo agregar, sin copiar datos personales |
+| RNF-19 | Escalada de privilegios | Solo un administrador cambia un rol o destaca un producto (disparadores en la base) |
+| RNF-20 | Secretos del pedido | `demo_token` y `stripe_payment_intent_id` sin permiso de lectura para usuarios; el identificador de pago se obtiene con `admin_order_payment_intent` |
+| RNF-21 | Sesiones | Al restablecer la contraseña se cierran las demás sesiones; quien activa el segundo factor lo necesita para ejercer como administrador o vendedor |
+| RNF-22 | Cadena de suministro | CI con `npm audit`, revisión del *lockfile*, búsqueda de secretos (gitleaks) y SBOM; acciones fijadas por hash y Dependabot semanal |
 
 ### 3.2 Calidad, rendimiento y operación
 | ID | Requisito | Cómo se cumple |
@@ -131,8 +139,8 @@ Convenciones: **RF** requisito funcional, **RNF** no funcional, **RN** regla de 
 | RNF-13 | Rendimiento de lectura | Lecturas públicas con caché de datos (`unstable_cache`, etiqueta `catalog`) sobre un cliente sin cookies |
 | RNF-14 | Idiomas | Español (por defecto) e inglés con prefijo de URL siempre presente |
 | RNF-15 | Repetibilidad | Todo el esquema versionado en `supabase/migrations`; las migraciones de Nexo son aditivas e idempotentes |
-| RNF-16 | Integración continua | `lint`, `typecheck` y pruebas unitarias en cada *pull request* |
-| RNF-17 | Tolerancia a fallas de terceros | Los correos se encolan y se reintentan (5 intentos); las funciones de notificación nunca bloquean la operación que las origina |
+| RNF-16 | Integración continua | `lint`, `typecheck`, pruebas unitarias, pruebas SQL sobre una base desechable y revisión de dependencias en cada *pull request* |
+| RNF-17 | Tolerancia a fallas de terceros | Los correos se encolan y se reintentan (5 intentos con espera creciente y clave de idempotencia); las funciones de notificación nunca bloquean la operación que las origina |
 | RNF-18 | Dinero | Enteros en centavos, nunca decimales |
 
 ## 4. Interfaces externas
@@ -159,5 +167,10 @@ Ver [OM-PP-01](OM-PP-01-Planteamiento-del-Problema.md) §6 y [OM-IGS-01](OM-IGS-
 | NI-04 | Envíos fuera de México | Fuera de alcance |
 | NI-05 | Chat en tiempo real | Se sustituye por preguntas públicas y mensajes por devolución |
 | NI-06 | Ventana de devolución configurable por tienda | El campo `return_window_days` (por defecto 30) se muestra en la tienda, pero `request_return` aplica 30 días desde la entrega para todos |
-| NI-07 | Pruebas e2e de compra completa y de flujos con sesión en CI | En CI solo corren las páginas públicas, y solo si el repositorio tiene las variables de Supabase |
+| NI-07 | Pruebas e2e de compra completa y de flujos con sesión en CI | El trabajo existe pero se omite: faltan las variables del repositorio de Supabase. Las pruebas con sesión necesitan las cuentas locales |
 | NI-08 | Reposición automática por devolución | Decisión de negocio: un artículo devuelto puede llegar dañado |
+| NI-09 | Comprobación del pago con Stripe en su modo de prueba | El código y las pruebas SQL están listos, pero producción no tiene claves de Stripe: opera con pago simulado y el flujo real no se ha ejercitado |
+| NI-10 | Avisos de favoritos por correo | Solo se avisa dentro del sitio |
+| NI-11 | LCP móvil menor a 2.5 s | Medido entre 3.0 y 3.1 s en inicio y producto (ver OM-PRU-01) |
+| NI-12 | Reseñas con fotos, Apple Pay, Google Pay, OXXO y SPEI | No implementados |
+| NI-13 | Anti-bots activo y bloqueo de contraseñas filtradas de Supabase | Turnstile es opcional y no está configurado; la protección de Supabase requiere el plan Pro (la app ya revisa contraseñas con Have I Been Pwned) |
