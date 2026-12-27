@@ -1,10 +1,10 @@
 # OMNARA
 
-### Guía de diseño de interfaz · Versión 1.0
+### Guía de diseño de interfaz · Versión 1.1
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 07/12/2026 | 1.0 |
+| Juan Pablo Mercado | NA (No aplica) | 26/12/2026 | 1.1 |
 
 La interfaz sigue el diseño llamado **«Nexo»**, aplicado a las pantallas públicas y al panel. Los valores de esta guía salen de `src/app/globals.css`; si difieren, manda el código.
 
@@ -47,7 +47,7 @@ Los colores se usan por **token** (`bg-primary`, `text-muted-foreground`…), nu
 | Texto | Nunito Sans | `--font-nunito-sans` → `--font-sans` |
 | Código y números técnicos | Geist Mono | `--font-geist-mono` → `--font-mono` |
 
-Las fuentes se cargan con `next/font/google`. Los `h1`–`h6` usan `font-heading` y el resto `font-sans`.
+Las fuentes se cargan con `next/font/google`; Geist Mono no se precarga para acelerar la primera pantalla. Los `h1`–`h6` usan `font-heading` y el resto `font-sans`.
 
 ## 5. Movimiento
 
@@ -86,12 +86,13 @@ Piezas propias reutilizadas:
 | Pantalla | Patrón |
 | --- | --- |
 | Inicio | Carrusel principal, bloques de categorías, ofertas, tiendas y novedades |
-| Categoría y búsqueda | Filtros (color, talla, género, vendedor), orden y tarjetas |
+| Categoría y búsqueda | Filtros (color, talla, género, vendedor) en etiquetas con su conteo, orden y tarjetas |
 | Producto | Galería, selector de variante, contador de urgencia de stock, acordeón (descripción, envíos y devoluciones, características), tienda con calificación, preguntas, reseñas y relacionados |
 | Tienda | Banner, logo, lema, sello de verificación, ubicación, seguidores, políticas y productos |
 | Carrito | Líneas agrupadas por vendedor, aviso de cambios, resumen |
 | Checkout | Dirección guardada o nueva, paquetes con envío y fecha estimada, cupón, resumen |
-| Cuenta | Navegación lateral: pedidos (agrupados por estado), devoluciones, direcciones, privacidad |
+| Cuenta | Navegación lateral: pedidos (agrupados por estado), devoluciones, direcciones, privacidad, seguridad |
+| Verificación en dos pasos | Pantalla de acceso (`/verificacion`) con un solo campo para el código de 6 dígitos |
 | Panel | Navegación por rol; el vendedor ve solo las secciones que le corresponden |
 | Formularios largos | Pasos numerados (solicitud de vendedor en tres pasos) con validación por paso |
 
@@ -107,6 +108,8 @@ Piezas propias reutilizadas:
 ## 9. Responsive
 
 Tailwind CSS v4 con puntos de quiebre por clase (`sm:`, `md:`, `lg:`). El componente `sheet` está disponible para paneles laterales. No hay una revisión sistemática del diseño en dispositivos reales: está pendiente.
+
+**Instalable:** el sitio tiene manifiesto e iconos para agregarlo a la pantalla de inicio y abrirlo sin la barra del navegador. No funciona sin conexión.
 
 ## 10. Idioma y moneda
 
