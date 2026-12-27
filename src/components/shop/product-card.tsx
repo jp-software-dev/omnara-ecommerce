@@ -54,9 +54,9 @@ export function ProductCard({
   return (
     <Link
       href={`/producto/${product.slug}`}
-      className="group flex flex-col gap-3 rounded-2xl border bg-card p-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-foreground/5"
+      className="group reveal-3d tilt-3d flex flex-col gap-3 bg-card p-2"
     >
-      <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
+      <div className="relative aspect-[4/5] overflow-hidden bg-muted">
         {image ? (
           <Image
             src={image.url}
@@ -67,7 +67,7 @@ export function ProductCard({
             fetchPriority={eager ? "high" : "auto"}
             placeholder="blur"
             blurDataURL={BLUR_DATA_URL}
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            className="object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07] motion-reduce:transition-none"
           />
         ) : null}
         {pill ? (
@@ -91,8 +91,10 @@ export function ProductCard({
         />
       </div>
       <div className="space-y-1 px-1 pb-1">
-        <p className="text-xs text-muted-foreground">{conditionLabel}</p>
-        <p className="truncate leading-snug font-semibold">{pickLocale(product.name, locale)}</p>
+        <p className="text-[10px] tracking-[0.14em] text-muted-foreground uppercase">{conditionLabel}</p>
+        <p className="truncate text-sm leading-snug font-medium">
+          <span className="grow-underline">{pickLocale(product.name, locale)}</span>
+        </p>
         <p className="truncate text-sm text-link">{seller}</p>
         {product.rating ? (
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -101,7 +103,7 @@ export function ProductCard({
           </p>
         ) : null}
         <p className="flex items-baseline gap-2 pt-1">
-          <span className="text-xl font-semibold">{price}</span>
+          <span className="text-base">{price}</span>
           {onOffer ? (
             <span className="text-sm text-muted-foreground line-through">{comparePrice}</span>
           ) : null}

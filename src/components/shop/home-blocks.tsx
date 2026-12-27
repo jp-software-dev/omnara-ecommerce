@@ -90,7 +90,7 @@ export function StoreCard({ store }: { store: HomeStore }) {
   const location = [store.city, store.state].filter(Boolean).join(", ");
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
+    <div className="reveal-3d tilt-3d flex flex-col gap-4 rounded-2xl border bg-card p-5">
       <div className="flex items-start gap-3">
         <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-soft font-heading font-semibold text-brand-strong">
           {initials}

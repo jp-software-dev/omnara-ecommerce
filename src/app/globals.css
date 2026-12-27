@@ -69,15 +69,16 @@
   --ease-functional: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-expressive: cubic-bezier(0.6, 0, 0.1, 1);
 
-  /* Palette of the "Web 1" page in the Figma file (navy and blue). The design is light only. */
-  --navy: #102a56;
-  --blue: #1d4ed8;
-  --blue-soft: #eff6ff;
-  --teal: #0f766e;
-  --teal-soft: #f0fdfa;
-  --ink: #0f172a;
-  --slate: #475569;
-  --mist: #f8fafc;
+  /* Paleta editorial de la pasarela: blanco, tinta y líneas finas. Solo tema claro.
+     --navy y --blue conservan su nombre porque otros estilos los usan. */
+  --navy: #151413;
+  --blue: #151413;
+  --blue-soft: #f6f5f3;
+  --teal: #151413;
+  --teal-soft: #f1efec;
+  --ink: #151413;
+  --slate: #66625c;
+  --mist: #ffffff;
 
   --background: var(--mist);
   --foreground: var(--ink);
@@ -89,13 +90,13 @@
   --primary-foreground: #ffffff;
   --secondary: var(--blue-soft);
   --secondary-foreground: var(--ink);
-  --muted: #f1f5f9;
+  --muted: #f4f3f1;
   --muted-foreground: var(--slate);
   --accent: var(--blue-soft);
   --accent-foreground: var(--ink);
   --destructive: #c81e1e;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
+  --border: #e4e4e4;
+  --input: #c8c8c8;
   --ring: var(--blue);
   --brand: var(--navy);
   --brand-foreground: #ffffff;
@@ -104,19 +105,19 @@
   --link: var(--blue);
   --brand-red: var(--blue);
   --brand-purple: var(--navy);
-  --chart-1: #1d4ed8;
-  --chart-2: #0f766e;
-  --chart-3: #60a5fa;
-  --chart-4: #102a56;
-  --chart-5: #475569;
-  --radius: 0.625rem;
+  --chart-1: #151413;
+  --chart-2: #66625c;
+  --chart-3: #a8a29e;
+  --chart-4: #3f3b37;
+  --chart-5: #c8c8c8;
+  --radius: 0px;
   --sidebar: #ffffff;
   --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--navy);
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: var(--blue-soft);
   --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: #e2e8f0;
+  --sidebar-border: #e4e4e4;
   --sidebar-ring: var(--blue);
 }
 
@@ -195,5 +196,71 @@
   .animate-heart-pop,
   .animate-lightbox-in {
     animation: none;
+  }
+}
+/* Titulares ligeros y apretados, como en la referencia. Fuera de las capas para que
+   gane sobre las utilidades font-semibold que ya traen las páginas. */
+main h1,
+main h2 {
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* Las tarjetas entran "levantándose" en 3D al aparecer en pantalla. Solo se mueven, nunca se
+   vuelven transparentes, para no perder contraste a media animación. */
+@keyframes rise-3d {
+  from {
+    translate: 0 36px;
+    scale: 0.96;
+    rotate: x 9deg;
+  }
+}
+@supports (animation-timeline: view()) {
+  .reveal-3d {
+    animation: rise-3d linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+}
+
+/* Inclinación 3D que sigue al puntero (la activa TiltEffects). */
+.tilt-3d {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tilt-3d:hover {
+  box-shadow: 0 28px 44px -30px rgb(21 20 19 / 0.45);
+}
+
+/* Nombre del producto: el subrayado crece al pasar el puntero. */
+.grow-underline {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover .grow-underline {
+  background-size: 100% 1px;
+}
+
+/* Foto principal de la ficha: se descubre como una cortina. */
+@keyframes curtain-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.curtain-in {
+  animation: curtain-in 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-3d,
+  .curtain-in {
+    animation: none;
+  }
+  .tilt-3d {
+    transform: none;
+    transition: none;
   }
 }

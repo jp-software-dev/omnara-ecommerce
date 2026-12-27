@@ -1,6 +1,7 @@
 import { Header } from "@/components/shop/header";
 import { Footer } from "@/components/shop/footer";
 import { LazyCompareBar } from "@/components/shop/lazy-compare-bar";
+import { TiltEffects } from "@/components/shop/tilt-effects";
 
 export function SiteChrome({
   children,
@@ -23,6 +24,7 @@ export function SiteChrome({
       </div>
       <Footer />
       <LazyCompareBar locale={locale} />
+      <TiltEffects />
     </div>
   );
 }
