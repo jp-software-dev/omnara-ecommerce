@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Providers } from "@/components/providers";
 import { getCachedAppSettings } from "@/lib/supabase/queries";
+import { SITE_URL } from "@/lib/seo";
 import "../globals.css";
 
 const inter = Inter({
@@ -20,6 +21,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Omnara — todo en un solo lugar",
   description: "Omnara: plataforma de e-commerce multi-categoría.",
 };
