@@ -338,10 +338,7 @@ async function placeDemoOrder({
     p_promo: promoCode ?? "",
     p_ship: ship,
   };
-  // El usuario sale de la sesión verificada, nunca de lo que envíe el navegador.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // `user` sale de la sesión verificada, nunca de lo que envíe el navegador.
   const { data, error } = await createServiceRoleClient().rpc("server_place_demo_order", {
     p_client: clientId(await headers()),
     p_user: user?.id ?? null,
