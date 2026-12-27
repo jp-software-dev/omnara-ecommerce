@@ -12,7 +12,7 @@ Este documento da una visión general de Omnara: sus características, funcional
 | **CENTRO DE FORMACIÓN** | IUEM (materias *Comercio Electrónico* e *Ingeniería de Software I*) |
 | **ÁREA** | Comercio electrónico y desarrollo web |
 | **AÑO** | 2026 |
-| **VERSIÓN DEL DOCUMENTO** | 1.0 (07/12/2026) |
+| **VERSIÓN DEL DOCUMENTO** | 1.1 (26/12/2026) |
 | **REPOSITORIO** | https://github.com/jp-software-dev/omnara-ecommerce |
 | **DEMO EN VIVO** | https://omnara-ecommerce.vercel.app |
 
@@ -109,7 +109,7 @@ Técnicamente se eligió Next.js + Supabase porque la seguridad por filas (RLS) 
 | Estado en el cliente | Zustand (carrito, comparador, moneda, favoritos) y TanStack Query |
 | Idiomas y moneda | next-intl (`/es`, `/en`); MXN y USD con una sola tasa de cambio |
 | Validación | zod en el servidor |
-| Pruebas | Vitest (192 pruebas unitarias), Playwright + axe-core (35 pruebas e2e) y un script SQL de reglas de base de datos |
+| Pruebas | Vitest (210 pruebas unitarias), Playwright + axe-core (35 pruebas e2e) y pruebas SQL de reglas de base de datos en CI |
 | Despliegue | Vercel (aplicación) y Supabase (datos); `pg_cron` para envíos y correos programados |
 | Dispositivos | Escritorio y celular (diseño adaptable) |
 
@@ -120,7 +120,7 @@ flowchart LR
   I["Inicio · Categorías · Búsqueda · Tiendas · Ayuda (público)"] --> PR["Producto"]
   PR --> CA["Carrito"] --> CO["Checkout"] --> CF["Confirmación"]
   I --> L["Iniciar sesión / Registro"]
-  L --> C1["Cuenta: pedidos, devoluciones, direcciones, privacidad"]
+  L --> C1["Cuenta: pedidos, devoluciones, direcciones, privacidad, seguridad"]
   I --> V["Vender (solicitud)"]
   L --> A0["Panel /admin"]
   A0 --> VE["Vendedor: productos, inventario, pedidos, devoluciones, preguntas, promociones, pagos, mi negocio"]
@@ -202,6 +202,10 @@ flowchart LR
 | HU-26 | Administrador | pausar envíos, registrar incidentes y ajustar el calendario | operar la logística | Administración | Hecha |
 | HU-27 | Administrador | consultar una bitácora que no se pueda editar | auditar | Administración | Hecha |
 | HU-28 | Administrador | ejecutar reembolsos y registrar liquidaciones | cerrar el ciclo del dinero | Administración | Hecha (simulado) |
+| HU-29 | Cliente | activar un segundo factor | proteger mi cuenta | Seguridad | Hecha |
+| HU-30 | Cliente | enterarme si un favorito baja de precio o vuelve a haber | comprarlo a tiempo | Notificaciones | Hecha (solo en el sitio) |
+| HU-31 | Visitante | encontrar productos aunque escriba sin acentos o con un error | no perder tiempo | Catálogo | Hecha |
+| HU-32 | Visitante | instalar el sitio en mi celular | abrirlo como una aplicación | Navegación | Hecha |
 
 ## 11. Estado actual de la implementación
 
@@ -211,7 +215,9 @@ flowchart LR
 | Cuenta del comprador, acceso y recuperación de contraseña | Listas |
 | Alta de vendedor (3 pasos), panel del vendedor y del administrador, pedidos y *Mi negocio* | Listas |
 | Finanzas del vendedor y paneles del administrador (ventas, saldo, cola de revisión, disputas, liquidaciones) | Conectados a datos reales (las liquidaciones son simuladas) |
-| Cupones de tienda y envío por tienda | Listos |
+| Cupones de tienda y envío por tienda | Listos en el pago simulado y en el de Stripe (este último sin probar con claves de prueba; ver OM-ERS-01, NI-09) |
+| Seguridad | Límite de peticiones, segundo factor opcional, roles y secretos protegidos en la base, webhook atómico y revisión de dependencias en CI |
+| Navegación y buscadores | Mapa del sitio, metadatos por idioma, sitio instalable y búsqueda tolerante |
 | Fecha estimada de entrega por tienda | Lista: se calcula con el horario y festivos del calendario de entregas |
 | Carrito guardado en la base de datos | Listo |
 | Restyling «Nexo» de pantallas públicas y del panel | Aplicado |
