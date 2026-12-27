@@ -1,16 +1,16 @@
 # OMNARA
 
-### Arquitectura del sistema · Versión 1.0
+### Arquitectura del sistema · Versión 1.1
 
 Describe las capas, los componentes, el flujo de una petición, las decisiones técnicas y los flujos principales.
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 07/12/2026 | 1.0 |
+| Juan Pablo Mercado | NA (No aplica) | 26/12/2026 | 1.1 |
 
 ## 1. Introducción
 
-Omnara es una aplicación **Next.js 16 (App Router)** con **Supabase** como backend (Postgres, Auth, Storage). No hay un servidor de API propio: las páginas son *Server Components*, las mutaciones son *Server Actions* y las reglas críticas viven **en la base de datos** (RLS y funciones `SECURITY DEFINER`). Hay cinco rutas HTTP (§7) para lo que no encaja en una acción.
+Omnara es una aplicación **Next.js 16 (App Router)** con **Supabase** como backend (Postgres, Auth, Storage). No hay un servidor de API propio: las páginas son *Server Components*, las mutaciones son *Server Actions* y las reglas críticas viven **en la base de datos** (RLS y funciones `SECURITY DEFINER`). Hay cinco rutas HTTP (§7) para lo que no encaja en una acción. Las funciones de Vercel corren en la región `pdx1`, junto a la base de datos.
 
 > **Next.js 16 rompe convenciones anteriores.** El *middleware* ya no es `middleware.ts`, sino `src/proxy.ts` con `export async function proxy(request)`. `AGENTS.md` remite a `node_modules/next/dist/docs/` antes de escribir código de framework.
 
@@ -51,7 +51,7 @@ flowchart TB
 | Capa | Carpeta | Responsabilidad |
 | --- | --- | --- |
 | Proxy | `src/proxy.ts` | Aplica `next-intl` (prefijo de idioma) y refresca la sesión de Supabase en cada petición (`src/lib/supabase/middleware.ts`) |
-| Páginas | `src/app/[locale]/(shop)`, `(account)`, `(admin)`, `login`, `signup`, `recuperar`, `restablecer` | Server Components; los grupos separan *layouts* sin cambiar la URL |
+| Páginas | `src/app/[locale]/(shop)`, `(account)`, `(admin)`, `login`, `signup`, `recuperar`, `restablecer`, `verificacion` | Server Components; los grupos separan *layouts* sin cambiar la URL |
 | Mutaciones | `actions.ts` junto a cada página y `src/app/actions/*` | Server Actions con `"use server"`: validan con zod y llaman a la base |
 | Rutas HTTP | `src/app/api/*` | Webhook de Stripe, cron de correos, exportación de datos, ticket PDF y reporte CSV |
 | Componentes | `src/components/{ui,shop,admin,auth}` | `ui/` son primitivos shadcn/ui sobre Base UI; el resto son piezas de cada área |
@@ -103,7 +103,7 @@ flowchart TB
 | `/api/orders/[id]/ticket` | GET | Descargar el comprobante en PDF | Dueño del pedido o token |
 | `/api/reports/fulfillment` | GET | CSV del reporte de cumplimiento | La función SQL decide el alcance (admin todo, vendedor lo suyo) |
 
-El detalle está en [OM-API-01](OM-API-01-Especificacion-de-la-API.md).
+El detalle está en [OM-API-01](OM-API-01-Especificacion-de-la-API.md). Además, Next.js genera `/sitemap.xml` (catálogo en los dos idiomas, se renueva cada hora), `/robots.txt` (excluye API, panel, cuenta, carrito, checkout y verificación) y el manifiesto para instalar el sitio. Producto, categoría y tienda publican URL canónica, `hreflang` y Open Graph; el producto añade datos estructurados `Product` (`src/lib/seo.ts`).
 
 ## 8. Flujos principales
 
@@ -117,19 +117,19 @@ sequenceDiagram
   participant W as /api/webhooks/stripe
   participant D as Postgres
   C->>K: createCheckoutSession(items, moneda, cupón)
-  K->>D: Lee precios, existencias y tasa de cambio
-  K->>S: Crea la sesión (cupón efímero si aplica)
+  K->>D: server_create_checkout_quote (límite, precios, envío por tienda, cupón)
+  K->>S: Crea la sesión con la cotización (cupón efímero si aplica)
   K-->>C: Redirige a Stripe
   C->>S: Paga (tarjeta de prueba)
   S->>W: checkout.session.completed (firmado)
-  W->>D: Pedido, líneas, envíos, stock y movimientos (idempotente)
+  W->>D: place_stripe_checkout: todo en una transacción, una vez por pago
   C->>K: Vuelve a la confirmación (session_id)
   K->>D: Busca el pedido (hasta 5 intentos de 800 ms)
 ```
 
 ### 8.2 Pago de demostración
 
-`createCheckoutSession` detecta que no hay clave de Stripe y que `demo_payments_enabled` está activo, y llama a `place_demo_order`. La función recalcula precios, envío **por tienda**, cupón (global o de tienda), existencias y moneda; crea el pedido `DEMO-XXXXXXXX` con un `demo_token`, los envíos y los totales por paquete (su suma es `orders.total_cents`). Es la ruta que aplica las reglas de envío y cupones por tienda (ver [OM-ERS-01](OM-ERS-01-Requisitos.md) NI-09).
+`createCheckoutSession` detecta que no hay clave de Stripe y llama a `server_place_demo_order`, que aplica el límite por visitante y ejecuta `place_demo_order` (solo si `demo_payments_enabled` está activo). Esta última recalcula precios, envío **por tienda**, cupón (global o de tienda), existencias y moneda; crea el pedido `DEMO-XXXXXXXX` con un `demo_token`, los envíos y los totales por paquete (su suma es `orders.total_cents`). La ruta con Stripe aplica las mismas reglas de envío y cupones por tienda mediante la cotización `create_checkout_quote`.
 
 ### 8.3 Del pago al cierre del envío
 
@@ -161,13 +161,33 @@ sequenceDiagram
   L-->>D: A partir de aquí, cada cambio se guarda 600 ms después (save_my_cart)
 ```
 
+### 8.5 Segundo factor (opcional)
+
+```mermaid
+sequenceDiagram
+  actor U as Usuario
+  participant A as Supabase Auth
+  participant S as Sitio
+  participant D as Postgres
+  U->>S: /cuenta/seguridad: escanea el código QR (TOTP)
+  U->>A: Inicia sesión con contraseña (aal1)
+  S->>U: Redirige a /verificacion
+  U->>A: Código de 6 dígitos (aal2)
+  S->>D: Panel: is_admin / is_vendor exigen aal2
+```
+
 ## 9. Seguridad por diseño
 
 - Roles verificados en cada página (`requireRole`) y, sobre todo, en RLS.
 - Validación con zod; entradas externas nunca llegan a SQL sin parámetros.
-- Webhook firmado, idempotente y con el cliente de Stripe bloqueado a claves de prueba.
+- Webhook firmado, atómico e idempotente (tabla `stripe_events`), con el cliente de Stripe bloqueado a claves de prueba.
+- Límite de peticiones por visitante al crear pedidos simulados y cotizaciones; las funciones originales ya no se pueden llamar desde el navegador.
+- Segundo factor opcional, exigido también por la base de datos para permisos de administrador y vendedor.
+- Disparadores que impiden cambiarse el rol o marcar un producto como destacado sin ser administrador.
+- `demo_token` y `stripe_payment_intent_id` no se leen con la sesión de un usuario (permisos por columna).
+- La URL de regreso del pago solo acepta direcciones conocidas del sitio.
 - Bucket de documentos privado, enlaces temporales firmados y adjuntos solo para participantes de la devolución.
-- CSP, HSTS y demás cabeceras en `next.config.ts`.
+- CSP, HSTS, COOP, CORP y demás cabeceras en `next.config.ts`.
 - Bitácora de administradores de solo agregar.
 
 El detalle de requisitos de seguridad está en [OM-ERS-01](OM-ERS-01-Requisitos.md) §3.1.
