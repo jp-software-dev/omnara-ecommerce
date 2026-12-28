@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/page-title";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -6,6 +7,8 @@ import { getAppSettings, getMySellerApplication } from "@/lib/supabase/queries";
 import { CheckoutStepper } from "@/components/shop/checkout-stepper";
 import { buttonVariants } from "@/components/ui/button";
 import { ApplicationForm } from "./application-form";
+
+export const generateMetadata = pageTitle("Vender en Omnara", "Sell on Omnara");
 
 export default async function SellPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

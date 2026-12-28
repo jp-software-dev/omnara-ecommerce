@@ -1,11 +1,12 @@
+import { pageTitle } from "@/lib/page-title";
 import { Link } from "@/i18n/navigation";
 import { LegalDocument, type LegalSection } from "@/components/shop/legal-document";
 
 const ES: LegalSection[] = [
   {
-    heading: "Proyecto educativo, no una tienda real",
+    heading: "Proyecto de demostración, no una tienda real",
     paragraphs: [
-      "Omnara es un marketplace de demostración desarrollado como proyecto académico del IUEM, con fines exclusivamente educativos.",
+      "Omnara es un marketplace de demostración desarrollado en el IUEM como proyecto de demostración.",
       "Ningún producto es real ni se vende realmente. Los productos, precios, negocios, reseñas y preguntas son datos de ejemplo creados para el curso.",
       "No se realiza ningún cobro real, no se entrega ningún producto y no se hace ningún envío. Los pedidos, números de rastreo, devoluciones y reembolsos son simulaciones que muestran cómo funcionaría una tienda en línea.",
     ],
@@ -66,7 +67,7 @@ const ES: LegalSection[] = [
   {
     heading: "Limitación de responsabilidad",
     paragraphs: [
-      "Omnara se ofrece tal como está, sin garantías y solo con fines educativos. Como no hay compras reales, no existen obligaciones reales de entrega, garantía, devolución o reembolso. El equipo no responde por el uso que hagas de la plataforma ni por los datos que decidas ingresar.",
+      "Omnara se ofrece tal como está, sin garantías y solo como demostración. Como no hay compras reales, no existen obligaciones reales de entrega, garantía, devolución o reembolso. El equipo no responde por el uso que hagas de la plataforma ni por los datos que decidas ingresar.",
     ],
   },
   {
@@ -79,9 +80,9 @@ const ES: LegalSection[] = [
 
 const EN: LegalSection[] = [
   {
-    heading: "An educational project, not a real store",
+    heading: "A demo project, not a real store",
     paragraphs: [
-      "Omnara is a demonstration marketplace built as an academic project at IUEM, for educational purposes only.",
+      "Omnara is a demonstration marketplace built at IUEM as a demo project.",
       "No product is real and nothing is actually sold. The products, prices, businesses, reviews and questions are sample data created for the course.",
       "No real charge is made, no product is delivered and nothing is shipped. Orders, tracking numbers, returns and refunds are simulations that show how an online store would work.",
     ],
@@ -142,7 +143,7 @@ const EN: LegalSection[] = [
   {
     heading: "Limitation of liability",
     paragraphs: [
-      "Omnara is provided as is, without warranties and for educational purposes only. Because there are no real purchases, there are no real obligations of delivery, warranty, return or refund. The team is not responsible for how you use the platform or for the data you choose to enter.",
+      "Omnara is provided as is, without warranties and for demonstration only. Because there are no real purchases, there are no real obligations of delivery, warranty, return or refund. The team is not responsible for how you use the platform or for the data you choose to enter.",
     ],
   },
   {
@@ -152,6 +153,8 @@ const EN: LegalSection[] = [
     ],
   },
 ];
+
+export const generateMetadata = pageTitle("Términos de servicio", "Terms of service");
 
 export default async function TermsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -163,8 +166,8 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
       updated={en ? "Last updated: November 12, 2026" : "Última actualización: 12 de noviembre de 2026"}
       notice={
         en
-          ? "Educational test project: no product is real or actually sold, and no real charge or shipment is ever made."
-          : "Proyecto educativo de prueba: ningún producto es real ni se vende realmente, y nunca se hace un cobro ni un envío real."
+          ? "Demo project: no product is real or actually sold, and no real charge or shipment is ever made."
+          : "Proyecto de demostración: ningún producto es real ni se vende realmente, y nunca se hace un cobro ni un envío real."
       }
       intro={
         en

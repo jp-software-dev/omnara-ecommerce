@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/page-title";
 import { SearchX } from "lucide-react";
 import { ProductCard } from "@/components/shop/product-card";
 import { Link } from "@/i18n/navigation";
@@ -7,6 +8,8 @@ import { cn } from "@/lib/utils";
 
 // Resultados por página: solo se envían al navegador las tarjetas de la página actual.
 const PAGE_SIZE = 24;
+
+export const generateMetadata = pageTitle("Buscar productos", "Search products");
 
 export default async function SearchPage({
   params,

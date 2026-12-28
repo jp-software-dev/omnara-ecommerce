@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/page-title";
 import Image from "next/image";
 import { ArrowRight, BadgeCheck, MapPin } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -12,6 +13,8 @@ const initialsOf = (name: string) =>
     .map((word) => word[0])
     .join("")
     .toUpperCase();
+
+export const generateMetadata = pageTitle("Tiendas", "Stores");
 
 export default async function BusinessesPage({
   params,

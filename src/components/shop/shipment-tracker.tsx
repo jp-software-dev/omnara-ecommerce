@@ -72,7 +72,7 @@ export function ShipmentTracker({
               <p className="mt-3 text-sm text-muted-foreground">
                 {carrierName(shipment.tracking_number) ?? (en ? "Carrier" : "Paquetería")} ·{" "}
                 <span className="font-mono">{shipment.tracking_number}</span> ·{" "}
-                {en ? "simulated carrier (educational demo)" : "paquetería simulada (demostración educativa)"}
+                {en ? "simulated carrier (demo)" : "paquetería simulada (demostración)"}
               </p>
             ) : null}
 

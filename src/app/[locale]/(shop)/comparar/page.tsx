@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/page-title";
 import Image from "next/image";
 import { Star } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -7,6 +8,9 @@ import { CATEGORY_ATTRIBUTES } from "@/lib/category-attributes";
 import { pickLocale } from "@/lib/format";
 import { getProductsForComparison } from "@/lib/supabase/queries";
 import { RemoveFromComparison } from "./remove-button";
+import { RestoreSelection } from "./restore-selection";
+
+export const generateMetadata = pageTitle("Comparar productos", "Compare products");
 
 export default async function ComparePage({
   params,
@@ -48,6 +52,7 @@ export default async function ComparePage({
   if (products.length < 2) {
     return (
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 md:py-10">
+        {ids === undefined ? <RestoreSelection /> : null}
         <div>
           <p className="text-xs font-semibold tracking-wide text-brand-strong uppercase">{en ? "Compare" : "Comparador"}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t.title}</h1>

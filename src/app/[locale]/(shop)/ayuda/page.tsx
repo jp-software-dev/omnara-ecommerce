@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/page-title";
 import { Link } from "@/i18n/navigation";
 import {
   Accordion,
@@ -5,6 +6,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+
+export const generateMetadata = pageTitle("Ayuda", "Help");
 
 export default async function HelpPage({
   params,
@@ -18,8 +21,8 @@ export default async function HelpPage({
     {
       q: en ? "Is this a real store?" : "¿Esta es una tienda real?",
       a: en
-        ? "No. Omnara is an educational demo project: no product is real or actually sold, and nothing is charged or shipped. Everything you see (products, businesses, orders, tracking numbers, returns and refunds) is sample data that shows how an online marketplace works."
-        : "No. Omnara es un proyecto educativo de demostración: ningún producto es real ni se vende realmente, y no se cobra ni se envía nada. Todo lo que ves (productos, negocios, pedidos, números de rastreo, devoluciones y reembolsos) son datos de ejemplo que muestran cómo funciona un marketplace.",
+        ? "No. Omnara is a demo project: no product is real or actually sold, and nothing is charged or shipped. Everything you see (products, businesses, orders, tracking numbers, returns and refunds) is sample data that shows how an online marketplace works."
+        : "No. Omnara es un proyecto de demostración: ningún producto es real ni se vende realmente, y no se cobra ni se envía nada. Todo lo que ves (productos, negocios, pedidos, números de rastreo, devoluciones y reembolsos) son datos de ejemplo que muestran cómo funciona un marketplace.",
     },
     {
       q: en ? "How do I track my order?" : "¿Cómo rastreo mi pedido?",

@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/page-title";
 // import { ShoppingBag } from "lucide-react";
 // import { SignupForm } from "@/components/auth/signup-form";
 
@@ -20,6 +21,8 @@
 
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SignupForm } from "@/components/auth/signup-form";
+
+export const generateMetadata = pageTitle("Crear cuenta", "Create account");
 
 export default function SignupPage() {
   return (

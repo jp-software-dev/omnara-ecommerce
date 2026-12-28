@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/page-title";
 // import { ShoppingBag } from "lucide-react";
 // import { LoginForm } from "@/components/auth/login-form";
 
@@ -19,6 +20,8 @@
 
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
+
+export const generateMetadata = pageTitle("Iniciar sesión", "Sign in");
 
 export default function LoginPage() {
   return (
