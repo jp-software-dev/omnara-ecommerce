@@ -1,12 +1,12 @@
 # OMNARA
 
-### Historial del proyecto · Versión 1.1
+### Historial del proyecto · Versión 1.2
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 26/12/2026 | 1.1 |
+| Juan Pablo Mercado | NA (No aplica) | 27/12/2026 | 1.2 |
 
-Resumen de cómo creció el proyecto. Fuente: historial de git (430 *commits* entre el 05/08/2026 y el 07/12/2026) y los documentos existentes. El trabajo se llevó con ramas (`main`, `development` y ramas por funcionalidad) y *pull requests* en GitHub.
+Resumen de cómo creció el proyecto. Fuente: historial de git (562 *commits* en `main` entre el 05/08/2026 y el 27/12/2026) y los documentos existentes. El trabajo se llevó con ramas (`main`, `development` y ramas por funcionalidad) y *pull requests* en GitHub.
 
 ## 1. Línea de tiempo
 
@@ -22,6 +22,9 @@ Resumen de cómo creció el proyecto. Fuente: historial de git (430 *commits* en
 | Diciembre 2026 · Nexo (operación) | Finanzas reales en los paneles; totales por envío (paquete); envío cobrado por tienda con fecha estimada de entrega; solicitud de vendedor en tres pasos; cupones por tienda con su panel; carrito guardado en la base de datos con fusión del carrito de invitado; textos de varias pantallas movidos a `messages/*.json`; pruebas nuevas de base de datos y de carrito |
 | Diciembre 2026 · Seguridad | Protección de roles y productos destacados, columnas secretas del pedido, webhook de Stripe atómico, cotización en la base, límite de peticiones, segundo factor opcional, cierre de otras sesiones al restablecer, cabeceras de aislamiento y revisión de dependencias y secretos en CI |
 | Diciembre 2026 · Navegación y experiencia | Mapa del sitio y metadatos, búsqueda tolerante y filtros con conteo, sitio instalable, avisos de favoritos, sitio web en la tienda, mejoras de rendimiento |
+| 27 dic 2026 · Rediseño 3D | Carrusel 3D en portada y categorías, inclinación 3D, paleta editorial clara y esquinas rectas ([PR 158](https://github.com/jp-software-dev/omnara-ecommerce/pull/158)) |
+| 27 dic 2026 · Rendimiento y textos | Carrusel automático, esqueletos, paginación, favoritos optimistas, límite de espera, trazas, Speed Insights, índices, pie de página y títulos por idioma ([PR 159](https://github.com/jp-software-dev/omnara-ecommerce/pull/159)) |
+| 27 dic 2026 · Correcciones de QA | Fecha de entrega al abrir el checkout, página 404 propia, galería en inglés, comparador con la selección guardada, títulos de pestaña y textos «proyecto de demostración» ([PR 160](https://github.com/jp-software-dev/omnara-ecommerce/pull/160)) |
 
 ## 2. Decisiones relevantes
 
@@ -79,3 +82,4 @@ Al revisar `docs/DOCUMENTACION_TECNICA.md` y `docs/DOCUMENTACION_FUNCIONAL.md` s
 | --- | --- | --- |
 | 1.0 | 07/12/2026 | Creación del conjunto OM-* a partir del código, de la documentación previa y del borrador en PDF del 06/12/2026 |
 | 1.1 | 26/12/2026 | Actualización con las mejoras de seguridad, pago con Stripe, navegación, rendimiento y pruebas |
+| 1.2 | 27/12/2026 | Rediseño 3D, mejoras de rendimiento y observabilidad y correcciones de QA |

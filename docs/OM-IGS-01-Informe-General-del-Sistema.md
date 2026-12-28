@@ -12,7 +12,7 @@ Este documento da una visión general de Omnara: sus características, funcional
 | **CENTRO DE FORMACIÓN** | IUEM (materias *Comercio Electrónico* e *Ingeniería de Software I*) |
 | **ÁREA** | Comercio electrónico y desarrollo web |
 | **AÑO** | 2026 |
-| **VERSIÓN DEL DOCUMENTO** | 1.1 (26/12/2026) |
+| **VERSIÓN DEL DOCUMENTO** | 1.2 (27/12/2026) |
 | **REPOSITORIO** | https://github.com/jp-software-dev/omnara-ecommerce |
 | **DEMO EN VIVO** | https://omnara-ecommerce.vercel.app |
 
@@ -24,7 +24,7 @@ Omnara es un **marketplace**: en lugar de vender una sola empresa, venden muchas
 
 Se venden productos nuevos y de segunda mano en cinco categorías (ropa, calzado, electrónica, accesorios y hogar). El sitio está en español e inglés, muestra precios en pesos mexicanos (con vista en dólares), tiene tema claro y oscuro y se adapta a celular y computadora.
 
-> **Proyecto educativo.** Omnara es un proyecto de enseñanza: **ningún producto es real y no se vende nada**. Los pedidos se crean y se les da seguimiento, pero no se cobra dinero ni se envía nada físico. El cliente de Stripe rechaza cualquier clave que no sea de prueba, de modo que no puede procesar un cargo real.
+> **Proyecto de demostración.** En Omnara **ningún producto es real y no se vende nada**. Los pedidos se crean y se les da seguimiento, pero no se cobra dinero ni se envía nada físico. El cliente de Stripe rechaza cualquier clave que no sea de prueba, de modo que no puede procesar un cargo real.
 
 ## 2. Objetivo
 
@@ -43,7 +43,7 @@ Se venden productos nuevos y de segunda mano en cinco categorías (ropa, calzado
 | 7 | Generar confianza | Reseñas solo de compradores verificados, tiendas verificables, políticas visibles antes de pagar |
 | 8 | Resolver devoluciones por artículo | La persona compradora abre una devolución, conversa con la tienda con fotos y puede pedir la revisión de Omnara |
 | 9 | Proteger los datos personales | Contraseñas revisadas contra filtraciones, permisos a nivel de base de datos, descarga de datos y solicitud de eliminación |
-| 10 | Ofrecer una experiencia moderna | Español e inglés, tema claro y oscuro, diseño adaptable |
+| 10 | Ofrecer una experiencia moderna | Español e inglés, carrusel y efectos 3D, diseño adaptable |
 
 ## 3. Alcance
 
@@ -220,7 +220,8 @@ flowchart LR
 | Navegación y buscadores | Mapa del sitio, metadatos por idioma, sitio instalable y búsqueda tolerante |
 | Fecha estimada de entrega por tienda | Lista: se calcula con el horario y festivos del calendario de entregas |
 | Carrito guardado en la base de datos | Listo |
-| Restyling «Nexo» de pantallas públicas y del panel | Aplicado |
+| Rediseño editorial con carrusel 3D | Publicado el 27/12/2026 (sustituye al estilo visual «Nexo») |
+| Mejoras de rendimiento y observabilidad | Publicadas el 27/12/2026 (ver OM-ARQ-01, sección 10) |
 | Textos en inglés | Parciales: nueve secciones viven en `src/messages/*.json`; el resto sigue en el propio componente (ver [OM-ARQ-01](OM-ARQ-01-Arquitectura.md) §5) |
 
 ## 12. Supuestos

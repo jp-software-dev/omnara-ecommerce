@@ -1,10 +1,10 @@
 # OMNARA
 
-### Despliegue y operación · Versión 1.1
+### Despliegue y operación · Versión 1.2
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 26/12/2026 | 1.1 |
+| Juan Pablo Mercado | NA (No aplica) | 27/12/2026 | 1.2 |
 
 ## 1. Entornos
 
@@ -119,7 +119,7 @@ El trabajo no hace nada hasta que exista el secreto, así que es seguro dejarlo 
 3. Pon las variables en `.env.local` y en Vercel, y vuelve a desplegar.
 4. En `/admin/correos` verifica que diga que el correo está configurado y haz un pedido de prueba.
 
-Cada correo incluye un aviso de que Omnara es un proyecto educativo.
+Cada correo incluye un aviso de que Omnara es un proyecto de demostración.
 
 ## 9. Modo demostración
 
@@ -154,3 +154,8 @@ Cada correo incluye un aviso de que Omnara es un proyecto educativo.
 | «Demasiados intentos» al pagar | Límite de peticiones por visitante | Esperar unos minutos |
 | El envío no avanza | `pg_cron` inactivo o el envío está en pausa | Ver `/admin/envios`; abrir el pedido aplica los pasos vencidos |
 | «Más vendidos» vacío o cupones que no validan | Falta la clave de servicio o la función | Ahora se resuelven con funciones SQL; revisa que las migraciones estén aplicadas |
+
+## Monitoreo de rendimiento
+
+- **Velocidad de usuarios reales:** se consulta en Vercel, en *Speed Insights* del proyecto. El componente solo se carga cuando el sitio corre en Vercel.
+- **Trazas:** OpenTelemetry se registra en `src/instrumentation.ts`. Para conservarlas hace falta una integración de observabilidad.

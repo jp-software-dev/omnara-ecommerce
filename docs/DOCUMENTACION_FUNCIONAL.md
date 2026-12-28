@@ -129,7 +129,7 @@ Acceso restringido por rol; un vendedor ve el mismo panel pero **solo sus propio
 
 - **`/contacto`** — formulario (nombre, correo, asunto opcional, mensaje) que llega directo a la bandeja de admin.
 - **`/ayuda`** — centro de ayuda con preguntas frecuentes (rastreo de pedido, métodos de pago, guía de tallas, cambio de moneda) y una sección de envíos y devoluciones.
-- El pie de página enlaza a ayuda, envíos/devoluciones, contacto, términos de servicio y aviso de privacidad, y dice que es un proyecto educativo de demostración. Los términos y el aviso de privacidad dejan claro que **ningún producto es real ni se vende realmente**, que los pagos son de prueba y que los envíos, devoluciones y reembolsos son simulados.
+- El pie de página enlaza a ayuda, envíos/devoluciones, contacto, términos de servicio y aviso de privacidad, y dice que es un proyecto de demostración. Los términos y el aviso de privacidad dejan claro que **ningún producto es real ni se vende realmente**, que los pagos son de prueba y que los envíos, devoluciones y reembolsos son simulados.
 
 ## 11. Idiomas y monedas
 
@@ -192,7 +192,7 @@ Acceso restringido por rol; un vendedor ve el mismo panel pero **solo sus propio
 ## 18. Direcciones guardadas, privacidad y notificaciones
 
 - **Direcciones** (`/cuenta/direcciones`): hasta 10, una predeterminada, solo México. Al pagar, el comprador elige una guardada o captura otra.
-- **Privacidad** (`/cuenta/privacidad`): descarga de los datos propios en JSON y solicitud de eliminación de la cuenta, que atiende un administrador (al ser un proyecto educativo sin ventas reales, los pedidos de prueba pueden conservarse mientras dure el proyecto). Los términos y el aviso de privacidad están en `/terminos` y `/privacidad`, en español e inglés.
+- **Privacidad** (`/cuenta/privacidad`): descarga de los datos propios en JSON y solicitud de eliminación de la cuenta, que atiende un administrador (al ser un proyecto de demostración sin ventas reales, los pedidos de prueba pueden conservarse mientras dure el proyecto). Los términos y el aviso de privacidad están en `/terminos` y `/privacidad`, en español e inglés.
 - **Correos**: confirmación de pedido, nueva venta (al vendedor), artículo enviado con rastreo, novedades de devoluciones, disputas (a administradores) y decisión de una solicitud de vendedor. Se envían solo cuando hay un proveedor de correo configurado.
 - **Notificaciones dentro del sitio:** quien tiene cuenta ve una campana en el encabezado con el número de avisos sin leer. El comprador recibe un aviso en cada hito de su pedido (preparando, enviado, llegó a tu estado, en reparto, entregado) y el vendedor uno por cada venta nueva. Se pueden marcar como leídos y apagar por tipo («el avance de mis pedidos» y «nuevas ventas»). Quien compra como invitado solo recibe correo.
 
@@ -221,7 +221,7 @@ Mientras no haya salido, el cliente puede **cancelar** el envío (los artículos
 - **Páginas de error:** si una página falla se muestra un aviso amable con un código para localizar el error. En el plan gratuito de Vercel los registros de errores se conservan solo 1 hora.
 - **Reposición automática de inventario** al aprobar una devolución: es una acción manual (un artículo devuelto puede llegar dañado). Al cancelar un envío antes de que salga, sí se repone solo.
 - **Pruebas de extremo a extremo:** hay 6 pruebas de humo de solo lectura que se corren a mano; no hay pruebas de flujos con sesión ni de compra completa. Las reglas de la base se verifican con un script SQL re-ejecutable fuera de la integración continua.
-- **Texto legal:** los términos y el aviso están redactados para un proyecto educativo de demostración. Si Omnara se usara para vender de verdad, habría que reescribirlos con asesoría legal.
+- **Texto legal:** los términos y el aviso están redactados para un proyecto de demostración. Si Omnara se usara para vender de verdad, habría que reescribirlos con asesoría legal.
 
 ## 21. Nexo: tiendas y catálogo con más confianza (nov–dic 2026)
 

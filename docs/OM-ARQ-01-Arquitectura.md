@@ -1,12 +1,12 @@
 # OMNARA
 
-### Arquitectura del sistema · Versión 1.1
+### Arquitectura del sistema · Versión 1.2
 
 Describe las capas, los componentes, el flujo de una petición, las decisiones técnicas y los flujos principales.
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 26/12/2026 | 1.1 |
+| Juan Pablo Mercado | NA (No aplica) | 27/12/2026 | 1.2 |
 
 ## 1. Introducción
 
@@ -191,3 +191,19 @@ sequenceDiagram
 - Bitácora de administradores de solo agregar.
 
 El detalle de requisitos de seguridad está en [OM-ERS-01](OM-ERS-01-Requisitos.md) §3.1.
+
+## 10. Rendimiento y observabilidad
+
+| Práctica | Cómo está resuelta |
+| --- | --- |
+| Imágenes | `next/image` en AVIF/WebP, copias guardadas 30 días y carga diferida fuera de pantalla |
+| CDN, compresión, caché de estáticos y varias instancias | Las da Vercel |
+| Caché de datos | `unstable_cache` de Next (no se usa Redis) |
+| Tareas lentas | Cola de correos `email_outbox` procesada con `pg_cron` |
+| Límite de espera | Stripe 10 s, Resend 10 s, Have I Been Pwned 3 s y Supabase desde el servidor 10 s (`fetch-timeout.ts`) |
+| Consultas repetidas | La sesión se consulta una vez por petición (`current-user.ts`) |
+| Listas largas | Búsqueda en páginas de 24; categorías muestran 24 y «Ver más» |
+| Esqueletos de carga | Búsqueda, tiendas, comparar, cuenta y panel. Producto y categoría no llevan, para conservar el error 404 correcto |
+| Interfaz optimista | Seguir tienda y favoritos (se revierte si falla) |
+| Trazas | OpenTelemetry con `@vercel/otel` (`src/instrumentation.ts`) |
+| Velocidad de usuarios reales | Vercel Speed Insights, sin cookies |

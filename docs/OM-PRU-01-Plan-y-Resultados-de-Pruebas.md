@@ -1,10 +1,10 @@
 # OMNARA
 
-### Plan y resultados de pruebas · Versión 1.1
+### Plan y resultados de pruebas · Versión 1.2
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 26/12/2026 | 1.1 |
+| Juan Pablo Mercado | NA (No aplica) | 27/12/2026 | 1.2 |
 
 ## 1. Estrategia
 
@@ -19,7 +19,7 @@
 
 ## 2. Resultados de las pruebas unitarias
 
-Ejecución del 26/12/2026: **30 archivos, 210 pruebas, todas pasan**.
+Ejecución del 27/12/2026: **30 archivos, 210 pruebas, todas pasan**.
 
 | Archivo | Pruebas | Qué verifica |
 | --- | ---: | --- |
@@ -56,7 +56,7 @@ Ejecución del 26/12/2026: **30 archivos, 210 pruebas, todas pasan**.
 
 ## 3. Pruebas de extremo a extremo (35)
 
-Ejecución local del 26/12/2026: las 35 pasan.
+Ejecución local del 27/12/2026: las 35 pasan.
 
 | Archivo | Prueba |
 | --- | --- |
@@ -129,3 +129,11 @@ El objetivo de LCP menor a 2.5 s todavía no se cumple.
 - El segundo factor no se ha probado con un teléfono real.
 - No se miden porcentajes de cobertura de código.
 - El webhook y la cotización de Stripe tienen pruebas unitarias y SQL, pero no se han probado contra Stripe (ver OM-ERS-01, NI-09).
+
+## Verificación del 27/12/2026 (rediseño 3D, rendimiento y QA)
+
+- 210 pruebas unitarias y 35 de extremo a extremo en local: todas pasan.
+- Celular de 360 px con red y procesador limitados: LCP de inicio 4.9 s, categoría 2.9 s y producto 1.1 s (con recursos en caché). Es una medición de laboratorio.
+- QA como visitante en el sitio publicado. Corregido en el PR 160: fecha de entrega al abrir el checkout, página 404, galería en inglés y comparador.
+- No se probó una compra completa.
+- Pendiente: datos de ejemplo (Ofertas y Segunda mano vacías, algunas fotos o descripciones que no corresponden), pruebas con sesión en producción y en teléfonos físicos.

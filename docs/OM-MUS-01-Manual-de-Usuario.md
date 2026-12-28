@@ -1,10 +1,10 @@
 # OMNARA
 
-### Manual de usuario · Versión 1.1
+### Manual de usuario · Versión 1.2
 
 Cómo se usa Omnara, escrito en lenguaje sencillo para quien compra, quien vende y quien administra. Los términos están en el glosario de [OM-IGS-01](OM-IGS-01-Informe-General-del-Sistema.md) §13.
 
-> **Importante:** Omnara es un proyecto educativo. **Nada es real**: no se cobra dinero ni se envía nada físico. Si pagas con Stripe, usa la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC. Usa datos de ejemplo, no información personal real.
+> **Importante:** Omnara es un proyecto de demostración. **Nada es real**: no se cobra dinero ni se envía nada físico. Si pagas con Stripe, usa la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC. Usa datos de ejemplo, no información personal real.
 
 # Parte A · Para quien compra
 
@@ -21,10 +21,12 @@ Al cambiarla se cierran tus sesiones en otros dispositivos.
 4. **Segundo factor (opcional):** en `/cuenta/seguridad` actívalo escaneando el código QR con una aplicación de autenticación. A partir de entonces, al iniciar sesión se te pide un código de 6 dígitos. Si pierdes el teléfono, pide a un administrador de la plataforma que lo quite.
 
 ## A.3 Encontrar productos
+
+- **Carrusel 3D:** en la portada y en cada categoría avanza solo cada 5 segundos. Puedes pausarlo, usar las flechas o los números, o arrastrarlo. A un lado verás los productos que forman el *look*; el «+» abre la ficha.
 - **Buscar:** la barra del encabezado busca por producto y por nombre de tienda. No importan los acentos («lampara» encuentra «Lámpara») y se perdona un error de dedo en palabras de 4 letras o más. Los filtros muestran cuántos resultados tiene cada opción.
 - **Categorías:** ropa, calzado, electrónica, accesorios y hogar; filtra por color, talla, género o vendedor y ordena por novedad o precio.
 - **Ficha del producto:** fotos con zoom, talla y color, la tienda que lo vende (con su calificación y si está verificada), la condición (**nuevo** o **segunda mano**, con una nota sobre el estado), precio anterior si hay oferta, envíos y devoluciones, preguntas y reseñas.
-- **Comparar:** el botón *Comparar* agrega hasta 4 productos; `/comparar` los muestra lado a lado y resalta el mejor precio. En cada ficha, «Compara con otros negocios» muestra el mismo artículo en otras tiendas.
+- **Comparar:** el botón *Comparar* agrega hasta 4 productos; `/comparar` los muestra lado a lado (también si entras sin usar la barra) y resalta el mejor precio. En cada ficha, «Compara con otros negocios» muestra el mismo artículo en otras tiendas.
 - **Favoritos:** el corazón guarda el producto; la campana te avisa si baja de precio o vuelve a haber existencias (no se envía correo). **Seguir** una tienda la agrega a tus tiendas.
 - **Tiendas:** `/negocios` lista todas; cada tienda tiene su página con sus políticas de envío y devolución.
 
@@ -124,7 +126,7 @@ El administrador ve todo lo del vendedor sobre cualquier tienda y, además:
 
 | Pregunta | Respuesta |
 | --- | --- |
-| ¿Se cobra de verdad? | No. Es un proyecto educativo; el pago es de prueba o simulado |
+| ¿Se cobra de verdad? | No. Es un proyecto de demostración; el pago es de prueba o simulado |
 | ¿Puedo comprar sin cuenta? | Sí, solo con tu correo; no podrás reseñar ni preguntar |
 | ¿Por qué mi carrito cambió de precio? | El precio vigente manda; el aviso del carrito te lo dice antes de pagar |
 | ¿Puedo recibir fuera de México? | No |
