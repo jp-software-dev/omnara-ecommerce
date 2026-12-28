@@ -13,7 +13,7 @@
 
 Se construyó como proyecto universitario (IUEM — *Comercio Electrónico* e *Ingeniería de Software I*) y está organizado según los conceptos de esas materias: los participantes de una operación de comercio electrónico, las funciones centrales de la plataforma, el proceso de pago, la división entre front-end y back-end, y las ventajas y retos de vender en línea. Esas correspondencias se explican más abajo.
 
-> **Proyecto educativo de demostración:** Omnara es un proyecto de enseñanza. **Ningún producto es real y no se vende nada**: productos, precios, negocios, pedidos, guías, devoluciones y reembolsos son datos de ejemplo que simulan un marketplace. El cliente de Stripe se niega a arrancar con una clave que no sea de modo de prueba, así que nunca puede hacer un cargo real. Usa la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC, y datos de ejemplo en lugar de información personal real.
+> **Proyecto de demostración:** **Ningún producto es real y no se vende nada**: productos, precios, negocios, pedidos, guías, devoluciones y reembolsos son datos de ejemplo que simulan un marketplace. El cliente de Stripe se niega a arrancar con una clave que no sea de modo de prueba, así que nunca puede hacer un cargo real. Usa la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC, y datos de ejemplo en lugar de información personal real.
 
 ## 🌟 Lo más destacado
 
@@ -22,8 +22,9 @@ Se construyó como proyecto universitario (IUEM — *Comercio Electrónico* e *I
 * **Confianza integrada:** reseñas solo de compradores reales (con una insignia de *compra verificada* calculada por la base de datos), calificación de vendedores, preguntas y respuestas públicas, comparación de productos y un flujo de devolución, reembolso y disputa.
 * **Tres roles** (cliente, vendedor y administrador) aplicados con Row Level Security en la base de datos, no solo en la interfaz.
 * **Bilingüe (ES/EN) y multimoneda (MXN/USD)**, y el importe que cobra Stripe sale del mismo tipo de cambio que se muestra en pantalla.
-* **Seguridad y privacidad:** validación en el servidor, bitácora administrativa de solo inserción, formulario de contacto con límite de envíos, términos y aviso de privacidad redactados para una demo educativa, y solicitudes de exportación y eliminación de datos.
-* **Calidad:** pruebas unitarias, integración continua en cada pull request, pruebas de humo de extremo a extremo, revisión automática de accesibilidad (axe-core, WCAG 2.1 AA) y el SQL de cada cambio de base versionado en `supabase/migrations`.
+* **Seguridad y privacidad:** validación en el servidor, bitácora administrativa de solo inserción, formulario de contacto con límite de envíos, términos y aviso de privacidad redactados para una demostración, y solicitudes de exportación y eliminación de datos.
+* **Rendimiento:** lecturas públicas en caché, esqueletos de carga, búsqueda paginada, índices en la base y medición con Vercel Speed Insights (sin cookies).
+* **Calidad:** pruebas unitarias y SQL, integración continua en cada pull request, pruebas de humo de extremo a extremo, revisión automática de accesibilidad (axe-core, WCAG 2.1 AA) y el SQL de cada cambio de base versionado en `supabase/migrations`.
 
 ## ✨ Funciones
 
@@ -37,7 +38,9 @@ Se construyó como proyecto universitario (IUEM — *Comercio Electrónico* e *I
 
 ### Experiencia de compra
 * **Catálogo completo en `/buscar`** con filtros de ofertas, segunda mano y tienda oficial.
-* **Catálogo por categorías**, búsqueda en vivo, filtros y orden, secciones de destacados, novedades y más vendidos, productos relacionados, lista de deseos, guía de tallas y selección de variante con existencias propias.
+* **Catálogo por categorías**, búsqueda en vivo, filtros y orden, secciones de destacados, novedades y más vendidos, productos relacionados, lista de deseos con avisos, guía de tallas y selección de variante con existencias propias.
+* **Portada y categorías en 3D.** Carrusel 3D con giro automático, tarjetas con inclinación y galería de producto ampliable.
+* **Página 404 propia** en los dos idiomas, con accesos al inicio y a los productos.
 * **Comparación de productos.** Hasta cuatro lado a lado (mejor precio resaltado, vendedor, calificación, tallas y colores disponibles, especificaciones) y un bloque *Comparar con otros negocios* en cada producto (misma categoría, otro vendedor).
 * **Carrito y pago.** Carrito persistente, compra como invitado o con sesión, códigos promocionales, cálculo de envío y recibo imprimible. Quien tiene sesión guarda una **libreta de direcciones** (`/cuenta/direcciones`) y elige una al pagar.
 * **Pedidos.** Historial con indicador de estado, **envío y rastreo por artículo** en el recibo y calificación con estrellas de cada entrega.
@@ -61,7 +64,9 @@ Se construyó como proyecto universitario (IUEM — *Comercio Electrónico* e *I
 * **Validación en el servidor** (zod) de productos, negocios, códigos, variantes, direcciones, devoluciones, preguntas y contacto.
 * **Protección contra abuso:** el formulario de contacto solo acepta mensajes a través de una función de base de datos que valida y limita (3 por dirección y 40 en total por hora), además de un campo trampa.
 * **Bitácora de administración** (`/admin/bitacora`): quién cambió qué campos, escrita por disparadores, de solo inserción y sin copiar datos personales.
-* **Privacidad:** términos y aviso de privacidad (ES/EN) que declaran que es un proyecto educativo sin ventas reales, exportación de datos personales (`/cuenta/privacidad`) y solicitudes de eliminación de cuenta atendidas por un administrador.
+* **Privacidad:** términos y aviso de privacidad (ES/EN) que declaran que es un proyecto de demostración sin ventas reales, exportación de datos personales (`/cuenta/privacidad`) y solicitudes de eliminación de cuenta atendidas por un administrador.
+* **Segundo factor opcional** y cierre de las demás sesiones al restablecer la contraseña.
+* **Límite de peticiones** por visitante en el pago.
 * **Privilegio mínimo y cuidado de secretos:** la clave *service-role* se usa en pocos puntos concretos; los archivos `.env*` y de claves están excluidos de git.
 
 ## 🎓 Relación con el contenido de la materia
@@ -87,7 +92,7 @@ Se construyó como proyecto universitario (IUEM — *Comercio Electrónico* e *I
 | Gestión de pedidos | Pedidos, estados, rastreo, comprobantes y vistas de administrador y vendedor |
 | Inventario | Existencias por variante, alertas e historial de movimientos |
 | Pagos | Stripe Checkout + webhook |
-| Promociones | Códigos promocionales (los gestiona el administrador) |
+| Promociones | Códigos promocionales (globales, del administrador, y por tienda, de cada vendedor) |
 | Reseñas y reputación | Reseñas verificadas, calificaciones, preguntas y comparación |
 | Devoluciones y reembolsos | Solicitudes, disputas y reembolsos de Stripe |
 | Notificaciones | Correos transaccionales |
@@ -133,39 +138,38 @@ El último paso es el que la materia marca como esencial («la tienda necesita c
 | Confianza del consumidor | Reseñas de compra verificada, calificaciones, preguntas, moderación y tiendas públicas |
 | Disponibilidad y dependencia tecnológica | Alojamiento administrado en Vercel y Supabase |
 | Costos de envío | Umbral de envío gratis y tarifa fija configurables |
-| Cumplimiento legal | Términos y aviso de privacidad para una demo educativa: declaran que ningún producto es real ni se vende, que los pagos son de prueba y que envíos, devoluciones y reembolsos son simulados |
+| Cumplimiento legal | Términos y aviso de privacidad de demostración: declaran que ningún producto es real ni se vende, que los pagos son de prueba y que envíos, devoluciones y reembolsos son simulados |
 | Experiencia de usuario | Adaptable, bilingüe, foco visible y soporte de movimiento reducido |
 
 ## 🔭 Trabajo futuro
 
-Omnara es un marketplace de enseñanza completo. Límites conocidos y siguientes pasos si se llevara a producción:
+Omnara es un marketplace de demostración completo. Límites conocidos y siguientes pasos si se llevara a producción:
 
 * **Movimiento de dinero real.** Los pagos a vendedores y la comisión del 3 % existen como un libro contable *simulado* (no se mueve dinero). Repartir un pago real entre vendedores requeriría Stripe Connect, con cuenta y alta de cada vendedor.
 * **Paqueterías reales.** Las guías y el rastreo son simulados (tres paqueterías de demostración, números `SIM-`). Las tarifas y guías reales necesitarían contrato y API de una paquetería.
 * **Reingreso al inventario por devoluciones:** es una acción explícita del vendedor o administrador (no automática, porque el artículo puede llegar dañado). Cancelar un envío antes de que salga sí repone existencias automáticamente.
 * **Los tiempos de respuesta de moderación** son una decisión de política, no de código.
-* **Pruebas de base en CI.** Las unitarias corren en CI, y las de Playwright (humo y accesibilidad) también cuando el repositorio tiene las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Las comprobaciones SQL de `supabase/tests` se ejecutan a mano porque requieren un proyecto de Supabase.
+* **Pruebas de extremo a extremo en CI.** Las unitarias y las SQL de `supabase/tests` (sobre una base desechable) corren en cada pull request; las de Playwright solo cuando el repositorio tiene las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 
 ## 🎨 Diseño
 
-La interfaz sigue la paleta azul del diseño en Figma (página *Web 1*), en modo claro y con la tipografía Inter. Los colores viven como variables en `src/app/globals.css`:
+Diseño editorial, solo en modo claro y con la tipografía Inter: blanco, tinta, líneas finas y esquinas rectas. La portada y las categorías muestran los productos en un carrusel 3D. Los colores viven como variables en `src/app/globals.css`:
 
 | Uso | Color |
 | --- | --- |
-| Portada y pie de página | Azul marino `#102a56` |
-| Botones y enlaces | Azul `#1d4ed8` |
-| Detalles e insignias | Verde azulado `#0f766e` |
-| Fondo | Gris azulado muy claro `#f8fafc` |
-| Texto | Tinta `#0f172a` |
+| Texto, botones y pie de página | Tinta `#151413` |
+| Texto secundario | Gris `#66625c` |
+| Superficies suaves | Hueso `#f6f5f3` y `#f1efec` |
+| Fondo | Blanco |
 
 ## 🌿 Ramas
 
 | Rama | Uso |
 | --- | --- |
 | `main` | Rama principal y por defecto; es la que se publica. |
-| `development` | Rama secundaria de integración. |
+| `development` | Rama de integración usada en etapas anteriores; hoy va por detrás de `main`. |
 
-Cada cambio se hace en una rama propia, se integra en `development` mediante pull request y de ahí pasa a `main`.
+Cada cambio se hace en una rama propia y entra a `main` mediante un pull request, con las verificaciones de CI.
 
 ## 🛠 Tecnologías
 
@@ -252,7 +256,7 @@ Cada pedido se divide en **envíos, uno por vendedor** (los productos sin vended
 
 ### Modo demo: pagos, dispersiones y paqueterías simulados
 
-Omnara es una demo educativa, así que se puede probar de principio a fin sin cuentas de pago:
+Omnara es una demostración, así que se puede probar de principio a fin sin cuentas de pago:
 
 * **Pago simulado.** Sin `STRIPE_SECRET_KEY` y con `app_settings.demo_payments_enabled = true`, el pago muestra un aviso de *Pago simulado* y un formulario de dirección, y crea un pedido de ejemplo (`DEMO-XXXXXXXX`) con `place_demo_order`. Precios, envío, códigos y existencias se recalculan en la base; los invitados reciben un enlace con un token imposible de adivinar; hay un máximo de 5 pedidos de demo por comprador y 60 en total por hora. Aprobar una devolución de estos pedidos registra un reembolso simulado. Para apagarlo: `update public.app_settings set demo_payments_enabled = false;`. Al configurar una clave de Stripe, el pago vuelve a Stripe.
 * **Comisión y pagos.** Omnara retiene el 3 % (`app_settings.commission_bps = 300`) de cada artículo enviado. `/admin/pagos` muestra lo que se debe a cada vendedor y permite registrar un pago **simulado** (un asiento contable; se retienen los artículos con devolución abierta o reembolsada y ninguno se paga dos veces). Los vendedores ven su saldo e historial en la misma página.

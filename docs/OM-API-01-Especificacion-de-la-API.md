@@ -1,10 +1,10 @@
 # OMNARA
 
-### Especificación de la API · Versión 1.1
+### Especificación de la API · Versión 1.2
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 26/12/2026 | 1.1 |
+| Juan Pablo Mercado | NA (No aplica) | 27/12/2026 | 1.2 |
 
 Omnara **no expone una API REST general**. Sus interfaces son tres: (1) cinco rutas HTTP, (2) **Server Actions** que usa la propia interfaz y (3) **funciones SQL** (`rpc`) que las acciones y el navegador llaman a través de Supabase. Solo las rutas HTTP son interfaces externas estables; las acciones y las funciones se documentan para quien mantiene el código.
 

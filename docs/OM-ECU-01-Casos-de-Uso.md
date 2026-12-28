@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | **AUTOR** | Juan Pablo Mercado |
-| **VERSIÓN** | 1.1 (26/12/2026) |
+| **VERSIÓN** | 1.2 (27/12/2026) |
 
 Los actores son: **Visitante** (sin cuenta), **Cliente**, **Vendedor**, **Administrador** y **Sistema programado** (`pg_cron`). Un cliente, vendedor o administrador hereda lo que puede hacer el visitante. Contexto en [OM-IGS-01](OM-IGS-01-Informe-General-del-Sistema.md) §8–9; reglas de negocio en [OM-ERS-01](OM-ERS-01-Requisitos.md).
 
@@ -20,6 +20,7 @@ Los actores son: **Visitante** (sin cuenta), **Cliente**, **Vendedor**, **Admini
 | CU-04 | Ver una tienda y el directorio de tiendas | Visitante |
 | CU-05 | Guardar favoritos | Cliente |
 | CU-06 | Seguir una tienda | Cliente |
+| CU-53 | Recorrer el carrusel 3D | Visitante |
 
 ### Cuenta y acceso
 | ID | Caso de uso | Actor |
@@ -197,6 +198,15 @@ El vendedor crea cupones (porcentaje o monto fijo, mínimo de compra, vencimient
 | Flujo principal | 1. En `/cuenta/seguridad` se escanea el código QR y se confirma con un código. 2. En los siguientes inicios de sesión, `/verificacion` pide el código de 6 dígitos. |
 | Flujos alternos | Código incorrecto: se informa y no se avanza. Teléfono perdido: el factor se elimina desde el panel de Supabase |
 | Reglas | Es opcional. Con el factor activado, los permisos de administrador y vendedor exigen haberlo usado, también contra la API |
+
+### CU-53 — Recorrer el carrusel 3D
+
+| Campo | Contenido |
+| --- | --- |
+| Actores | Visitante |
+| Precondición | Portada o categoría con al menos 3 productos con foto |
+| Flujo principal | 1. El carrusel avanza solo cada 5 s. 2. La persona usa flechas, marcadores, arrastre o la pausa. 3. El panel lista los productos del *look* al frente. 4. Al pulsar la foto o el «+» se abre la ficha. |
+| Flujos alternos | Animaciones del sistema apagadas: cambia con fundido, sin girar. En categorías con menos de 3 productos se muestra solo el título |
 
 ## 4. Matriz de trazabilidad
 

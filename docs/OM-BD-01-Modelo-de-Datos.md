@@ -1,10 +1,10 @@
 # OMNARA
 
-### Modelo de datos · Versión 1.1
+### Modelo de datos · Versión 1.2
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 26/12/2026 | 1.1 |
+| Juan Pablo Mercado | NA (No aplica) | 27/12/2026 | 1.2 |
 
 Base: Supabase (Postgres 17), esquema `public` (helpers en `private`). Se rige por las migraciones de `supabase/migrations` (ver [OM-DSP-01](OM-DSP-01-Despliegue-y-Operacion.md)); los tipos de TypeScript se generan en `src/lib/supabase/types.ts`. Hay **40 tablas** y **2 vistas** en `public`, más la tabla `private.rate_limits`.
 
@@ -166,3 +166,13 @@ RLS está habilitado en todas las tablas de `public`. `checkout_quotes` y `shipm
 ## 7. Datos de ejemplo
 
 `supabase/seed/sample_orders.sql` crea 7 pedidos de invitado, uno por estado, con las funciones reales. `supabase/seed/nexo_sample_catalog.sql` rellena lemas, ciudades y estados, **marca tiendas como verificadas con datos de ejemplo** y ajusta un producto como de segunda mano; se corre a mano y solo en una base de demostración. Cada producto activo tiene un código `modelo` interno (`OMN-…`), no de fabricante.
+
+## Índices del catálogo
+
+La migración `20261231000000_catalog_indexes.sql` (aplicada el 27/12/2026) agrega:
+
+| Índice | Tabla | Para |
+| --- | --- | --- |
+| `products_active_recent_idx` | `products (created_at desc)`, solo activos | Novedades y catálogo completo |
+| `products_active_category_recent_idx` | `products (category_id, created_at desc)`, solo activos | Páginas de categoría y relacionados |
+| `orders_user_recent_idx` | `orders (user_id, created_at desc)` | Historial de pedidos |

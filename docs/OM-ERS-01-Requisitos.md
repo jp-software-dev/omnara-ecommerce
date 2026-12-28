@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | **AUTOR** | Juan Pablo Mercado |
-| **VERSIÓN** | 1.1 (26/12/2026) |
+| **VERSIÓN** | 1.2 (27/12/2026) |
 
 Convenciones: **RF** requisito funcional, **RNF** no funcional, **RN** regla de negocio. Prioridad: **A** alta, **M** media. Todos los requisitos listados están implementados salvo los de la §6.
 
@@ -91,6 +91,14 @@ Convenciones: **RF** requisito funcional, **RNF** no funcional, **RN** regla de 
 | RF-51 | Mapa del sitio, `robots.txt`, URL canónica por idioma, Open Graph y datos estructurados de producto | M |
 | RF-52 | El sitio se puede instalar en el celular o la computadora (manifiesto e iconos; no funciona sin conexión) | M |
 
+### 1.8 Presentación del catálogo
+
+| ID | Requisito | Pri. |
+| --- | --- | --- |
+| RF-53 | La portada y las categorías muestran un carrusel 3D que avanza solo, se puede pausar, arrastrar y recorrer con flechas | M |
+| RF-54 | Junto al carrusel se listan los productos del *look* o selección, con precio y enlace a la ficha | M |
+| RF-55 | La búsqueda entrega los resultados en páginas de 24 y las categorías muestran 24 con «Ver más» | M |
+
 ## 2. Reglas de negocio
 
 | ID | Regla |
@@ -142,6 +150,9 @@ Convenciones: **RF** requisito funcional, **RNF** no funcional, **RN** regla de 
 | RNF-16 | Integración continua | `lint`, `typecheck`, pruebas unitarias, pruebas SQL sobre una base desechable y revisión de dependencias en cada *pull request* |
 | RNF-17 | Tolerancia a fallas de terceros | Los correos se encolan y se reintentan (5 intentos con espera creciente y clave de idempotencia); las funciones de notificación nunca bloquean la operación que las origina |
 | RNF-18 | Dinero | Enteros en centavos, nunca decimales |
+| RNF-23 | Tiempos de espera | Las llamadas del servidor a servicios externos se cortan (Supabase 10 s) |
+| RNF-24 | Observabilidad | Trazas con OpenTelemetry y medición de velocidad de usuarios reales sin cookies |
+| RNF-25 | Carga percibida | Esqueletos de carga y favoritos con respuesta inmediata |
 
 ## 4. Interfaces externas
 

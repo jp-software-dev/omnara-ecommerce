@@ -5,13 +5,13 @@
 | | |
 | --- | --- |
 | **AUTOR** | Juan Pablo Mercado |
-| **VERSIÓN** | 1.1 (26/12/2026) |
+| **VERSIÓN** | 1.2 (27/12/2026) |
 
 ## 1. Contexto
 
 El comercio electrónico en México crece, pero quien quiere **vender poco** (un negocio pequeño o una persona con artículos usados) enfrenta barreras para montar y operar una tienda propia: cobrar con tarjeta, dar seguimiento a los envíos, generar confianza en desconocidos y atender devoluciones. Quien quiere **comprar** debe visitar varios sitios, repetir datos y pagos, y decidir con poca información, sobre todo con artículos de segunda mano.
 
-Mercado Libre muestra el camino que siguen estas plataformas: primero reúne a compradores y vendedores, luego resuelve el pago, después la entrega y la confianza (ver `docs/EVOLUCION_EMPRESA_DIGITAL.md`). Omnara recorre una versión pequeña de ese camino como proyecto de enseñanza.
+Mercado Libre muestra el camino que siguen estas plataformas: primero reúne a compradores y vendedores, luego resuelve el pago, después la entrega y la confianza (ver `docs/EVOLUCION_EMPRESA_DIGITAL.md`). Omnara recorre una versión pequeña de ese camino como proyecto de demostración.
 
 ## 2. Problemas identificados
 
@@ -46,7 +46,7 @@ La solución cubre el ciclo completo (descubrir → comprar → pagar → seguir
 
 | Restricción | Efecto |
 | --- | --- |
-| Proyecto educativo sin cuentas comerciales | Stripe solo en modo de prueba; modo demostración sin cobro ni envío reales |
+| Proyecto de demostración sin cuentas comerciales | Stripe solo en modo de prueba; modo demostración sin cobro ni envío reales |
 | Un único proyecto de Supabase compartido con otras aplicaciones (`textiles`, `mediagenda`) | Omnara usa el esquema `public`; sus migraciones se versionan aparte (ver [OM-DSP-01](OM-DSP-01-Despliegue-y-Operacion.md)) |
 | Plan gratuito de Vercel | Logs de 1 hora y sin *drains*; las tareas programadas viven en la base (`pg_cron`) |
 | Solo México | Restricción de dirección y disparador en pedidos |

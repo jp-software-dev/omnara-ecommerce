@@ -2,7 +2,7 @@
 
 Espacio con la **documentación del proyecto Omnara**, un marketplace en español e inglés donde venden muchas tiendas bajo un mismo catálogo, carrito y pago. Los documentos siguen el mismo formato que la *Lista de Documentos MediAgenda* (**Informe General del Sistema, Planteamiento del Problema, Especificación de Casos de Uso y Especificación de Requisitos**, complementados con documentos técnicos de **arquitectura, modelo de datos, API, despliegue, pruebas, diseño de interfaz e historial del proyecto**) y añaden un **manual de usuario**.
 
-> Omnara es un proyecto educativo: ningún producto, precio, pedido ni envío es real. Los datos de ejemplo son ficticios.
+> Omnara es un proyecto de demostración: ningún producto, precio, pedido ni envío es real. Los datos de ejemplo son ficticios.
 
 **Repositorio:** https://github.com/jp-software-dev/omnara-ecommerce · **Demo:** https://omnara-ecommerce.vercel.app · **Seguimiento:** ramas y *pull requests* en GitHub (sin Trello).
 
@@ -19,7 +19,7 @@ Espacio con la **documentación del proyecto Omnara**, un marketplace en españo
 | [OM-API-01](OM-API-01-Especificacion-de-la-API.md) | Especificación de la API | Rutas HTTP, Server Actions y funciones SQL |
 | [OM-DSP-01](OM-DSP-01-Despliegue-y-Operacion.md) | Despliegue y Operación | Instalación, variables, Vercel, tareas programadas y operación |
 | [OM-PRU-01](OM-PRU-01-Plan-y-Resultados-de-Pruebas.md) | Plan y Resultados de Pruebas | Estrategia y resultados |
-| [OM-UI-01](OM-UI-01-Guia-de-Diseno-de-Interfaz.md) | Guía de Diseño de Interfaz | Diseño «Nexo»: color, tipografía, componentes y accesibilidad |
+| [OM-UI-01](OM-UI-01-Guia-de-Diseno-de-Interfaz.md) | Guía de Diseño de Interfaz | Diseño editorial y carrusel 3D: color, tipografía, componentes y accesibilidad |
 | [OM-HIS-01](OM-HIS-01-Historial-del-Proyecto.md) | Historial del Proyecto | Línea de tiempo, decisiones, cambios frente al borrador y pendientes |
 | [OM-MUS-01](OM-MUS-01-Manual-de-Usuario.md) | Manual de Usuario | Cómo usa el sitio quien compra, vende y administra |
 
