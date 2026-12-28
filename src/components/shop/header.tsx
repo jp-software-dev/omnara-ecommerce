@@ -78,11 +78,11 @@ export async function Header({ locale }: { locale: string }) {
           </SheetContent>
         </Sheet>
 
-        <Link href="/" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+        <Link href="/" className="flex items-center gap-1.5 sm:gap-2 text-sm tracking-[0.1em] uppercase sm:text-base sm:tracking-[0.24em]">
           <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground" aria-hidden>
             <ShoppingBag className="size-4" />
           </div>
-          {t("brand")}
+          <span className="max-[419px]:sr-only">{t("brand")}</span>
         </Link>
 
         <div className="hidden min-w-0 flex-1 md:block md:max-w-2xl">

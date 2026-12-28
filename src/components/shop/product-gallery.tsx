@@ -43,7 +43,7 @@ export function ProductGallery({
 
   return (
     <div className="space-y-3">
-      <div className="group relative aspect-square overflow-hidden rounded-2xl bg-muted">
+      <div className="group tilt-3d relative aspect-square overflow-hidden rounded-2xl bg-muted">
         {current ? (
           <button
             type="button"
@@ -52,13 +52,14 @@ export function ProductGallery({
             className="absolute inset-0 size-full cursor-zoom-in"
           >
             <Image
+              key={current.url}
               src={current.url}
               alt={current.alt_text ?? productName}
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
               loading="eager"
               fetchPriority="high"
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              className="curtain-in object-cover transition-transform duration-300 group-hover:scale-[1.02]"
             />
           </button>
         ) : null}
