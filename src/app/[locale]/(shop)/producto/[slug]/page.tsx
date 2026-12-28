@@ -244,7 +244,7 @@ export default async function ProductPage({
       </Breadcrumb>
 
       {/* Galería + compra */}
-      <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_1fr]">
         <ProductGallery
           images={product.product_images}
           productName={productName}
@@ -328,7 +328,7 @@ export default async function ProductPage({
       </div>
 
       {/* Pestañas + vendedor */}
-      <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_360px]">
+      <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px]">
         <div>
           <nav className="flex gap-6 overflow-x-auto border-b">
             <a

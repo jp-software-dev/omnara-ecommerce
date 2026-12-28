@@ -68,11 +68,11 @@ export async function Footer() {
           </Column>
         </div>
 
-        <p className="mt-10 border-t border-white/20 pt-6 text-xs">
+        <p className="mt-10 border-t border-white/20 pt-6 text-center text-xs">
           © {year} {t("brand")}.{" "}
           {es
-            ? "Proyecto educativo de demostración: ningún producto es real ni se vende realmente."
-            : "Educational demo project: no product is real or actually sold."}
+            ? "Proyecto de demostración. Ningún producto real se vende realmente."
+            : "Demo project. No real product is actually sold."}
         </p>
       </div>
     </footer>

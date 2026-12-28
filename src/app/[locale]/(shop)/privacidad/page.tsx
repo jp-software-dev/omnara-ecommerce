@@ -44,7 +44,7 @@ const ES: LegalSection[] = [
   {
     heading: "Cookies y almacenamiento local",
     paragraphs: [
-      "Usamos únicamente lo necesario para que el sitio funcione: la sesión de tu cuenta y, en tu navegador, el carrito, la comparación de productos, la moneda y el tema. No usamos cookies de publicidad ni de seguimiento.",
+      "Usamos únicamente lo necesario para que el sitio funcione: la sesión de tu cuenta y, en tu navegador, el carrito, la comparación de productos, la moneda y el tema. No usamos cookies de publicidad ni de seguimiento. Para saber si el sitio carga rápido medimos su velocidad de forma anónima, sin cookies (Vercel Speed Insights).",
     ],
   },
   {
@@ -111,7 +111,7 @@ const EN: LegalSection[] = [
   {
     heading: "Cookies and local storage",
     paragraphs: [
-      "We only use what the site needs to work: your account session and, in your browser, the cart, product comparison, currency and theme. We use no advertising or tracking cookies.",
+      "We only use what the site needs to work: your account session and, in your browser, the cart, product comparison, currency and theme. We use no advertising or tracking cookies. To know whether the site loads fast we measure its speed anonymously, without cookies (Vercel Speed Insights).",
     ],
   },
   {

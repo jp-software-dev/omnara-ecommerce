@@ -45,6 +45,9 @@ const SORT_LABELS: Record<string, Record<SortOption, string>> = {
   },
 };
 
+// Tarjetas que se dibujan de una vez; el resto entra con "Ver más".
+const PAGE_SIZE = 24;
+
 const GENDER_OPTIONS = ["Hombre", "Mujer", "Unisex"] as const;
 
 // Products sold by Omnara itself have no business; they share this filter key.
@@ -63,6 +66,7 @@ export function CategoryFilters({
   const [selectedGenders, setSelectedGenders] = useState<string[]>([]);
   const [selectedSellers, setSelectedSellers] = useState<string[]>([]);
   const [sort, setSort] = useState<SortOption>("relevance");
+  const [shown, setShown] = useState(PAGE_SIZE);
 
   const genderOf = (product: Product) =>
     (product.attributes as Record<string, string> | null)?.genero ?? null;
@@ -246,9 +250,18 @@ export function CategoryFilters({
       </aside>
 
       <div className="grid grid-cols-2 content-start gap-4 sm:grid-cols-3 sm:gap-6">
-        {filtered.map((product, index) => (
+        {filtered.slice(0, shown).map((product, index) => (
           <ProductCard key={product.id} product={product} locale={locale} eager={index < 2} />
         ))}
+        {filtered.length > shown ? (
+          <button
+            type="button"
+            onClick={() => setShown(shown + PAGE_SIZE)}
+            className="col-span-full mx-auto h-11 border bg-card px-6 text-sm font-medium hover:bg-muted"
+          >
+            {locale === "en" ? "Show more" : "Ver más"}
+          </button>
+        ) : null}
         {filtered.length === 0 ? (
           <p className="col-span-full rounded-2xl border bg-card p-10 text-center text-sm text-muted-foreground">
             {locale === "en"

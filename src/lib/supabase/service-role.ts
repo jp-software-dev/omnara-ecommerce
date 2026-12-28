@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
+import { fetchWithTimeout } from "./fetch-timeout";
 
 /**
  * Bypasses RLS entirely. Only ever import this from trusted server-only code
@@ -16,6 +17,6 @@ export function createServiceRoleClient() {
   return createSupabaseClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     key,
-    { auth: { persistSession: false, autoRefreshToken: false } }
+    { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: fetchWithTimeout } }
   );
 }
