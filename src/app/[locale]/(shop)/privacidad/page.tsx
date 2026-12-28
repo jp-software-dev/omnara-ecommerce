@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/page-title";
 import { Link } from "@/i18n/navigation";
 import { LegalDocument, type LegalSection } from "@/components/shop/legal-document";
 
@@ -5,7 +6,7 @@ const ES: LegalSection[] = [
   {
     heading: "Quién es responsable y de qué se trata",
     paragraphs: [
-      "Omnara es un marketplace de demostración desarrollado como proyecto académico del IUEM, con fines educativos. El equipo del proyecto es responsable de los datos personales descritos en este aviso. Puedes contactarnos desde la página de Contacto.",
+      "Omnara es un marketplace de demostración desarrollado en el IUEM como proyecto de demostración. El equipo del proyecto es responsable de los datos personales descritos en este aviso. Puedes contactarnos desde la página de Contacto.",
       "Omnara no es una tienda real: ningún producto es real ni se vende realmente, y los pagos son simulados, sin ningún cobro real ni tarjeta. Por eso te recomendamos usar datos de ejemplo y no información personal que no quieras compartir.",
     ],
   },
@@ -23,7 +24,7 @@ const ES: LegalSection[] = [
   },
   {
     heading: "Para qué los usamos",
-    paragraphs: ["Solo para que el proyecto funcione y con fines educativos. No los usamos para publicidad ni con fines comerciales."],
+    paragraphs: ["Solo para que el proyecto funcione como demostración. No los usamos para publicidad ni con fines comerciales."],
     items: [
       "Crear y mantener tu cuenta y simular compras, envíos, devoluciones y reembolsos.",
       "Enviarte correos de demostración con tu comprobante (con un PDF de ejemplo), los avances de tu envío, recordatorios y avisos de devolución, cuando el envío de correos está configurado.",
@@ -50,7 +51,7 @@ const ES: LegalSection[] = [
   {
     heading: "Cuánto tiempo los conservamos",
     paragraphs: [
-      "Es un proyecto educativo: los datos se conservan mientras dure el proyecto y pueden borrarse en cualquier momento, por ejemplo al reiniciar la base de demostración o al terminar el curso. Como no hay ventas reales, los pedidos y pagos de esta plataforma no son operaciones comerciales reales.",
+      "Es un proyecto de demostración: los datos se conservan mientras dure el proyecto y pueden borrarse en cualquier momento, por ejemplo al reiniciar la base de demostración o al cerrar la demostración. Como no hay ventas reales, los pedidos y pagos de esta plataforma no son operaciones comerciales reales.",
     ],
   },
   {
@@ -72,7 +73,7 @@ const EN: LegalSection[] = [
   {
     heading: "Who is responsible and what this is about",
     paragraphs: [
-      "Omnara is a demonstration marketplace built as an academic project at IUEM, for educational purposes. The project team is responsible for the personal data described in this notice. You can reach us from the Contact page.",
+      "Omnara is a demonstration marketplace built at IUEM as a demo project. The project team is responsible for the personal data described in this notice. You can reach us from the Contact page.",
       "Omnara is not a real store: no product is real or actually sold, and payments are simulated, with no real charge and no card. For that reason we recommend using sample data and not personal information you don't want to share.",
     ],
   },
@@ -90,7 +91,7 @@ const EN: LegalSection[] = [
   },
   {
     heading: "What we use it for",
-    paragraphs: ["Only to make the project work and for educational purposes. We do not use it for advertising or commercial purposes."],
+    paragraphs: ["Only to make the project work as a demo. We do not use it for advertising or commercial purposes."],
     items: [
       "Creating and maintaining your account and simulating purchases, shipping, returns and refunds.",
       "Emailing you demonstration messages with your receipt (with a sample PDF), your shipment progress, reminders and return notices, when email sending is configured.",
@@ -117,7 +118,7 @@ const EN: LegalSection[] = [
   {
     heading: "How long we keep it",
     paragraphs: [
-      "This is an educational project: data is kept while the project lasts and may be deleted at any time, for example when the demo database is reset or the course ends. Because there are no real sales, the orders and payments on this platform are not real commercial operations.",
+      "This is a demo project: data is kept while the project lasts and may be deleted at any time, for example when the demo database is reset or the demo is shut down. Because there are no real sales, the orders and payments on this platform are not real commercial operations.",
     ],
   },
   {
@@ -135,6 +136,8 @@ const EN: LegalSection[] = [
   },
 ];
 
+export const generateMetadata = pageTitle("Aviso de privacidad", "Privacy notice");
+
 export default async function PrivacyPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const en = locale === "en";
@@ -145,8 +148,8 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
       updated={en ? "Last updated: November 12, 2026" : "Última actualización: 12 de noviembre de 2026"}
       notice={
         en
-          ? "Educational test project: no product is real or actually sold. Please use sample data."
-          : "Proyecto educativo de prueba: ningún producto es real ni se vende realmente. Usa datos de ejemplo."
+          ? "Demo project: no product is real or actually sold. Please use sample data."
+          : "Proyecto de demostración: ningún producto es real ni se vende realmente. Usa datos de ejemplo."
       }
       intro={
         en

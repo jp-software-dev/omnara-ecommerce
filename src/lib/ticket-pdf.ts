@@ -95,7 +95,7 @@ class Page {
 const COPY = {
   es: {
     title: "Comprobante de compra",
-    subtitle: "Omnara · proyecto educativo de demostración",
+    subtitle: "Omnara · proyecto de demostración",
     order: "Pedido",
     date: "Fecha",
     email: "Correo",
@@ -116,7 +116,7 @@ const COPY = {
   },
   en: {
     title: "Purchase receipt",
-    subtitle: "Omnara · educational demo project",
+    subtitle: "Omnara · demo project",
     order: "Order",
     date: "Date",
     email: "Email",

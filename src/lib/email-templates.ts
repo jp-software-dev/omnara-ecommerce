@@ -386,8 +386,8 @@ ${shipments ? `<p><strong>${en ? "Shipments" : "Envíos"}</strong></p><ul>${ship
 // Omnara is an educational demo: every email says so, so a test order can never be
 // mistaken for a real purchase when it lands in someone's inbox.
 const DEMO_NOTICE: Record<Locale, string> = {
-  es: "Omnara es un proyecto educativo de demostración: este pedido es de prueba, ningún producto es real y no se cobró ni se enviará nada.",
-  en: "Omnara is an educational demo project: this order is a test, no product is real and nothing was charged or will be shipped.",
+  es: "Omnara es un proyecto de demostración: este pedido es de prueba, ningún producto es real y no se cobró ni se enviará nada.",
+  en: "Omnara is a demo project: this order is a test, no product is real and nothing was charged or will be shipped.",
 };
 
 export function renderEmail(template: string, locale: Locale, payload: Payload): RenderedEmail | null {

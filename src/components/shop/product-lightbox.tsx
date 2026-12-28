@@ -2,6 +2,7 @@
 
 import { useEffect, useCallback } from "react";
 import Image from "next/image";
+import { useLocale } from "next-intl";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +21,7 @@ export function ProductLightbox({
   onClose: () => void;
   onNavigate: (index: number) => void;
 }) {
+  const en = useLocale() === "en";
   const total = images.length;
   const current = images[index];
 
@@ -62,7 +64,7 @@ export function ProductLightbox({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Cerrar"
+          aria-label={en ? "Close" : "Cerrar"}
           className="flex size-10 items-center justify-center rounded-full border border-border bg-muted text-foreground transition-colors hover:bg-brand-gradient hover:text-white sm:size-11"
         >
           <X className="size-5" />
@@ -74,7 +76,7 @@ export function ProductLightbox({
           <button
             type="button"
             onClick={goPrev}
-            aria-label="Imagen anterior"
+            aria-label={en ? "Previous image" : "Imagen anterior"}
             className="absolute left-1 top-1/2 z-10 flex size-12 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-lg transition-all hover:scale-105 hover:bg-brand-gradient hover:text-white active:scale-95 sm:left-4 sm:size-14"
           >
             <ChevronLeft className="size-6 sm:size-7" />
@@ -97,7 +99,7 @@ export function ProductLightbox({
           <button
             type="button"
             onClick={goNext}
-            aria-label="Siguiente imagen"
+            aria-label={en ? "Next image" : "Siguiente imagen"}
             className="absolute right-1 top-1/2 z-10 flex size-12 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-lg transition-all hover:scale-105 hover:bg-brand-gradient hover:text-white active:scale-95 sm:right-4 sm:size-14"
           >
             <ChevronRight className="size-6 sm:size-7" />
@@ -112,7 +114,7 @@ export function ProductLightbox({
               key={image.url}
               type="button"
               onClick={() => onNavigate(i)}
-              aria-label={`Ver imagen ${i + 1}`}
+              aria-label={en ? `View image ${i + 1}` : `Ver imagen ${i + 1}`}
               className={cn(
                 "relative size-12 shrink-0 overflow-hidden rounded-md border transition-colors sm:size-14",
                 i === index ? "border-transparent ring-2 ring-brand-purple" : "border-border opacity-70 hover:opacity-100"

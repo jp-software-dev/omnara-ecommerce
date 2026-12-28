@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useLocale } from "next-intl";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProductLightbox } from "@/components/shop/product-lightbox";
@@ -18,6 +19,7 @@ export function ProductGallery({
   badge?: string;
 }) {
   const sorted = [...images].sort((a, b) => a.position - b.position);
+  const en = useLocale() === "en";
   const [active, setActive] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const current = sorted[active];
@@ -48,7 +50,7 @@ export function ProductGallery({
           <button
             type="button"
             onClick={() => setLightboxOpen(true)}
-            aria-label={`Ampliar imagen de ${productName}`}
+            aria-label={en ? `Zoom image of ${productName}` : `Ampliar imagen de ${productName}`}
             className="absolute inset-0 size-full cursor-zoom-in"
           >
             <Image
@@ -79,7 +81,7 @@ export function ProductGallery({
             <button
               type="button"
               onClick={goPrev}
-              aria-label="Imagen anterior"
+              aria-label={en ? "Previous image" : "Imagen anterior"}
               className="absolute top-1/2 left-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/85 text-foreground opacity-0 shadow-md backdrop-blur transition-opacity duration-200 group-hover:opacity-100"
             >
               <ChevronLeft className="size-5" />
@@ -87,7 +89,7 @@ export function ProductGallery({
             <button
               type="button"
               onClick={goNext}
-              aria-label="Siguiente imagen"
+              aria-label={en ? "Next image" : "Siguiente imagen"}
               className="absolute top-1/2 right-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-background/85 text-foreground opacity-0 shadow-md backdrop-blur transition-opacity duration-200 group-hover:opacity-100"
             >
               <ChevronRight className="size-5" />
@@ -104,7 +106,7 @@ export function ProductGallery({
               type="button"
               onClick={() => setActive(index)}
               onMouseEnter={() => setActive(index)}
-              aria-label={`${productName} — vista ${index + 1}`}
+              aria-label={`${productName} — ${en ? "view" : "vista"} ${index + 1}`}
               aria-current={index === active}
               className={cn(
                 "relative size-20 shrink-0 overflow-hidden rounded-xl border-2 bg-muted transition-all sm:size-24",
@@ -121,8 +123,10 @@ export function ProductGallery({
 
       {total > 0 ? (
         <p className="text-xs text-muted-foreground">
-          {total} {total === 1 ? "fotografía" : "fotografías"} · El color puede variar
-          ligeramente según tu pantalla.
+          {total}{" "}
+          {en
+            ? `${total === 1 ? "photo" : "photos"} · Colors may look slightly different on your screen.`
+            : `${total === 1 ? "fotografía" : "fotografías"} · El color puede variar ligeramente según tu pantalla.`}
         </p>
       ) : null}
 

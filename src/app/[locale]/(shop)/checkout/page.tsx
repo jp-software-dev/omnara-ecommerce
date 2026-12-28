@@ -102,12 +102,14 @@ export default function CheckoutPage({
   // Each store's own shipping cost and estimated delivery window (calculated on the server).
   const [storeInfo, setStoreInfo] = useState<Record<string, StoreShippingInfo>>({});
   const vendorKey = [...new Set(items.map((item) => item.vendorId ?? ""))].sort().join(",");
+  // `vendorKey` es "" tanto con el carrito aún sin cargar como con solo la tienda oficial:
+  // por eso también depende de que ya haya artículos.
+  const hasItems = items.length > 0;
   useEffect(() => {
-    if (!vendorKey && items.length === 0) return;
+    if (!hasItems) return;
     const ids = vendorKey.split(",").map((id) => id || null);
     getStoreShippingInfo(ids).then(setStoreInfo);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the vendor set is what matters
-  }, [vendorKey]);
+  }, [vendorKey, hasItems]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });

@@ -1,4 +1,7 @@
+import { pageTitle } from "@/lib/page-title";
 import { ContactForm } from "@/components/shop/contact-form";
+
+export const generateMetadata = pageTitle("Contacto", "Contact");
 
 export default async function ContactPage({
   params,

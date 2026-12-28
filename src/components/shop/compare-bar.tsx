@@ -1,7 +1,7 @@
 "use client";
 
 import { Scale, X } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { MAX_COMPARE, useCompareHydrated, useCompareStore } from "@/stores/compare-store";
 
@@ -10,8 +10,11 @@ export function CompareBar({ locale }: { locale: string }) {
   const ids = useCompareStore((state) => state.ids);
   const clear = useCompareStore((state) => state.clear);
   const en = locale === "en";
+  const pathname = usePathname();
 
-  if (!hydrated || ids.length === 0) return null;
+  // En estas pantallas la barra taparía el contenido y no aporta nada.
+  const hidden = ["/comparar", "/carrito", "/checkout"].some((path) => pathname.startsWith(path));
+  if (!hydrated || hidden || ids.length === 0) return null;
 
   const canCompare = ids.length >= 2;
 

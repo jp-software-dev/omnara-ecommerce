@@ -107,8 +107,8 @@ export function ticketShipmentStatus(status: string, locale: Locale): string {
 }
 
 export const TICKET_NOTICE: Record<Locale, string> = {
-  es: "COMPROBANTE DE EJEMPLO. Omnara es un proyecto educativo de demostración: este documento no es una factura fiscal, no se realizó ningún cargo y ningún producto es real ni se vende realmente.",
-  en: "SAMPLE RECEIPT. Omnara is an educational demo project: this document is not a tax invoice, no charge was made and no product is real or actually sold.",
+  es: "COMPROBANTE DE EJEMPLO. Omnara es un proyecto de demostración: este documento no es una factura fiscal, no se realizó ningún cargo y ningún producto es real ni se vende realmente.",
+  en: "SAMPLE RECEIPT. Omnara is a demo project: this document is not a tax invoice, no charge was made and no product is real or actually sold.",
 };
 
 export function ticketFilename(ticket: Ticket): string {
