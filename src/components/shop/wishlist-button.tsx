@@ -54,18 +54,20 @@ export function WishlistButton({
       return;
     }
 
-    if (isFavorite) {
-      await supabase
-        .from("wishlists")
-        .delete()
-        .eq("product_id", productId)
-        .eq("user_id", user.id);
-      useWishlistStore.getState().setFavorite(productId, false);
-    } else {
-      await supabase.from("wishlists").insert({ product_id: productId, user_id: user.id });
-      useWishlistStore.getState().setFavorite(productId, true);
+    // El corazón cambia al instante; si la base rechaza el cambio, se revierte.
+    const next = !isFavorite;
+    useWishlistStore.getState().setFavorite(productId, next);
+    if (next) {
       setPop(true);
       setTimeout(() => setPop(false), 280);
+    }
+    const { error } = next
+      ? await supabase.from("wishlists").insert({ product_id: productId, user_id: user.id })
+      : await supabase.from("wishlists").delete().eq("product_id", productId).eq("user_id", user.id);
+    // 23505: ya estaba guardado, así que el corazón lleno es correcto.
+    if (error && error.code !== "23505") {
+      useWishlistStore.getState().setFavorite(productId, !next);
+      toast.error(en ? "Couldn't update your wishlist." : "No se pudo actualizar tus favoritos.");
     }
     setLoading(false);
   }
@@ -83,7 +85,7 @@ export function WishlistButton({
       <button
         type="button"
         onClick={toggle}
-        disabled={loading}
+        aria-busy={loading}
         // the visible text ("Guardar"/"Saved") is the accessible name; a different aria-label would not match it
         aria-pressed={isFavorite}
         className={cn(
@@ -107,7 +109,7 @@ export function WishlistButton({
     <button
       type="button"
       onClick={toggle}
-      disabled={loading}
+      aria-busy={loading}
       aria-label={label}
       aria-pressed={isFavorite}
       className={cn(

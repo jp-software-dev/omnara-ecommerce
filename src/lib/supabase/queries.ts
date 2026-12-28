@@ -1,6 +1,7 @@
 import { matchesSearch } from "@/lib/search-match";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/current-user";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Database } from "@/lib/supabase/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -485,11 +486,9 @@ export type ReviewEligibility = "anonymous" | "already_reviewed" | "not_purchase
 // same rule on insert (reviews_insert_buyers); this only decides what to show.
 // Both lookups go through RLS: a user can read their own orders and public reviews.
 export async function getReviewEligibility(productId: string): Promise<ReviewEligibility> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return "anonymous";
+  const supabase = await createClient();
 
   const [{ data: existing }, { data: purchases }] = await Promise.all([
     supabase
@@ -686,11 +685,9 @@ async function getProductsByBusinessCore(client: SupabaseClient<Database>, vendo
 }
 
 export async function getMyBusiness() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return null;
+  const supabase = await createClient();
 
   const { data, error } = await supabase
     .from("businesses")
@@ -715,11 +712,9 @@ export async function getBusinessFollowersCount(businessId: string) {
 
 // Whether the visitor is signed in and already follows the store (RLS: own rows only).
 export async function getFollowState(businessId: string) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return { signedIn: false, following: false };
+  const supabase = await createClient();
 
   const { data } = await supabase
     .from("business_follows")
@@ -753,11 +748,9 @@ export async function getBusinessResponseHours(ownerId: string): Promise<number 
 
 // The signed-in user's most recent seller application (RLS: own rows only).
 export async function getMySellerApplication() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return null;
+  const supabase = await createClient();
 
   const { data, error } = await supabase
     .from("seller_applications")
@@ -927,11 +920,9 @@ export async function getProductQuestions(productId: string) {
 
 // The signed-in visitor and their role, or null. One cheap profile lookup.
 export async function getViewer() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) return null;
+  const supabase = await createClient();
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   return { id: user.id, role: (profile?.role ?? "customer") as "admin" | "vendor" | "customer" };
 }

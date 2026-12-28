@@ -219,14 +219,18 @@ export function Showcase3D({
     };
   }, [bodies]);
 
-  // Sin reproducción automática cuando se pide reducir el movimiento.
+  // Con las animaciones del sistema apagadas el anillo no gira: cada cambio entra con un fundido.
+  // El avance automático sigue activo y el botón de pausa lo detiene.
+  const firstFront = useRef(true);
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => reduced.matches && setPlaying(false);
-    sync();
-    reduced.addEventListener("change", sync);
-    return () => reduced.removeEventListener("change", sync);
-  }, []);
+    if (firstFront.current) {
+      firstFront.current = false;
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      stageRef.current?.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 600, easing: "ease-out" });
+    }
+  }, [frontBody]);
 
   // Avance cada 5 s; se detiene con el puntero o el foco encima, fuera de pantalla o en otra pestaña.
   const running = playing && !held;

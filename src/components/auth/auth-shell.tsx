@@ -60,8 +60,8 @@ export async function AuthShell({ children }: { children: React.ReactNode }) {
 
         <p className="text-xs text-white/50">
           {es
-            ? "Proyecto educativo de demostración: ningún producto es real."
-            : "Educational demo project: no product is real."}
+            ? "Proyecto de demostración. Ningún producto real se vende realmente."
+            : "Demo project. No real product is actually sold."}
         </p>
       </aside>
 

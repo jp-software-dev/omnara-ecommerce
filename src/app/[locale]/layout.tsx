@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { getMessages } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -22,11 +23,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: "Omnara — todo en un solo lugar",
-  description: "Omnara: plataforma de e-commerce multi-categoría.",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const en = locale === "en";
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: en ? "Omnara — everything in one place" : "Omnara — todo en un solo lugar",
+    description: en ? "Omnara: a multi-category e-commerce platform." : "Omnara: plataforma de e-commerce multi-categoría.",
+  };
+}
 
 export default async function LocaleLayout({
   children,
@@ -53,6 +58,8 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <Providers usdExchangeRate={appSettings.usd_exchange_rate}>{children}</Providers>
         </NextIntlClientProvider>
+        {/* Solo en Vercel: fuera de ahí el script no existe. */}
+        {process.env.VERCEL ? <SpeedInsights /> : null}
       </body>
     </html>
   );

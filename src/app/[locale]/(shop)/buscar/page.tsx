@@ -5,18 +5,24 @@ import { CATALOG_FILTERS, matchesCatalogFilter, parseCatalogFilter } from "@/lib
 import { getCachedSearchProducts } from "@/lib/supabase/queries";
 import { cn } from "@/lib/utils";
 
+// Resultados por página: solo se envían al navegador las tarjetas de la página actual.
+const PAGE_SIZE = 24;
+
 export default async function SearchPage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ q?: string; filtro?: string }>;
+  searchParams: Promise<{ q?: string; filtro?: string; pagina?: string }>;
 }) {
   const { locale } = await params;
-  const { q = "", filtro } = await searchParams;
+  const { q = "", filtro, pagina } = await searchParams;
   const filter = parseCatalogFilter(filtro);
   const found = await getCachedSearchProducts(q);
   const products = found.filter((product) => matchesCatalogFilter(product, filter));
+  const pages = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
+  const page = Math.min(pages, Math.max(1, Math.trunc(Number(pagina)) || 1));
+  const visible = products.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const countFor = (key: (typeof CATALOG_FILTERS)[number] | null) =>
     found.filter((product) => matchesCatalogFilter(product, key)).length;
 
@@ -44,6 +50,12 @@ export default async function SearchPage({
     const text = query.toString();
     return text ? `/buscar?${text}` : "/buscar";
   };
+
+  const pageHref = (n: number) => {
+    const base = chipHref(filter);
+    return n === 1 ? base : `${base}${base.includes("?") ? "&" : "?"}pagina=${n}`;
+  };
+  const pageLink = "rounded-lg border bg-card px-4 py-2 text-sm font-medium hover:bg-muted";
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 md:py-10">
@@ -80,11 +92,29 @@ export default async function SearchPage({
         </div>
       ) : (
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
-          {products.map((product, index) => (
+          {visible.map((product, index) => (
             <ProductCard key={product.id} product={product} locale={locale} eager={index < 2} />
           ))}
         </div>
       )}
+
+      {pages > 1 ? (
+        <nav aria-label={en ? "Pagination" : "Paginación"} className="mt-10 flex items-center justify-center gap-4">
+          {page > 1 ? (
+            <Link href={pageHref(page - 1)} className={pageLink}>
+              {en ? "Previous" : "Anterior"}
+            </Link>
+          ) : null}
+          <span className="text-sm text-muted-foreground tabular-nums">
+            {en ? "Page" : "Página"} {page} {en ? "of" : "de"} {pages}
+          </span>
+          {page < pages ? (
+            <Link href={pageHref(page + 1)} className={pageLink}>
+              {en ? "Next" : "Siguiente"}
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
     </main>
   );
 }
