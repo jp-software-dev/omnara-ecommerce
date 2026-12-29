@@ -134,7 +134,8 @@ export function Showcase3D({
           bottom = 40 + 22 * Math.max(0, k);
           scale = k < 0 ? 1 - 0.14 * k : Math.pow(0.76, k);
           opacity = k < 0 ? clamp(1 + 1.05 * k, 0, 1) : k <= 3 ? 1 - 0.13 * k : Math.max(0, 0.61 * (4 - k));
-          blur = Math.min(Math.abs(k) * 1.2, 3.2);
+          // Sin desenfoque: recalcularlo en cada cuadro atora los teléfonos.
+          blur = 0;
           turn = -clamp(k, -1, 2) * 9;
         } else {
           // Escritorio: anillo 3D.
@@ -196,6 +197,8 @@ export function Showcase3D({
       state.width = stage!.clientWidth;
       state.height = stage!.clientHeight;
       const phone = state.width < 600;
+      // En el teléfono no hay giro de entrada: la foto del frente ya se ve desde el servidor.
+      if (phone && state.cur < 0 && state.target === 0) state.cur = 0;
       const cardH = phone
         ? Math.min(state.height - 64, (state.width * 0.62) / 0.75)
         : Math.min((state.height - 52) / 1.08, (state.width * 0.36) / 0.75);
@@ -412,7 +415,7 @@ export function Showcase3D({
                     alt={item.pieces[0]?.name ?? item.name}
                     fill
                     sizes="(min-width: 750px) 420px, 62vw"
-                    loading={body === 0 ? "eager" : "lazy"}
+                    loading={body === 0 || body === bodies - 1 ? "eager" : "lazy"}
                     fetchPriority={body === 0 ? "high" : "auto"}
                     placeholder="blur"
                     blurDataURL={BLUR_DATA_URL}

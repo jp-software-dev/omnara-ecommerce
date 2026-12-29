@@ -304,6 +304,19 @@
   .sc3d__foot { padding: 8px 20px 16px; }
 }
 
+/* Teléfono: la foto del frente se pinta antes de que cargue JavaScript (la posición
+   coincide con la que luego fija el componente) y sin desenfoques animados. */
+@media (max-width: 599px) {
+  .sc3d__body:first-child:not([style*="transform"]) {
+    height: min(calc(100% - 64px), 82.7vw);
+    transform: translate3d(40vw, -40px, 0) translateX(-50%);
+    opacity: 1;
+  }
+  .sc3d__sweep { display: none; }
+  @keyframes sc3d-intro { from { opacity: 0; translate: 0 22px; } }
+  @keyframes sc3d-item { from { opacity: 0; translate: 0 26px; } }
+}
+
 @media (max-width: 420px) {
   .sc3d__tick-label { display: none; }
 }
