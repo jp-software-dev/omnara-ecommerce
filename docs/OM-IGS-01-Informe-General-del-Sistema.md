@@ -12,17 +12,17 @@ Este documento da una visión general de Omnara: sus características, funcional
 | **CENTRO DE FORMACIÓN** | IUEM (materias *Comercio Electrónico* e *Ingeniería de Software I*) |
 | **ÁREA** | Comercio electrónico y desarrollo web |
 | **AÑO** | 2026 |
-| **VERSIÓN DEL DOCUMENTO** | 1.2 (27/12/2026) |
+| **VERSIÓN DEL DOCUMENTO** | 1.3 (28/12/2026) |
 | **REPOSITORIO** | https://github.com/jp-software-dev/omnara-ecommerce |
 | **DEMO EN VIVO** | https://omnara-ecommerce.vercel.app |
 
-**Logo.** Un cuadrado de esquinas redondeadas en el color de acento (verde esmeralda en tema claro, lima en tema oscuro) con el ícono de una bolsa de compras y el nombre «Omnara» en letra seminegrita.
+**Logo.** Un cuadrado en color tinta con el ícono de una bolsa de compras y el nombre «OMNARA» en mayúsculas espaciadas.
 
 ## 1. Introducción
 
 Omnara es un **marketplace**: en lugar de vender una sola empresa, venden muchas tiendas independientes dentro de un mismo sitio. Esas tiendas pueden ser **negocios formales** (perfil *profesional*) o **personas que venden de forma ocasional** (perfil *particular*). Quien compra encuentra todo en un solo lugar, ve quién vende cada producto, paga una sola vez y recibe cada paquete por separado, con su propio seguimiento.
 
-Se venden productos nuevos y de segunda mano en cinco categorías (ropa, calzado, electrónica, accesorios y hogar). El sitio está en español e inglés, muestra precios en pesos mexicanos (con vista en dólares), tiene tema claro y oscuro y se adapta a celular y computadora.
+Se venden productos nuevos y de segunda mano en cinco categorías (ropa, calzado, electrónica, accesorios y hogar). El sitio está en español e inglés, muestra precios en pesos mexicanos (con vista en dólares), tiene un diseño editorial claro con carrusel 3D y se adapta a celular y computadora.
 
 > **Proyecto de demostración.** En Omnara **ningún producto es real y no se vende nada**. Los pedidos se crean y se les da seguimiento, pero no se cobra dinero ni se envía nada físico. El cliente de Stripe rechaza cualquier clave que no sea de prueba, de modo que no puede procesar un cargo real.
 
@@ -222,6 +222,8 @@ flowchart LR
 | Carrito guardado en la base de datos | Listo |
 | Rediseño editorial con carrusel 3D | Publicado el 27/12/2026 (sustituye al estilo visual «Nexo») |
 | Mejoras de rendimiento y observabilidad | Publicadas el 27/12/2026 (ver OM-ARQ-01, sección 10) |
+| Catálogo de ejemplo (ofertas, segunda mano y fotos) | Publicado el 28/12/2026 |
+| Velocidad del carrusel en celular y correcciones de la confirmación de compra | Publicadas el 28/12/2026 |
 | Textos en inglés | Parciales: nueve secciones viven en `src/messages/*.json`; el resto sigue en el propio componente (ver [OM-ARQ-01](OM-ARQ-01-Arquitectura.md) §5) |
 
 ## 12. Supuestos

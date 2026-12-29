@@ -1,10 +1,10 @@
 # OMNARA
 
-### Plan y resultados de pruebas · Versión 1.2
+### Plan y resultados de pruebas · Versión 1.3
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 27/12/2026 | 1.2 |
+| Juan Pablo Mercado | NA (No aplica) | 28/12/2026 | 1.3 |
 
 ## 1. Estrategia
 
@@ -122,18 +122,71 @@ Lighthouse móvil en producción, antes y después de cargar Supabase solo cuand
 
 El objetivo de LCP menor a 2.5 s todavía no se cumple.
 
-## 7. Límites conocidos de la cobertura
+## 7. Verificación del 27/12/2026 (rediseño 3D y rendimiento)
 
-- No hay pruebas e2e de compra completa.
+Sobre la compilación de producción en local:
+
+- 210 pruebas unitarias y 35 de extremo a extremo: todas pasan.
+- Recorrido en navegador: agregar al carrito, cambiar cantidad y quitar; comparar dos productos y descartar; búsqueda, filtros y página 2; cambio de idioma; guardar y quitar un favorito con sesión; giro automático del carrusel con animaciones apagadas. Todo correcto y sin errores de consola.
+- Celular de 360 px con red limitada (1.6 Mbps) y procesador 4 veces más lento: LCP de inicio 4.9 s, categoría 2.9 s y producto 1.1 s (este último con recursos ya en caché). Es una medición de laboratorio, no comparable con la de Lighthouse de la sección 6.
+- Corregido: desplazamiento horizontal en celular en el encabezado y en la ficha de producto.
+
+No se probó una compra completa.
+
+### QA en el sitio publicado (27/12/2026)
+
+Recorrido como visitante en Chrome. Errores encontrados y corregidos ([PR 160](https://github.com/jp-software-dev/omnara-ecommerce/pull/160)):
+
+| Error | Corrección |
+| --- | --- |
+| Al abrir o recargar el checkout no aparecía la fecha de entrega | Vuelve a consultar cuando el carrito termina de cargar |
+| La página 404 salía negra, en inglés y sin menú | Página propia en los dos idiomas |
+| Textos en español en la galería en inglés | Traducidos |
+| `/comparar` ignoraba la selección guardada y la barra tapaba contenido | Carga la selección; la barra se oculta en carrito, checkout y comparación |
+
+Los datos de ejemplo (Ofertas, Segunda mano, fotos y descripciones) se corrigieron el 28/12/2026. Siguen pendientes las pruebas con sesión en producción y en teléfonos físicos.
+
+## 8. Límites conocidos de la cobertura
+
+- No hay pruebas e2e de compra completa (la del 28/12 se hizo con un guion aparte).
 - Las e2e no corren en CI hasta configurar las variables de Supabase del repositorio; las que usan sesión necesitan cuentas de prueba locales.
 - El segundo factor no se ha probado con un teléfono real.
 - No se miden porcentajes de cobertura de código.
-- El webhook y la cotización de Stripe tienen pruebas unitarias y SQL, pero no se han probado contra Stripe (ver OM-ERS-01, NI-09).
+- El pago con Stripe tiene pruebas SQL, pero no se ha ejercitado contra Stripe en modo de prueba (ver OM-ERS-01, NI-09).
 
-## Verificación del 27/12/2026 (rediseño 3D, rendimiento y QA)
+## 9. Verificación del 28/12/2026 (celular, compra y diseño adaptable)
 
-- 210 pruebas unitarias y 35 de extremo a extremo en local: todas pasan.
-- Celular de 360 px con red y procesador limitados: LCP de inicio 4.9 s, categoría 2.9 s y producto 1.1 s (con recursos en caché). Es una medición de laboratorio.
-- QA como visitante en el sitio publicado. Corregido en el PR 160: fecha de entrega al abrir el checkout, página 404, galería en inglés y comparador.
-- No se probó una compra completa.
-- Pendiente: datos de ejemplo (Ofertas y Segunda mano vacías, algunas fotos o descripciones que no corresponden), pruebas con sesión en producción y en teléfonos físicos.
+Los cambios de código de esta sección se **publicaron el 28/12/2026** ([PR 164](https://github.com/jp-software-dev/omnara-ecommerce/pull/164)). Después de publicar se repitió la compra simulada en producción (sin aviso `NEXT_REDIRECT` y con la confirmación ajustada a 390 px) y se revisaron inicio, categoría, ficha, búsqueda y carrito en celular, tablet y computadora.
+
+### Velocidad en celular
+
+Playwright a 390 px, procesador 4 veces más lento y red de 1.6 Mbps con 150 ms, mediana de 5 cargas, compilación de producción en local:
+
+| Página | LCP antes | LCP después | Bloqueo antes | Bloqueo después | CLS |
+| --- | --- | --- | --- | --- | --- |
+| Inicio | 4.2 s | 2.1 s | 1.08 s | 1.06 s | 0 |
+| Categoría Ropa | 4.3 s | 1.8 s | 1.04 s | 1.05 s | 0 |
+
+La foto principal se pinta antes; el tiempo de bloqueo (JavaScript y estilos) **no mejoró**. Lighthouse móvil en producción antes del cambio: inicio 77 (LCP 3.5 s), producto 81 (3.3 s), categoría 71 (3.9 s), búsqueda 81 (3.2 s).
+
+Lighthouse móvil en producción **después** de publicar, mediana de 3 corridas: inicio 85 (LCP 3.1 s, bloqueo 0.37 s) y categoría 78 (LCP 3.7 s, bloqueo 0.42 s). La mejora real es menor que la de laboratorio y el LCP **sigue por encima de 2.5 s**.
+
+### Compra de principio a fin (sitio publicado)
+
+Pedido simulado como invitado desde un tamaño de celular: ficha, carrito, dirección, revisión, confirmación y comprobante en PDF. En la base quedó pagado, con un artículo y un envío confirmado. Encontró tres errores, corregidos en la rama:
+
+| Error | Corrección |
+| --- | --- |
+| Aparecía el aviso `NEXT_REDIRECT` al pagar | La redirección ya no se trata como fallo |
+| La confirmación se desbordaba en celular | La cuadrícula y los estados del pedido se ajustan al ancho |
+| El comprobante mostraba la fecha del día siguiente | La fecha usa la hora de México |
+
+El arreglo del desborde se comprobó aplicándolo sobre la página publicada (360 y 390 px). En local no se puede abrir una confirmación porque falta la clave de servicio.
+
+### Diseño adaptable (compilación local)
+
+Recorrido de las páginas públicas en 360×740, 390×844, 768×1024, 1024×768, 1440×900 y 1920×1080 (inglés en 360 y 1440): sin desbordes, imágenes rotas ni errores de consola. En tablet el menú secundario se partía en dos líneas y se corrigió.
+
+### Pruebas automáticas
+
+`lint`, `typecheck`, 210 unitarias y compilación: pasan. Extremo a extremo: 33 de 35 pasaron en la primera corrida; las 2 restantes (inicio de sesión de cliente y pantallas del vendedor, una por tiempo de espera) pasaron al repetir sus archivos.
