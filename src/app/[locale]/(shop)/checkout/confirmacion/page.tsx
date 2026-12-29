@@ -123,7 +123,7 @@ export default async function CheckoutConfirmationPage({
         <DemoBanner locale={locale} simulated={isDemo} />
       </div>
 
-      <div className={cn("mt-8", isDemo && "grid items-start gap-8 lg:grid-cols-[1fr_380px]")}>
+      <div className={cn("mt-8", isDemo && "grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]")}>
         {isDemo ? (
           <div className="space-y-4">
             <ShipmentTracker shipments={tracking} locale={locale} token={token} />

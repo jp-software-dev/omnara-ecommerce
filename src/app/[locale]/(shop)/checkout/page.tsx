@@ -2,6 +2,7 @@
 
 import { use, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import { unstable_rethrow } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowRight, Lock, PackageCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -310,6 +311,8 @@ export default function CheckoutPage({
         demoAddress: demoPayments && addressId === null ? demoAddr : undefined,
       });
     } catch (error) {
+      // La redirección a la confirmación llega como excepción: no es un fallo.
+      unstable_rethrow(error);
       setLoading(false);
       toast.error(
         error instanceof Error ? error.message : L("No se pudo iniciar el pago.", "Couldn't start the payment.")
