@@ -120,7 +120,7 @@ export async function Header({ locale }: { locale: string }) {
 
       {/* Fila 2: navegación (solo escritorio) */}
       <nav className="hidden border-t md:block">
-        <div className="mx-auto flex h-11 max-w-7xl items-center gap-1 px-4">
+        <div className="mx-auto flex h-11 max-w-7xl items-center px-2 whitespace-nowrap lg:gap-1 lg:px-4">
           <Link
             href="/buscar"
             className="mr-2 inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold hover:bg-muted"

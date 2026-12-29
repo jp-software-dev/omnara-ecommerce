@@ -25,7 +25,7 @@ export function OrderStatusStepper({ status, locale }: { status: string; locale:
   const currentIndex = STEPS.indexOf(status as (typeof STEPS)[number]);
 
   return (
-    <ol className="flex items-center gap-2">
+    <ol className="flex flex-wrap items-center gap-2">
       {STEPS.map((step, index) => {
         const label = STEP_LABELS[step][locale === "en" ? "en" : "es"];
         const done = index <= currentIndex;
