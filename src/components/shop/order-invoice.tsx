@@ -80,7 +80,7 @@ export function OrderInvoice({
         <p className="text-xs text-muted-foreground">{t.orderNumber}</p>
         <p className="font-mono text-lg font-semibold text-brand-strong">{order.order_number}</p>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          {new Date(order.created_at).toLocaleDateString(locale === "en" ? "en-US" : "es-MX")}
+          {new Date(order.created_at).toLocaleDateString(locale === "en" ? "en-US" : "es-MX", { timeZone: "America/Mexico_City" })}
         </p>
       </div>
 
