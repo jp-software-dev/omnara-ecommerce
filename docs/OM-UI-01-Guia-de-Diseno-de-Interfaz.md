@@ -1,10 +1,10 @@
 # OMNARA
 
-### Guía de diseño de interfaz · Versión 1.2
+### Guía de diseño de interfaz · Versión 1.3
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 27/12/2026 | 1.2 |
+| Juan Pablo Mercado | NA (No aplica) | 28/12/2026 | 1.3 |
 
 La interfaz usa un estilo **editorial de pasarela** (blanco, tinta y líneas finas) con un **carrusel 3D** como pieza principal del catálogo. Se aplica a la tienda, la cuenta y el panel. Los valores salen de `src/app/globals.css`; si difieren, manda el código.
 
@@ -36,7 +36,7 @@ La interfaz usa un estilo **editorial de pasarela** (blanco, tinta y líneas fin
 
 ## 4. Tipografía
 
-Inter para títulos y texto (los `h1` y `h2` principales en peso 400) y Geist Mono para números técnicos. Se sirven desde el propio dominio con `next/font`.
+Inter para títulos y texto (los `h1` y `h2` principales en peso 400) y Geist Mono para números técnicos. Se sirven desde el propio dominio con `next/font`; Geist Mono no se precarga.
 
 ## 5. Movimiento
 
@@ -70,8 +70,26 @@ Primitivos en `src/components/ui/` (shadcn/ui sobre Base UI). Piezas propias: `s
 
 - Objetivo **WCAG 2.1 AA** con axe-core sobre las páginas públicas (`e2e/a11y.spec.ts`).
 - El carrusel tiene botón de pausa, flechas y marcadores con nombre.
+- Esqueletos de carga anunciados a lectores de pantalla.
 - No se ha hecho revisión manual con lector de pantalla.
 
-## 9. Responsive, idioma y tono
+## 9. Responsive
 
-Tailwind CSS v4, comprobado en 360 px (falta probar en teléfonos físicos). `/es` y `/en`, también en el título de la pestaña; MXN por defecto y USD. Lenguaje sencillo; el pie dice: «Proyecto de demostración. Ningún producto real se vende realmente.»
+Tailwind CSS v4. Revisado el 28/12/2026 en 360×740, 390×844, 768×1024, 1024×768, 1440×900 y 1920×1080 (ver OM-PRU-01, sección 9); falta probar en teléfonos físicos.
+
+| Ancho | Comportamiento |
+| --- | --- |
+| Menos de 600 px | Carrusel en fila diagonal sin desenfoque; la foto principal se pinta desde el primer momento |
+| Desde 768 px | Menú secundario en una sola línea y barra de búsqueda en el encabezado |
+| Computadora | Carrusel 3D con el panel de productos al lado |
+
+El sitio se puede agregar a la pantalla de inicio; no funciona sin conexión.
+
+## 10. Idioma y moneda
+
+- `/es` y `/en`, también en el título de la pestaña y la descripción; el texto de la base es JSONB `{es, en}`.
+- MXN por defecto y USD con una sola tasa de cambio.
+
+## 11. Tono de los textos
+
+Lenguaje sencillo. El pie dice: «Proyecto de demostración. Ningún producto real se vende realmente.»

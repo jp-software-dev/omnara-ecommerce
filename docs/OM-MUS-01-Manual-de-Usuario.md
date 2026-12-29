@@ -1,6 +1,6 @@
 # OMNARA
 
-### Manual de usuario · Versión 1.2
+### Manual de usuario · Versión 1.3 (28/12/2026)
 
 Cómo se usa Omnara, escrito en lenguaje sencillo para quien compra, quien vende y quien administra. Los términos están en el glosario de [OM-IGS-01](OM-IGS-01-Informe-General-del-Sistema.md) §13.
 
@@ -9,7 +9,7 @@ Cómo se usa Omnara, escrito en lenguaje sencillo para quien compra, quien vende
 # Parte A · Para quien compra
 
 ## A.1 Entrar al sitio
-Abre el sitio; te lleva a `/es` (español). Con el selector del encabezado cambias a inglés, de pesos (MXN) a dólares (USD) y entre tema claro y oscuro. Puedes recorrer y comprar **sin cuenta**; se pide cuenta para reseñar, preguntar, ver tus pedidos o vender.
+Abre el sitio; te lleva a `/es` (español). Con el selector del encabezado cambias a inglés y de pesos (MXN) a dólares (USD). Puedes recorrer y comprar **sin cuenta**; se pide cuenta para reseñar, preguntar, ver tus pedidos o vender.
 
 **Instalar el sitio:** desde el menú del navegador puedes usar «Instalar» o «Agregar a la pantalla de inicio»; necesita conexión a internet.
 
@@ -34,8 +34,8 @@ Al cambiarla se cierran tus sesiones en otros dispositivos.
 1. **Agregar al carrito:** elige talla y color y agrega. Si tienes sesión, tu carrito se guarda y te sigue a otros dispositivos; si lo armaste como invitado, se suma al guardado al iniciar sesión (sin pasar de las existencias).
 2. **Carrito (`/carrito`):** tus productos aparecen agrupados por vendedor. Si un precio o las existencias cambiaron, verás un aviso con un botón para actualizar; **siempre se cobra el precio actual**.
 3. **Checkout (`/checkout`):** elige una dirección guardada o escribe una (**solo México**). Verás cuántos **paquetes** son (uno por tienda), el envío de cada uno, su fecha estimada de entrega y puedes escribir un **cupón** (de Omnara o de una tienda; el de una tienda solo descuenta los productos de esa tienda).
-4. **Pagar:** con Stripe, en su página segura (Omnara nunca guarda tu tarjeta). Si el sitio está en modo demostración verás un aviso de *Pago simulado* y se crea un pedido de ejemplo sin tarjeta.
-5. **Confirmación:** muestra tu recibo; también te llega un correo con el comprobante en PDF. Si compraste como invitado, guarda el enlace de confirmación.
+4. **Pagar:** con Stripe, en su página segura (Omnara nunca guarda tu tarjeta). Si el sitio está en modo demostración verás un aviso de *Pago simulado* y se crea un pedido de ejemplo sin tarjeta. Antes de pagar, marca la casilla de que revisaste la dirección, los envíos y las condiciones; sin ella el botón de pago está apagado.
+5. **Confirmación:** muestra el seguimiento de cada paquete y tu recibo, que puedes descargar en PDF o imprimir; también te llega un correo con el comprobante en PDF. Si compraste como invitado, guarda el enlace de confirmación.
 
 ## A.5 Seguir tu pedido
 En `/cuenta/pedidos` (o con el enlace del correo si compraste como invitado) ves cada paquete por separado:

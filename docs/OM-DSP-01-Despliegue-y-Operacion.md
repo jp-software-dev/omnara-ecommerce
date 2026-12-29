@@ -62,7 +62,7 @@ npm install
    ```sql
    update public.profiles set role = 'admin' where id = '<tu-user-id>';
    ```
-7. **Dar de alta un vendedor:** el estudiante se registra y pide abrir su tienda en `/vender`; el administrador la aprueba en `/admin/solicitudes`. (También se puede crear la tienda directo en `/admin/negocios`.)
+7. **Dar de alta un vendedor:** la persona se registra y pide abrir su tienda en `/vender`; el administrador la aprueba en `/admin/solicitudes`. (También se puede crear la tienda directo en `/admin/negocios`.)
 
 > No uses `supabase db push` contra el proyecto existente: los archivos de `20261110…` en adelante tienen marcas de tiempo propias, distintas de las versiones registradas por Supabase, y se intentaría re-aplicar cambios ya presentes. Las migraciones sirven para reconstruir un proyecto nuevo. Ver `supabase/migrations/README.md`.
 

@@ -1,12 +1,12 @@
 # OMNARA
 
-### Historial del proyecto · Versión 1.2
+### Historial del proyecto · Versión 1.3
 
 | Responsable elaboración | Responsable aprobación | Fecha | Versión |
 | --- | --- | --- | --- |
-| Juan Pablo Mercado | NA (No aplica) | 27/12/2026 | 1.2 |
+| Juan Pablo Mercado | NA (No aplica) | 28/12/2026 | 1.3 |
 
-Resumen de cómo creció el proyecto. Fuente: historial de git (562 *commits* en `main` entre el 05/08/2026 y el 27/12/2026) y los documentos existentes. El trabajo se llevó con ramas (`main`, `development` y ramas por funcionalidad) y *pull requests* en GitHub.
+Resumen de cómo creció el proyecto. Fuente: historial de git (568 *commits* en `main` entre el 05/08/2026 y el 28/12/2026) y los documentos existentes. El trabajo se llevó con ramas (`main`, `development` y ramas por funcionalidad) y *pull requests* en GitHub.
 
 ## 1. Línea de tiempo
 
@@ -20,11 +20,14 @@ Resumen de cómo creció el proyecto. Fuente: historial de git (562 *commits* en
 | Noviembre 2026, rendimiento y calidad | Caché de lecturas públicas, páginas de error, pedidos agrupados por estado, CI con lint, tipos y pruebas, pruebas e2e y de accesibilidad |
 | 28–30 nov 2026 · Nexo (diseño y catálogo) | Rediseño «Nexo» de las pantallas públicas y del panel; condición nuevo/segunda mano y precio anterior; tienda con lema, tipo (profesional o particular), verificación, ciudad y tienda oficial; seguir tiendas; políticas de envío y devolución por tienda; alta y liquidaciones |
 | Diciembre 2026 · Nexo (operación) | Finanzas reales en los paneles; totales por envío (paquete); envío cobrado por tienda con fecha estimada de entrega; solicitud de vendedor en tres pasos; cupones por tienda con su panel; carrito guardado en la base de datos con fusión del carrito de invitado; textos de varias pantallas movidos a `messages/*.json`; pruebas nuevas de base de datos y de carrito |
-| Diciembre 2026 · Seguridad | Protección de roles y productos destacados, columnas secretas del pedido, webhook de Stripe atómico, cotización en la base, límite de peticiones, segundo factor opcional, cierre de otras sesiones al restablecer, cabeceras de aislamiento y revisión de dependencias y secretos en CI |
+| Diciembre 2026 · Seguridad | Protección de roles y productos destacados, columnas secretas del pedido, webhook de Stripe atómico, cotización en la base (envío y cupones por tienda también en Stripe), límite de peticiones, segundo factor opcional, cierre de otras sesiones al restablecer, cabeceras de aislamiento y revisión de dependencias y secretos en CI |
 | Diciembre 2026 · Navegación y experiencia | Mapa del sitio y metadatos, búsqueda tolerante y filtros con conteo, sitio instalable, avisos de favoritos, sitio web en la tienda, mejoras de rendimiento |
 | 27 dic 2026 · Rediseño 3D | Carrusel 3D en portada y categorías, inclinación 3D, paleta editorial clara y esquinas rectas ([PR 158](https://github.com/jp-software-dev/omnara-ecommerce/pull/158)) |
 | 27 dic 2026 · Rendimiento y textos | Carrusel automático, esqueletos, paginación, favoritos optimistas, límite de espera, trazas, Speed Insights, índices, pie de página y títulos por idioma ([PR 159](https://github.com/jp-software-dev/omnara-ecommerce/pull/159)) |
 | 27 dic 2026 · Correcciones de QA | Fecha de entrega al abrir el checkout, página 404 propia, galería en inglés, comparador con la selección guardada, títulos de pestaña y textos «proyecto de demostración» ([PR 160](https://github.com/jp-software-dev/omnara-ecommerce/pull/160)) |
+| 27–28 dic 2026 · Documentación y repositorio | README, documentos y ficha del repositorio al día; limpieza de ramas (quedan `main` y `development`) ([PR 161](https://github.com/jp-software-dev/omnara-ecommerce/pull/161)) |
+| 28 dic 2026 · Catálogo de ejemplo | 4 ofertas y 2 artículos de segunda mano para que esas secciones no salgan vacías, y fotos que sí corresponden a cada producto ([PR 162](https://github.com/jp-software-dev/omnara-ecommerce/pull/162) y [PR 163](https://github.com/jp-software-dev/omnara-ecommerce/pull/163)) |
+| 28 dic 2026 · Celular y compra | La foto principal del carrusel se pinta antes en celular; la confirmación ya no muestra el aviso `NEXT_REDIRECT` ni se desborda; comprobante con la fecha de México; menú en una línea en tablet ([PR 164](https://github.com/jp-software-dev/omnara-ecommerce/pull/164)) |
 
 ## 2. Decisiones relevantes
 
@@ -60,6 +63,8 @@ El borrador en PDF (`Omnara — Documentación del proyecto de tienda en línea`
 | «Textos en inglés parciales» | Siguen **parciales** (9 secciones en archivos de mensajes) |
 | «Sin conexión real con paqueterías, sin pagos reales a vendedores, solo México, sin factura fiscal, sin app móvil» | Se mantienen como límites |
 
+La tabla anterior describe el estado al 07/12/2026. Después, el envío por tienda y los cupones de tienda quedaron también en la ruta de Stripe (cotización en la base, ver OM-ARQ-01, sección 8.2).
+
 ## 4. Correcciones a la documentación anterior
 
 Al revisar `docs/DOCUMENTACION_TECNICA.md` y `docs/DOCUMENTACION_FUNCIONAL.md` se corrigieron afirmaciones que ya no eran ciertas (ver el encabezado de cada uno): el carrito ya no es solo local; los mensajes de `messages/*.json` ya cubren más que `common` y `home`; hay cinco rutas HTTP, no una; la cantidad de pruebas (159 unitarias en 20 archivos y 8 e2e); y se añadieron las tablas, columnas, rutas y funciones de Nexo.
@@ -68,12 +73,12 @@ Al revisar `docs/DOCUMENTACION_TECNICA.md` y `docs/DOCUMENTACION_FUNCIONAL.md` s
 
 | N.º | Pendiente | Referencia |
 | --- | --- | --- |
-| 1 | Probar contra Stripe en modo de prueba el webhook y la cotización | OM-ERS-01, NI-09 |
+| 1 | Probar el pago con Stripe en modo de prueba con claves configuradas | OM-ERS-01, NI-09 |
 | 2 | Hacer cumplir la ventana de devolución propia de cada tienda en `request_return` (hoy 30 días fijos) | OM-ERS-01, NI-06 |
 | 3 | Terminar de mover los textos de interfaz a `messages/*.json` | OM-ARQ-01 §5 |
-| 4 | Configurar las variables del repositorio para las e2e en CI y añadir una de compra completa | OM-PRU-01 §7 |
+| 4 | Configurar las variables del repositorio para las e2e en CI y añadir una de compra completa | OM-PRU-01 §8 |
 | 5 | Revisión de accesibilidad con lector de pantalla y pruebas en dispositivos reales | OM-UI-01 §8–9 |
-| 6 | Bajar el LCP móvil a menos de 2.5 s | OM-PRU-01 §6 |
+| 6 | Bajar el LCP móvil a menos de 2.5 s (hoy 3.1 a 3.7 s en producción) y reducir el tiempo de bloqueo | OM-PRU-01 §6 y §9 |
 | 7 | Regenerar los PDF de `docs/` a partir de los Markdown | `docs/README.md` |
 
 ## 6. Versiones de este conjunto de documentos
@@ -83,3 +88,4 @@ Al revisar `docs/DOCUMENTACION_TECNICA.md` y `docs/DOCUMENTACION_FUNCIONAL.md` s
 | 1.0 | 07/12/2026 | Creación del conjunto OM-* a partir del código, de la documentación previa y del borrador en PDF del 06/12/2026 |
 | 1.1 | 26/12/2026 | Actualización con las mejoras de seguridad, pago con Stripe, navegación, rendimiento y pruebas |
 | 1.2 | 27/12/2026 | Rediseño 3D, mejoras de rendimiento y observabilidad y correcciones de QA |
+| 1.3 | 28/12/2026 | Datos y fotos de ejemplo, velocidad en celular, compra probada de principio a fin y revisión en celular, tablet y computadora |

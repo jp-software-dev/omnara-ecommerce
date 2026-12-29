@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | **AUTOR** | Juan Pablo Mercado |
-| **VERSIÓN** | 1.2 (27/12/2026) |
+| **VERSIÓN** | 1.3 (28/12/2026) |
 
 Convenciones: **RF** requisito funcional, **RNF** no funcional, **RN** regla de negocio. Prioridad: **A** alta, **M** media. Todos los requisitos listados están implementados salvo los de la §6.
 
@@ -143,7 +143,7 @@ Convenciones: **RF** requisito funcional, **RNF** no funcional, **RN** regla de 
 | ID | Requisito | Cómo se cumple |
 | --- | --- | --- |
 | RNF-11 | Accesibilidad WCAG 2.1 AA | Escaneo automático con axe-core sobre las páginas públicas y reducción de movimiento |
-| RNF-12 | Adaptable a celular y computadora | Tailwind responsive; tema claro/oscuro |
+| RNF-12 | Adaptable a celular y computadora | Tailwind responsive; solo tema claro |
 | RNF-13 | Rendimiento de lectura | Lecturas públicas con caché de datos (`unstable_cache`, etiqueta `catalog`) sobre un cliente sin cookies |
 | RNF-14 | Idiomas | Español (por defecto) e inglés con prefijo de URL siempre presente |
 | RNF-15 | Repetibilidad | Todo el esquema versionado en `supabase/migrations`; las migraciones de Nexo son aditivas e idempotentes |
@@ -178,10 +178,10 @@ Ver [OM-PP-01](OM-PP-01-Planteamiento-del-Problema.md) §6 y [OM-IGS-01](OM-IGS-
 | NI-04 | Envíos fuera de México | Fuera de alcance |
 | NI-05 | Chat en tiempo real | Se sustituye por preguntas públicas y mensajes por devolución |
 | NI-06 | Ventana de devolución configurable por tienda | El campo `return_window_days` (por defecto 30) se muestra en la tienda, pero `request_return` aplica 30 días desde la entrega para todos |
-| NI-07 | Pruebas e2e de compra completa y de flujos con sesión en CI | El trabajo existe pero se omite: faltan las variables del repositorio de Supabase. Las pruebas con sesión necesitan las cuentas locales |
+| NI-07 | Pruebas e2e en CI | El trabajo existe pero se omite: faltan las variables del repositorio de Supabase. Las pruebas con sesión necesitan las cuentas locales y no hay e2e de compra completa |
 | NI-08 | Reposición automática por devolución | Decisión de negocio: un artículo devuelto puede llegar dañado |
 | NI-09 | Comprobación del pago con Stripe en su modo de prueba | El código y las pruebas SQL están listos, pero producción no tiene claves de Stripe: opera con pago simulado y el flujo real no se ha ejercitado |
 | NI-10 | Avisos de favoritos por correo | Solo se avisa dentro del sitio |
-| NI-11 | LCP móvil menor a 2.5 s | Medido entre 3.0 y 3.1 s en inicio y producto (ver OM-PRU-01) |
+| NI-11 | LCP móvil menor a 2.5 s en producción | En producción, después del cambio del 28/12, se midió 3.1 s en inicio y 3.7 s en categoría (ver OM-PRU-01) |
 | NI-12 | Reseñas con fotos, Apple Pay, Google Pay, OXXO y SPEI | No implementados |
 | NI-13 | Anti-bots activo y bloqueo de contraseñas filtradas de Supabase | Turnstile es opcional y no está configurado; la protección de Supabase requiere el plan Pro (la app ya revisa contraseñas con Have I Been Pwned) |
